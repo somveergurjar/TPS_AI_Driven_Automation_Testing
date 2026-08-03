@@ -23,12 +23,19 @@ test.describe('Document Module - Filters', () => {
     const firstRow = page.locator(SELECTORS.documentTableRows).first();
     if (await firstRow.count() > 0) {
       const tpsIdCell = firstRow.locator('td').first();
+
+
+      
       const tpsId = await tpsIdCell.textContent();
 
       if (tpsId && tpsId.trim()) {
         await helper.applyFilter(SELECTORS.tpsIdFilter, tpsId.trim());
 
         const filteredCount = await helper.getVisibleRowCount();
+        // The filter value came from an existing row, so filtering by it must
+        // still return that row — filteredCount === 0 would mean the filter
+        // broke, which the old <=-only check could never catch.
+        expect(filteredCount).toBeGreaterThan(0);
         expect(filteredCount).toBeLessThanOrEqual(initialCount);
       }
     }
@@ -48,6 +55,7 @@ test.describe('Document Module - Filters', () => {
         await helper.applyFilter(SELECTORS.supplierDocIdFilter, supplierDocId.trim());
 
         const filteredCount = await helper.getVisibleRowCount();
+        expect(filteredCount).toBeGreaterThan(0);
         expect(filteredCount).toBeLessThanOrEqual(initialCount);
       }
     }
@@ -67,6 +75,7 @@ test.describe('Document Module - Filters', () => {
         await helper.applyFilter(SELECTORS.documentNameFilter, docName.trim());
 
         const filteredCount = await helper.getVisibleRowCount();
+        expect(filteredCount).toBeGreaterThan(0);
         expect(filteredCount).toBeLessThanOrEqual(initialCount);
       }
     }
@@ -87,6 +96,8 @@ test.describe('Document Module - Filters', () => {
         await page.waitForLoadState('domcontentloaded');
 
         const filteredCount = await helper.getVisibleRowCount();
+        // The selected option is populated from existing data, so it must match at least one row.
+        expect(filteredCount).toBeGreaterThan(0);
         expect(filteredCount).toBeLessThanOrEqual(initialCount);
       }
     }
@@ -107,6 +118,8 @@ test.describe('Document Module - Filters', () => {
         await page.waitForLoadState('domcontentloaded');
 
         const filteredCount = await helper.getVisibleRowCount();
+        // The selected option is populated from existing data, so it must match at least one row.
+        expect(filteredCount).toBeGreaterThan(0);
         expect(filteredCount).toBeLessThanOrEqual(initialCount);
       }
     }
@@ -126,6 +139,7 @@ test.describe('Document Module - Filters', () => {
         await helper.applyFilter(SELECTORS.revisionsFilter, revision.trim());
 
         const filteredCount = await helper.getVisibleRowCount();
+        expect(filteredCount).toBeGreaterThan(0);
         expect(filteredCount).toBeLessThanOrEqual(initialCount);
       }
     }
@@ -145,6 +159,7 @@ test.describe('Document Module - Filters', () => {
         await helper.applyFilter(SELECTORS.remarksFilter, remarks.trim());
 
         const filteredCount = await helper.getVisibleRowCount();
+        expect(filteredCount).toBeGreaterThan(0);
         expect(filteredCount).toBeLessThanOrEqual(initialCount);
       }
     }
@@ -179,6 +194,8 @@ test.describe('Document Module - Filters', () => {
 
     if (filtersApplied > 1) {
       const filteredCount = await helper.getVisibleRowCount();
+      // Both filter values came from the same existing row, so it must still match.
+      expect(filteredCount).toBeGreaterThan(0);
       expect(filteredCount).toBeLessThanOrEqual(initialCount);
     }
   });
@@ -249,6 +266,8 @@ test.describe('Document Module - Filters', () => {
   });
 
   test('1.31. Filter with Very Long Input Value', async ({ page }) => {
+    const initialCount = await helper.getVisibleRowCount();
+
     // Generate a very long string
     const longString = TestDataGenerator.generateLongString(1000);
 
@@ -259,8 +278,10 @@ test.describe('Document Module - Filters', () => {
     const table = page.locator(SELECTORS.documentTable);
     await expect(table).toBeVisible();
 
-    // Should handle the input gracefully
+    // A 1000-char string can't match any real document name, so the grid
+    // should narrow to zero (and never grow beyond the unfiltered count).
     const filteredCount = await helper.getVisibleRowCount();
-    expect(filteredCount).toBeGreaterThanOrEqual(0);
+    expect(filteredCount).toBe(0);
+    expect(filteredCount).toBeLessThanOrEqual(initialCount);
   });
 });

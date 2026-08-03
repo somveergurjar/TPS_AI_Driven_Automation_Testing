@@ -23,7 +23,7 @@ test.describe('Equipment Module - Spare Parts Linking', () => {
   // TC_EQ_SPLINK_001
   test('TC_EQ_SPLINK_001 – Spare Parts tab displays Available and Linked sections', async ({ page }) => {
     const spTab = page.locator(SELECTORS.sparePartsTab).first();
-    if ((await spTab.count()) === 0) { test.skip(true, 'Spare Parts tab not found'); return; }
+    expect(await spTab.count(), 'Spare Parts tab not found').toBeGreaterThan(0);
 
     await spTab.click();
     await page.waitForTimeout(600);
@@ -37,7 +37,7 @@ test.describe('Equipment Module - Spare Parts Linking', () => {
   // TC_EQ_SPLINK_002
   test('TC_EQ_SPLINK_002 – User can link a spare part by clicking an available card', async ({ page }) => {
     const spTab = page.locator(SELECTORS.sparePartsTab).first();
-    if ((await spTab.count()) === 0) { test.skip(true, 'Spare Parts tab not found'); return; }
+    expect(await spTab.count(), 'Spare Parts tab not found').toBeGreaterThan(0);
 
     await spTab.click();
     await page.waitForTimeout(600);
@@ -54,16 +54,26 @@ test.describe('Equipment Module - Spare Parts Linking', () => {
   // TC_EQ_SPLINK_003
   test('TC_EQ_SPLINK_003 – Spare parts search bar filters available items', async ({ page }) => {
     const spTab = page.locator(SELECTORS.sparePartsTab).first();
-    if ((await spTab.count()) === 0) { test.skip(true, 'Spare Parts tab not found'); return; }
+    expect(await spTab.count(), 'Spare Parts tab not found').toBeGreaterThan(0);
 
     await spTab.click();
     await page.waitForTimeout(600);
 
     const searchInput = page.locator('input[placeholder*="search" i]').first();
-    if ((await searchInput.count()) === 0) { test.skip(true, 'Search input not found'); return; }
+    expect(await searchInput.count(), 'Search input not found').toBeGreaterThan(0);
+
+    const countBefore = await page.locator(SELECTORS.availableItemCard).count();
 
     await searchInput.fill('ZZZNOMATCH999');
     await page.waitForTimeout(500);
+
+    // "Filters" should mean the visible item count actually narrows for a
+    // search term matching nothing real — a search box that types but does
+    // nothing would otherwise pass this test undetected.
+    if (countBefore > 0) {
+      const countAfter = await page.locator(SELECTORS.availableItemCard).count();
+      expect(countAfter, 'Available item count did not shrink for a non-matching search term').toBeLessThan(countBefore);
+    }
 
     await expect(page.locator('body')).toBeVisible();
   });
@@ -71,7 +81,7 @@ test.describe('Equipment Module - Spare Parts Linking', () => {
   // TC_EQ_SPLINK_004
   test('TC_EQ_SPLINK_004 – Linked count is visible in tab header or corner', async ({ page }) => {
     const spTab = page.locator(SELECTORS.sparePartsTab).first();
-    if ((await spTab.count()) === 0) { test.skip(true, 'Spare Parts tab not found'); return; }
+    expect(await spTab.count(), 'Spare Parts tab not found').toBeGreaterThan(0);
 
     await spTab.click();
     await page.waitForTimeout(600);
@@ -99,7 +109,7 @@ test.describe('Equipment Module - Documents Linking', () => {
   // TC_EQ_DOC_001
   test('TC_EQ_DOC_001 – Documents tab displays Available and Linked sections', async ({ page }) => {
     const docTab = page.locator(SELECTORS.documentsTab).first();
-    if ((await docTab.count()) === 0) { test.skip(true, 'Documents tab not found'); return; }
+    expect(await docTab.count(), 'Documents tab not found').toBeGreaterThan(0);
 
     await docTab.click();
     await page.waitForTimeout(600);
@@ -113,7 +123,7 @@ test.describe('Equipment Module - Documents Linking', () => {
   // TC_EQ_DOC_002
   test('TC_EQ_DOC_002 – User can link a document by clicking an available card', async ({ page }) => {
     const docTab = page.locator(SELECTORS.documentsTab).first();
-    if ((await docTab.count()) === 0) { test.skip(true, 'Documents tab not found'); return; }
+    expect(await docTab.count(), 'Documents tab not found').toBeGreaterThan(0);
 
     await docTab.click();
     await page.waitForTimeout(600);
@@ -129,23 +139,31 @@ test.describe('Equipment Module - Documents Linking', () => {
   // TC_EQ_DOC_003
   test('TC_EQ_DOC_003 – Documents search bar filters available items', async ({ page }) => {
     const docTab = page.locator(SELECTORS.documentsTab).first();
-    if ((await docTab.count()) === 0) { test.skip(true, 'Documents tab not found'); return; }
+    expect(await docTab.count(), 'Documents tab not found').toBeGreaterThan(0);
 
     await docTab.click();
     await page.waitForTimeout(600);
 
     const searchInput = page.locator('input[placeholder*="search" i]').first();
-    if ((await searchInput.count()) === 0) { test.skip(true, 'Search input not found'); return; }
+    expect(await searchInput.count(), 'Search input not found').toBeGreaterThan(0);
+
+    const countBefore = await page.locator(SELECTORS.availableItemCard).count();
 
     await searchInput.fill('ZZZNOMATCH999');
     await page.waitForTimeout(500);
+
+    if (countBefore > 0) {
+      const countAfter = await page.locator(SELECTORS.availableItemCard).count();
+      expect(countAfter, 'Available item count did not shrink for a non-matching search term').toBeLessThan(countBefore);
+    }
+
     await expect(page.locator('body')).toBeVisible();
   });
 
   // TC_EQ_DOC_004
   test('TC_EQ_DOC_004 – Linked document count is visible in tab header or corner', async ({ page }) => {
     const docTab = page.locator(SELECTORS.documentsTab).first();
-    if ((await docTab.count()) === 0) { test.skip(true, 'Documents tab not found'); return; }
+    expect(await docTab.count(), 'Documents tab not found').toBeGreaterThan(0);
 
     await docTab.click();
     await page.waitForTimeout(600);

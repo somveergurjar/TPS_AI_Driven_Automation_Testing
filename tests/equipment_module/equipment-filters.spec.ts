@@ -2,7 +2,7 @@
 // seed: tests/equipment_module/setup.ts
 
 import { test, expect } from '@playwright/test';
-import { EquipmentModuleHelpers, SELECTORS, TEST_CONFIG } from './setup';
+import { EquipmentModuleHelpers, SELECTORS, TEST_CONFIG, findRowByExactText } from './setup';
 
 test.describe('Equipment Module - Search and Filters', () => {
   let helper: EquipmentModuleHelpers;
@@ -20,12 +20,12 @@ test.describe('Equipment Module - Search and Filters', () => {
   // equipment, so a shared-row assumption is a real race condition.
   test('TC_EQ_FILTER_001 – Filter by TPS ID shows only matching records', async ({ page }) => {
     const { tpsId } = await helper.createEquipmentForTest(`FILTER1-${Date.now()}`);
-    if (!tpsId) { test.skip(true, 'TPS ID value empty'); return; }
+    expect(tpsId, 'TPS ID value empty after equipment creation').toBeTruthy();
 
     try {
       await helper.applyFilter(SELECTORS.tpsIdFilter, tpsId);
 
-      const filtered = page.locator(`table tbody tr:has-text("${tpsId}")`);
+      const filtered = findRowByExactText(page, tpsId);
       await expect(filtered.first()).toBeVisible({ timeout: TEST_CONFIG.timeouts.element });
     } finally {
       await helper.deleteEquipmentByFieldValue(SELECTORS.tpsIdFilter, tpsId);
@@ -36,7 +36,7 @@ test.describe('Equipment Module - Search and Filters', () => {
   // reasoning as FILTER_001 — no dependency on shared row position/order).
   test('TC_EQ_FILTER_002 – Filter by second row TPS ID returns matching records', async ({ page }) => {
     const { tpsId } = await helper.createEquipmentForTest(`FILTER2-${Date.now()}`);
-    if (!tpsId) { test.skip(true, 'TPS ID value empty'); return; }
+    expect(tpsId, 'TPS ID value empty after equipment creation').toBeTruthy();
 
     try {
       await helper.applyFilter(SELECTORS.tpsIdFilter, tpsId);

@@ -7,7 +7,7 @@
  * pre-existing data in the dev environment is never touched.
  */
 import { test, expect } from '@playwright/test';
-import { SELECTORS, ClientModuleHelpers, TestDataGenerator } from './setup';
+import { SELECTORS, ClientModuleHelpers, TestDataGenerator, findRowByExactText } from './setup';
 
 test.describe('Client Create Tests', () => {
   let helpers: ClientModuleHelpers;
@@ -141,15 +141,20 @@ test.describe('Client Create Tests', () => {
   });
 
   test('TC-CL-24: Verify validation error when Client Name contains only spaces', async ({ page }) => {
+    const countBefore = await helpers.getRecordCount();
+
     await helpers.openNewClientForm();
 
     await page.locator(SELECTORS.formClientName).first().fill('     ');
     await page.locator(SELECTORS.saveClientButton).click({ timeout: 10000 });
+    await page.waitForTimeout(1000);
 
-    // Whitespace-only name should also fail validation
-    const validationVisible = await page.locator(SELECTORS.validationClientName).count() > 0;
-    const formStillOpen = await page.locator(SELECTORS.saveClientButton).isVisible().catch(() => false);
-    expect(validationVisible || formStillOpen).toBe(true);
+    // Whitespace-only name must be rejected — check the definitive signal (no new
+    // record was created) rather than button-visibility, which can be true even
+    // after a successful save and would mask validation being silently disabled.
+    await helpers.navigateToClientModule();
+    const countAfter = await helpers.getRecordCount();
+    expect(countAfter).toBe(countBefore);
   });
 
   test('TC-CL-25: Verify form does not save when mandatory fields are missing', async ({ page }) => {
@@ -201,7 +206,7 @@ test.describe('Client Create Tests', () => {
 
     // Filter by the new client and check its status column
     await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
-    const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+    const row = findRowByExactText(page, clientName);
     await row.waitFor({ state: 'visible', timeout: 10000 });
 
     const rowText = await row.innerText();
@@ -239,8 +244,12 @@ test.describe('Client Create Tests', () => {
     // Should either save (truncated) or show a max-length validation – not crash
     await page.waitForTimeout(1000);
     const formStillOpen = await page.locator(SELECTORS.saveClientButton).isVisible().catch(() => false);
-    // If form closed, the record was saved; if open, a validation message should be present
-    expect(formStillOpen !== undefined).toBe(true);
+    // If form closed, the record was saved; if open, a validation message must be present —
+    // an open form with no validation message would mean the save silently did nothing.
+    if (formStillOpen) {
+      const validationVisible = await page.locator(SELECTORS.validationClientName).count() > 0;
+      expect(validationVisible).toBe(true);
+    }
 
     // Cleanup if saved
     if (!formStillOpen) {

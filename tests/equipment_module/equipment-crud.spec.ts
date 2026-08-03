@@ -2,7 +2,7 @@
 // seed: tests/equipment_module/setup.ts
 
 import { test, expect } from '@playwright/test';
-import { EquipmentModuleHelpers, SELECTORS, TEST_CONFIG, TestDataGenerator } from './setup';
+import { EquipmentModuleHelpers, SELECTORS, TEST_CONFIG, TestDataGenerator, findRowByExactText } from './setup';
 
 test.describe('Equipment Module - CRUD Operations', () => {
   let helper: EquipmentModuleHelpers;
@@ -82,7 +82,7 @@ test.describe('Equipment Module - CRUD Operations', () => {
     await page.waitForTimeout(600);
 
     const cancelBtn = page.locator(SELECTORS.cancelButton).first();
-    if ((await cancelBtn.count()) === 0) { test.skip(true, 'Cancel button not found'); return; }
+    expect(await cancelBtn.count(), 'Cancel button not found').toBeGreaterThan(0);
 
     await cancelBtn.click();
 
@@ -104,7 +104,7 @@ test.describe('Equipment Module - CRUD Operations', () => {
 
     try {
       await helper.applyFilter(filterSelector, filterValue);
-      const row = page.locator(`table tbody tr:has-text("${filterValue}")`).first();
+      const row = findRowByExactText(page, filterValue);
       await expect(row).toBeVisible({ timeout: TEST_CONFIG.timeouts.element });
 
       const deleteBtn = row.locator(SELECTORS.deleteActionIcon).first();
@@ -117,7 +117,7 @@ test.describe('Equipment Module - CRUD Operations', () => {
 
       await helper.applyFilter(filterSelector, filterValue);
       await expect
-        .poll(() => page.locator(`table tbody tr:has-text("${filterValue}")`).count(), {
+        .poll(() => findRowByExactText(page, filterValue).count(), {
           timeout: 8000,
           intervals: [500, 500, 1000, 2000],
         })
@@ -141,7 +141,7 @@ test.describe('Equipment Module - CRUD Operations', () => {
 
     try {
       await helper.applyFilter(filterSelector, filterValue);
-      const row = page.locator(`table tbody tr:has-text("${filterValue}")`).first();
+      const row = findRowByExactText(page, filterValue);
       // A record just created via the API/UI can take a moment to be reflected
       // in the filtered listing under concurrent load — retry the filter once
       // rather than failing on a one-off indexing lag.
@@ -168,7 +168,7 @@ test.describe('Equipment Module - CRUD Operations', () => {
       await expect(deleteModal).toBeHidden({ timeout: TEST_CONFIG.timeouts.element });
 
       await helper.applyFilter(filterSelector, filterValue);
-      const stillVisible = page.locator(`table tbody tr:has-text("${filterValue}")`).first();
+      const stillVisible = findRowByExactText(page, filterValue);
       await expect(stillVisible).toBeVisible({ timeout: TEST_CONFIG.timeouts.element });
       await expect(page.locator(SELECTORS.toastSuccess)).not.toBeVisible({ timeout: 1000 });
     } finally {

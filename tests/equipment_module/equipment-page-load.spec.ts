@@ -24,8 +24,11 @@ test.describe('Equipment Module - Page Load and Basic UI', () => {
   test('TC_EQ_LIST_002 – Equipment grid loads properly with rows and columns', async ({ page }) => {
     await helper.waitForEquipmentGrid();
     await expect(page.locator(SELECTORS.equipmentTable)).toBeVisible();
-    const rowCount = await page.locator(SELECTORS.equipmentTableRows).count();
-    expect(rowCount).toBeGreaterThanOrEqual(0);
+    // Row count can legitimately be 0 on an empty environment, so verify the
+    // "columns" half of the test's claim explicitly — a table with no <th>
+    // headers is not "loaded properly" even if the row-count check above passed.
+    const columnCount = await page.locator('table thead th').count();
+    expect(columnCount, 'Equipment table has no column headers').toBeGreaterThan(0);
   });
 
   // TC_EQ_LIST_003

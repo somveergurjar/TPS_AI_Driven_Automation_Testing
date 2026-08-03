@@ -16,11 +16,11 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",    
+  "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.59.1",
-    "@types/node": "^25.9.1",
+    "@types/node": "^25.9.5",
     "allure-playwright": "^3.9.0",
     "dotenv": "^17.4.2"
   }

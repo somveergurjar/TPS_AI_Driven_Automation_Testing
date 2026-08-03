@@ -24,7 +24,10 @@ export const SELECTORS = {
   applyFiltersButton: 'button:has-text("Apply")',
   documentTable: 'table',
   documentTableRows: 'table tbody tr',
-  documentTableHeaderTPSID: 'th:has-text("TPS ID")',
+  // Confirmed live: this column is labeled "Document ID" (BUG-14 in
+  // Document_Module_Updation_Test_Plan.md — appears already fixed live,
+  // contrary to that doc's "Confirmed" bug status; worth re-verifying there).
+  documentTableHeaderTPSID: 'th:has-text("Document ID")',
   documentTableHeaderSupplierDocID: 'th:has-text("SUPPLIER DOC ID")',
   documentTableHeaderDocumentName: 'th:has-text("DOCUMENT NAME")',
   documentTableHeaderDocumentType: 'th:has-text("DOCUMENT TYPE")',
@@ -35,7 +38,7 @@ export const SELECTORS = {
   documentTableHeaderRemarks: 'th:has-text("REMARKS")',
   documentTableHeaderActions: 'th:has-text("ACTIONS")',
   // Filter selectors
-  tpsIdFilter: 'th:has-text("TPS ID") input[placeholder="Filter..."]',
+  tpsIdFilter: 'th:has-text("Document ID") input[placeholder="Filter..."]',
   supplierDocIdFilter: 'th:has-text("SUPPLIER DOC ID") input[placeholder="Filter..."]',
   documentNameFilter: 'th:has-text("DOCUMENT NAME") input[placeholder="Filter..."]',
   documentTypeFilter: 'th:has-text("DOCUMENT TYPE") select',
@@ -67,6 +70,23 @@ export const SELECTORS = {
  * options can also populate asynchronously after the <select> itself is
  * attached, so this polls for more than just the placeholder before reading.
  */
+/**
+ * Escapes double quotes so test data (e.g. a document name containing `"`)
+ * can never break out of a `"..."`-quoted Playwright selector argument.
+ */
+/**
+ * Exact-match locator for a table cell, safe against the app's actual markup
+ * (`<td><div>text</div></td>`). `td:text-is("...")` silently matches nothing
+ * here because Playwright's `:text-is()` binds to the *smallest* element
+ * containing the exact text — that's the inner `<div>`, not the `<td>` — so
+ * a `td:text-is()` selector can never match. An anchored-regex `hasText`
+ * filter checks the `<td>`'s own full text content directly instead.
+ */
+export function exactCellLocator(page: Page, text: string): Locator {
+  const escapedForRegex = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return page.locator('td').filter({ hasText: new RegExp(`^${escapedForRegex}$`) });
+}
+
 export async function selectFirstNativeOption(select: Locator): Promise<boolean> {
   await expect
     .poll(() => select.locator('option').count(), { timeout: 5000 })
@@ -235,18 +255,22 @@ export class DocumentModuleHelpers {
   async findRowByTPSId(tpsId: string) {
     // Apply filter to ensure the document is visible
     await this.applyFilter(SELECTORS.tpsIdFilter, tpsId);
-    const row = this.page.locator(`table tbody tr:has-text("${tpsId}")`).first();
+    // Exact cell match rather than substring so a QA TPS ID that happens to be
+    // a substring of an unrelated/production ID can never match the wrong row.
+    const row = this.page.locator('table tbody tr').filter({
+      has: exactCellLocator(this.page, tpsId),
+    }).first();
     return row;
   }
 
-  async clickDownloadForRow(row: any) {
+  async clickDownloadForRow(row: Locator) {
     const downloadButton = row.locator(SELECTORS.downloadActionIcon).first();
     await downloadButton.click();
     // Wait for download to start (this is tricky to test fully in Playwright)
     await this.page.waitForTimeout(1000);
   }
 
-  async clickDeleteForRow(row: any) {
+  async clickDeleteForRow(row: Locator) {
     const deleteButton = row.locator(SELECTORS.deleteActionIcon).first();
     await deleteButton.click();
 
@@ -285,93 +309,47 @@ export class DocumentModuleHelpers {
   }
 
   /**
-   * Creates a minimal but complete document (name + type + supplier + one revision)
-   * and navigates back to the document list when done.
-   * Intended for tests that need their own test data to avoid touching shared records.
+   * Creates a minimal but complete document (name + category + document type +
+   * provided by + one Main Document file) and navigates back to the document
+   * list when done. Intended for tests that need their own test data to avoid
+   * touching shared records.
+   *
+   * Rewritten to match the current live "Document Module Updation" form
+   * (confirmed via direct DOM inspection): Category/Document Type/Provided By
+   * are native <select> elements (no Supplier field shown by default — it's
+   * conditional on Provided By = Supplier), and there is no pre-save
+   * "Revisions" tab anymore — the Main Document is uploaded directly on the
+   * Overview tab, and Revision History only appears read-only after save.
    */
   async createDocumentForTest(docName: string): Promise<void> {
     await this.navigateToNewDocument();
 
-    // Fill Document Name — try known attribute selectors, then label-adjacent fallback
-    let nameFilled = false;
-    for (const sel of [
-      'input[name="documentName"]',
-      'input[id*="documentName"]',
-      'input[placeholder*="Document Name" i]',
-    ]) {
-      const el = this.page.locator(sel).first();
-      if ((await el.count()) > 0 && (await el.isEnabled())) {
-        await el.fill(docName);
-        nameFilled = true;
-        break;
-      }
-    }
-    if (!nameFilled) {
-      // The Document Name input has no distinguishing attributes in this app —
-      // pick the first editable input that is not a known dropdown trigger.
-      const fallback = this.page.locator(
-        'input:not([disabled]):not([readonly])' +
-        ':not([placeholder="SELECT OR TYPE TO ADD NEW..."])' +
-        ':not([placeholder="TYPE TO SEARCH OR ADD NEW..."])',
-      ).first();
-      if ((await fallback.count()) > 0) await fallback.fill(docName);
-    }
+    const nameInput = this.page.locator('input[type="text"]:not([disabled])').first();
+    await nameInput.fill(docName);
 
-    // Select Category — native <select>, required. Document Type stays disabled
-    // ("Select a category first") until this is chosen, so it must run first.
-    const categorySelect = this.page.locator('select:has(option:has-text("Select category"))').first();
-    if ((await categorySelect.count()) > 0) {
-      await selectFirstNativeOption(categorySelect);
-      await this.page.waitForTimeout(300);
-    }
+    const categorySelect = this.page.locator('label:has-text("Category")').first().locator('xpath=following-sibling::select[1]');
+    await categorySelect.selectOption({ index: 1 });
+    await this.page.waitForTimeout(300);
 
-    // Select Document Type — native <select> once Category unlocks it.
-    const docTypeSelect = this.page.locator('select:has(option:has-text("Select document type"))').first();
-    if ((await docTypeSelect.count()) > 0) {
-      await selectFirstNativeOption(docTypeSelect);
-      await this.page.waitForTimeout(300);
-    } else {
-      // Fallback for builds where Document Type uses the custom input+dropdown pattern.
-      const docTypeInput = this.page.locator('input[placeholder="SELECT OR TYPE TO ADD NEW..."]').first();
-      if ((await docTypeInput.count()) > 0) {
-        await docTypeInput.click();
-        const firstOption = this.page.locator('div.absolute.z-50 > div:first-child').first();
-        await firstOption.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
-        if ((await firstOption.count()) > 0) await firstOption.click();
-      }
-    }
+    const docTypeSelect = this.page.locator('label:has-text("Document Type")').first().locator('xpath=following-sibling::select[1]');
+    await docTypeSelect.selectOption({ index: 1 });
+    await this.page.waitForTimeout(300);
 
-    // Select Supplier — open dropdown, pick first option
-    const supplierInput = this.page.locator('input[placeholder="TYPE TO SEARCH OR ADD NEW..."]').first();
-    if ((await supplierInput.count()) > 0) {
-      await supplierInput.click();
-      const firstOption = this.page.locator('div.absolute.z-50 > div:first-child').first();
-      await firstOption.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
-      if ((await firstOption.count()) > 0) await firstOption.click();
-    }
+    // Scope = General avoids the Equipment/Spare-Part linking requirement,
+    // keeping this helper's document creation self-contained.
+    const scopeSelect = this.page.locator('label:has-text("Scope")').first().locator('xpath=following-sibling::select[1]');
+    await scopeSelect.selectOption({ label: 'General' });
+    await this.page.waitForTimeout(300);
 
-    // Navigate to Revisions tab
-    const revisionsTab = this.page.locator('main button:has-text("Revisions")').first();
-    if ((await revisionsTab.count()) > 0) {
-      await revisionsTab.click();
-      await this.page.locator('input[type="file"]').waitFor({ state: 'attached', timeout: 5000 }).catch(() => {});
-    }
+    const providedBySelect = this.page.locator('label:has-text("Provided By")').first().locator('xpath=following-sibling::select[1]');
+    await providedBySelect.selectOption({ label: 'TPS' });
+    await this.page.waitForTimeout(300);
 
-    // Upload one revision file
+    // Main Document renders before Supporting Files — its file input is the first on the page.
     const fixturePdf = path.resolve(__dirname, '../../test-data/calibration-certificate-rev1.pdf');
     const fileInput = this.page.locator('input[type="file"]').first();
-    if ((await fileInput.count()) > 0) {
-      await fileInput.setInputFiles(fixturePdf);
-      const uploadBtn = this.page.locator('button:has-text("Upload Revision")').first();
-      await uploadBtn.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
-      if ((await uploadBtn.count()) > 0 && (await uploadBtn.isEnabled())) {
-        await uploadBtn.click();
-        // Wait for at least one revision row to appear
-        await expect
-          .poll(() => this.page.locator('table tbody tr').count(), { timeout: 8000 })
-          .toBeGreaterThanOrEqual(1);
-      }
-    }
+    await fileInput.setInputFiles(fixturePdf);
+    await this.page.waitForTimeout(400);
 
     // Save
     const saveBtn = this.page.locator('button:has-text("Save Document")').first();
@@ -393,7 +371,12 @@ export class DocumentModuleHelpers {
       await this.waitForDocumentGrid();
       await this.applyFilter(SELECTORS.documentNameFilter, docName);
 
-      const row = this.page.locator(`table tbody tr:has-text("${docName}")`).first();
+      // Exact cell match rather than substring so cleanup can never delete an
+      // unrelated/production row whose name happens to contain this QA
+      // document's name as a substring.
+      const row = this.page.locator('table tbody tr').filter({
+        has: exactCellLocator(this.page, docName),
+      }).first();
       await row.waitFor({ state: 'visible', timeout: 5000 });
 
       const deleteBtn = row.locator(SELECTORS.deleteActionIcon).first();

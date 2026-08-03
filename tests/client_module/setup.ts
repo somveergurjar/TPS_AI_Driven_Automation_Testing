@@ -2,6 +2,17 @@ import { expect, Locator, Page } from '@playwright/test';
 import { ENV } from '../../config/env';
 import { performLogin } from '../support/loginFlow';
 
+/**
+ * Locates a table row by exact cell text (not substring), so a client name
+ * that happens to be a prefix/substring of another row can never match the
+ * wrong record — used by every spec that finds "its" row for assertion or cleanup.
+ */
+export function findRowByExactText(page: Page, text: string): Locator {
+  return page.locator('table tbody tr').filter({
+    has: page.locator(`td:text-is("${text.replace(/"/g, '\\"')}")`),
+  }).first();
+}
+
 export const TEST_CONFIG = {
   baseUrl:         ENV.baseUrl,
   loginUrl:        ENV.loginUrl,
@@ -406,7 +417,11 @@ export class ClientModuleHelpers {
     await this.navigateToClientModule();
     await this.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-    const row = this.page.locator(`table tbody tr:has-text("${clientName}")`).first();
+    // Exact cell match rather than substring, so cleanup can never target an
+    // unrelated row whose name happens to contain this client's name.
+    const row = this.page.locator('table tbody tr').filter({
+      has: this.page.locator(`td:text-is("${clientName.replace(/"/g, '\\"')}")`),
+    }).first();
     try {
       await row.waitFor({ state: 'visible', timeout: 8000 });
     } catch {
@@ -434,7 +449,9 @@ export class ClientModuleHelpers {
 // ─────────────────────────────────────────────────────────────────────────────
 export class TestDataGenerator {
   static generateUniqueClientName(seed = 'AUTO'): string {
-    return `TEST-CLIENT-${seed}-${Date.now()}`;
+    // Random suffix alongside the timestamp so parallel workers creating a
+    // client in the same millisecond can never collide on name.
+    return `TEST-CLIENT-${seed}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
   }
 
   static generateUniqueAddress() {

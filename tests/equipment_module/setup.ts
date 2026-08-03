@@ -1,6 +1,17 @@
-import { expect, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 import { ENV } from '../../config/env';
 import { performLogin } from '../support/loginFlow';
+
+/**
+ * Locates a table row by exact cell text (not substring), so a value that
+ * happens to be a prefix/substring of another row's value can never match
+ * the wrong record.
+ */
+export function findRowByExactText(page: Page, text: string): Locator {
+  return page.locator('table tbody tr').filter({
+    has: page.locator(`td:text-is("${text.replace(/"/g, '\\"')}")`),
+  }).first();
+}
 
 export const TEST_CONFIG = {
   baseUrl:            ENV.baseUrl,
@@ -287,7 +298,11 @@ export class EquipmentModuleHelpers {
       await this.waitForEquipmentGrid();
       await this.applyFilter(filterSelector, value);
 
-      const row = this.page.locator(`table tbody tr:has-text("${value}")`).first();
+      // Exact cell match rather than substring, so cleanup can never target
+      // an unrelated row whose value happens to contain this one as a substring.
+      const row = this.page.locator('table tbody tr').filter({
+        has: this.page.locator(`td:text-is("${value.replace(/"/g, '\\"')}")`),
+      }).first();
       await row.waitFor({ state: 'visible', timeout: 5000 });
 
       const deleteBtn = row.locator(SELECTORS.deleteActionIcon).first();

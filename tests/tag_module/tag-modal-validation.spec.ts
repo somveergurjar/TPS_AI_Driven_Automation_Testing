@@ -26,7 +26,13 @@ test.describe('Tag Modal and Validation Tests', () => {
     await page.click(SELECTORS.saveTagButton);
 
     await expect(page.locator(SELECTORS.validationMessagePrefix)).toBeVisible();
-    await expect(page.locator(SELECTORS.tagPrefixInput)).toHaveAttribute('aria-invalid', 'true').catch(() => null);
+    // Not all implementations set aria-invalid, so only assert on it when
+    // present — but if present, it must actually equal 'true' rather than
+    // silently swallowing a mismatch as the previous `.catch(() => null)` did.
+    const ariaInvalid = await page.locator(SELECTORS.tagPrefixInput).getAttribute('aria-invalid').catch(() => null);
+    if (ariaInvalid !== null) {
+      expect(ariaInvalid).toBe('true');
+    }
     await expect(page.locator(SELECTORS.newTagModal)).toBeVisible();
   });
 
@@ -40,7 +46,7 @@ test.describe('Tag Modal and Validation Tests', () => {
     // Ensure the record is not added by checking no matching row exists
     await helpers.applyFilter(SELECTORS.tagPrefixFilter, 'OPT-');
     const filteredCount = await page.locator(SELECTORS.tagTableRows).count();
-    expect(filteredCount).toBeGreaterThanOrEqual(0);
+    expect(filteredCount).toBe(0);
   });
 
   test('TC-09: Verify close icon dismisses the modal without saving', async ({ page }) => {

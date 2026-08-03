@@ -2,6 +2,14 @@ import { expect, Page } from '@playwright/test';
 import { ENV } from '../../config/env';
 import { performLogin } from '../support/loginFlow';
 
+/**
+ * Escapes double quotes so test data can never break out of a `"..."`-quoted
+ * Playwright selector argument.
+ */
+function escapeForTextMatch(value: string): string {
+  return value.replace(/"/g, '\\"');
+}
+
 // TEST_CONFIG is derived from the central config so credentials and URLs
 // are never hardcoded here. Set USER_EMAIL / USER_PASSWORD in .env to override.
 export const TEST_CONFIG = {
@@ -215,8 +223,11 @@ export class TagModuleHelpers {
     // Apply filter to ensure the tag is visible
     await this.applyFilter(SELECTORS.tagPrefixFilter, prefix);
 
-    // Try multiple selectors to find the row
-    const row = this.page.locator(`table tbody tr:has-text("${prefix}")`).first();
+    // Exact cell match rather than substring, so a prefix that happens to be
+    // contained in another tag's prefix can never match the wrong row.
+    const row = this.page.locator('table tbody tr').filter({
+      has: this.page.locator(`td:text-is("${escapeForTextMatch(prefix)}")`),
+    }).first();
     return row;
   }
 
@@ -225,7 +236,9 @@ export class TagModuleHelpers {
     await this.applyFilter(SELECTORS.tagPrefixFilter, prefix);
 
     // Wait for the row to appear (max 5 seconds)
-    let row = this.page.locator(`table tbody tr:has-text("${prefix}")`).first();
+    let row = this.page.locator('table tbody tr').filter({
+      has: this.page.locator(`td:text-is("${escapeForTextMatch(prefix)}")`),
+    }).first();
     
     try {
       await row.waitFor({ timeout: 5000, state: 'visible' });
@@ -273,21 +286,28 @@ export class TagModuleHelpers {
   async deleteTagIfExistsByPrefix(prefix: string) {
     // Try to find and delete the tag if it exists
     try {
-      const row = this.page.locator(`table tbody tr:has-text("${prefix}")`).first();
+      const row = this.page.locator('table tbody tr').filter({
+        has: this.page.locator(`td:text-is("${escapeForTextMatch(prefix)}")`),
+      }).first();
       const rowCount = await row.count();
-      
+
       if (rowCount === 0) {
         return;
       }
-      
-      // Row exists, try to delete it
-      this.page.once('dialog', async (dialog) => {
-        await dialog.accept();
-      });
-      
+
+      // The app confirms delete via an in-page modal, not a native browser
+      // dialog — this must match deleteTagByPrefix's actual confirm flow.
       const deleteButton = row.locator(SELECTORS.deleteActionIcon).first();
       await deleteButton.click({ force: true });
-      
+
+      const deleteModal = this.page.locator(SELECTORS.deleteModal);
+      const modalAppeared = await deleteModal.waitFor({ timeout: TEST_CONFIG.timeouts.element, state: 'visible' })
+        .then(() => true)
+        .catch(() => false);
+      if (modalAppeared) {
+        await this.page.locator(SELECTORS.deleteConfirmButton).click();
+      }
+
       // Wait for toast or give it time to delete
       await this.page.waitForSelector(SELECTORS.toastSuccess, { timeout: TEST_CONFIG.timeouts.action }).catch(() => {});
       await this.page.waitForTimeout(200);

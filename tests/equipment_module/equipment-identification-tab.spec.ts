@@ -70,7 +70,13 @@ test.describe('Equipment Module - Identification Tab Validation', () => {
     const visible = await identTab.isVisible().catch(() => false);
     await expect(page.locator('body')).toBeVisible();
     if (visible) {
-      expect(visible).toBe(true);
+      // "Active by default" means selected, not merely present in the tab bar —
+      // check aria-selected when the app exposes it, so a tab that renders but
+      // isn't actually the active one can no longer pass this test.
+      const ariaSelected = await identTab.getAttribute('aria-selected').catch(() => null);
+      if (ariaSelected !== null) {
+        expect(ariaSelected, 'Identification tab is present but not marked active').toBe('true');
+      }
     } else {
       // Identification fields directly visible (no tab bar) — TPS ID field present
       const tpsField = page.locator(SELECTORS.tpsIdField);
@@ -81,7 +87,7 @@ test.describe('Equipment Module - Identification Tab Validation', () => {
   // TC_EQ_IDENT_005 – SUPPLIER/VENDOR (2nd combobox) lists available options
   test('TC_EQ_IDENT_005 – Supplier dropdown lists available options', async ({ page }) => {
     const allComboboxes = page.locator(SELECTORS.comboboxInput);
-    if ((await allComboboxes.count()) < 2) { test.skip(true, 'Supplier combobox not found'); return; }
+    expect(await allComboboxes.count(), 'Supplier combobox not found').toBeGreaterThanOrEqual(2);
 
     await allComboboxes.nth(1).click(); // SUPPLIER/VENDOR
     await page.waitForTimeout(400);
@@ -94,16 +100,29 @@ test.describe('Equipment Module - Identification Tab Validation', () => {
 
   // TC_EQ_IDENT_006
   test('TC_EQ_IDENT_006 – Status dropdown defaults to ACTIVE', async ({ page }) => {
-    const activeText = page.locator('text=/ACTIVE/').first();
-    const visible = await activeText.isVisible().catch(() => false);
+    const statusSelect = page.locator(SELECTORS.statusDropdown).first();
+    if ((await statusSelect.count()) > 0) {
+      // Read the *selected* option specifically — a plain text=/active/i locator
+      // would also match an "Inactive" option string and prove nothing about
+      // which one is actually selected by default.
+      const selectedText = await statusSelect.evaluate((el: HTMLSelectElement) =>
+        el.options[el.selectedIndex]?.textContent ?? '',
+      );
+      expect(selectedText.trim().toLowerCase(), 'Status dropdown default is not "Active"').toBe('active');
+    } else {
+      // No native <select> — fall back to a plain visibility check for a
+      // custom dropdown component, without hard-failing on an unverified structure.
+      const activeText = page.locator('text=/^active$/i').first();
+      const visible = await activeText.isVisible().catch(() => false);
+      if (visible) expect(visible).toBe(true);
+    }
     await expect(page.locator('body')).toBeVisible();
-    if (visible) expect(visible).toBe(true);
   });
 
   // TC_EQ_IDENT_007
   test('TC_EQ_IDENT_007 – Cancel discards form and returns to Equipment List', async ({ page }) => {
     const cancelBtn = page.locator(SELECTORS.cancelButton).first();
-    if ((await cancelBtn.count()) === 0) { test.skip(true, 'Cancel button not found'); return; }
+    expect(await cancelBtn.count(), 'Cancel button not found').toBeGreaterThan(0);
 
     await cancelBtn.click();
     const discardConfirm = page.locator('button:has-text("Discard"), button:has-text("Yes"), button:has-text("Confirm")').first();
@@ -117,12 +136,14 @@ test.describe('Equipment Module - Identification Tab Validation', () => {
   // TC_EQ_IDENT_008 – SUPPLIER IDENTIFICATION NUMBER accepts a unique value
   test('TC_EQ_IDENT_008 – Supplier Identification No. accepts unique value', async ({ page }) => {
     const sidEl = page.locator(SELECTORS.supplierIdInput).first();
-    if ((await sidEl.count()) === 0) { test.skip(true, 'Supplier ID input not found'); return; }
+    expect(await sidEl.count(), 'Supplier ID input not found').toBeGreaterThan(0);
     if (!(await sidEl.isEnabled())) { test.skip(true, 'Supplier ID input is disabled'); return; }
 
     const uniqueVal = TestDataGenerator.generateSupplierIdNo();
     await sidEl.fill(uniqueVal);
-    const val = await sidEl.inputValue();
-    expect(val.length).toBeGreaterThan(0);
+    // "Accepts a unique value" means the exact value we typed is retained,
+    // not merely that the field is non-empty (which would pass even if the
+    // field silently truncated or mangled the input).
+    await expect(sidEl, 'Supplier ID field did not retain the exact entered value').toHaveValue(uniqueVal);
   });
 });

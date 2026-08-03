@@ -1,8 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
-import * as dotenv from 'dotenv';
-import * as path from 'path';
 
-dotenv.config({ path: path.resolve(__dirname, '.env') });
+// Minimal Node globals for environments where @types/node is not available.
+declare const __dirname: string;
+declare const process: { env: Record<string, string | undefined> };
+declare function require(id: string): any;
+const path = require('path');
+
+try {
+  // Optional dependency: ignore gracefully if `dotenv` is not installed in the environment.
+  require('dotenv').config({ path: path.resolve(__dirname, '.env') });
+} catch {
+  // No-op: environment variables can still be provided by the host process.
+}
 
 const isCI       = !!process.env.CI;
 const headless   = process.env.HEADLESS !== 'false';

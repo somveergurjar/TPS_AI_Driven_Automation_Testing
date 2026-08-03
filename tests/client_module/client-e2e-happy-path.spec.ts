@@ -16,7 +16,7 @@
  * Pre-existing dev data is never modified or deleted.
  */
 import { test, expect } from '@playwright/test';
-import { SELECTORS, ClientModuleHelpers, TestDataGenerator } from './setup';
+import { SELECTORS, ClientModuleHelpers, TestDataGenerator, findRowByExactText } from './setup';
 
 test.describe('Client Module – End-to-End Happy Path', () => {
   let helpers: ClientModuleHelpers;
@@ -55,7 +55,7 @@ test.describe('Client Module – End-to-End Happy Path', () => {
       .toBeGreaterThanOrEqual(1);
 
     // ── Step 3: Open client in Edit Mode ─────────────────────────────────────
-    const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+    const row = findRowByExactText(page, clientName);
     await row.waitFor({ state: 'visible', timeout: 10000 });
     await helpers.openEditForm(row);
 
@@ -183,7 +183,7 @@ test.describe('Client Module – End-to-End Happy Path', () => {
       await helpers.navigateToClientModule();
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
 
       const cells = await row.locator('td').allTextContents();
@@ -244,7 +244,7 @@ test.describe('Client Module – End-to-End Happy Path', () => {
       await helpers.navigateToClientModule();
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
 
       // Open edit form
@@ -284,7 +284,7 @@ test.describe('Client Module – End-to-End Happy Path', () => {
 
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
 
       // Open edit page

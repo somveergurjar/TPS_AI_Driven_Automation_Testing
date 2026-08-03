@@ -7,7 +7,7 @@
  * Pre-existing clients in the dev environment are never touched.
  */
 import { test, expect } from '@playwright/test';
-import { SELECTORS, ClientModuleHelpers } from './setup';
+import { SELECTORS, ClientModuleHelpers, findRowByExactText } from './setup';
 
 test.describe('Client Delete Tests', () => {
   let helpers: ClientModuleHelpers;
@@ -32,7 +32,7 @@ test.describe('Client Delete Tests', () => {
       // Create a client just to verify the icon exists
       const clientName = await helpers.createClient('DELICON');
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
       const deleteBtn = row.locator(SELECTORS.deleteActionIcon).first();
       await expect(deleteBtn).toBeVisible();
@@ -46,7 +46,7 @@ test.describe('Client Delete Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
       await row.scrollIntoViewIfNeeded();
 
@@ -72,7 +72,7 @@ test.describe('Client Delete Tests', () => {
 
     await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-    const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+    const row = findRowByExactText(page, clientName);
     await row.waitFor({ state: 'visible', timeout: 10000 });
     await row.scrollIntoViewIfNeeded();
 
@@ -99,7 +99,7 @@ test.describe('Client Delete Tests', () => {
     const clientName = await helpers.createClient('DELTOAST');
 
     await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
-    const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+    const row = findRowByExactText(page, clientName);
     await row.waitFor({ state: 'visible', timeout: 10000 });
 
     const deleteBtn = row.locator(SELECTORS.deleteActionIcon).first();
@@ -159,7 +159,7 @@ test.describe('Client Delete Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
       await row.scrollIntoViewIfNeeded();
 
@@ -192,7 +192,7 @@ test.describe('Client Delete Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
 
       const deleteBtn = row.locator(SELECTORS.deleteActionIcon).first();
@@ -216,7 +216,7 @@ test.describe('Client Delete Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
 
       const deleteBtn = row.locator(SELECTORS.deleteActionIcon).first();
@@ -240,7 +240,7 @@ test.describe('Client Delete Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
 
       const deleteBtn = row.locator(SELECTORS.deleteActionIcon).first();
