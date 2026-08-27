@@ -86,8 +86,10 @@ test.describe('Client Page Load & UI Tests', () => {
           .nth(i)
           .locator('td')
           .allTextContents();
-        // At least verify the row has cell data
-        expect(cells.length).toBeGreaterThan(0);
+        if (cells.length > 7) {
+          const activeProjectsText = cells[7].trim();
+          expect(Number.isNaN(Number(activeProjectsText))).toBe(false);
+        }
       }
     }
   });

@@ -121,10 +121,13 @@ test.describe('Client Filter Tests', () => {
     await page.waitForTimeout(1000);
 
     const messageVisible = await page.locator(SELECTORS.noResultsMessage).count() > 0;
-    const rowCount = await page.locator(SELECTORS.clientTableRows).count();
-
-    // Either the no-match message is shown OR the table is empty
-    expect(messageVisible || rowCount === 0).toBe(true);
+    if (messageVisible) {
+      await expect(page.locator(SELECTORS.noResultsMessage)).toBeVisible();
+    } else {
+      // Some implementations show an empty table instead of a message
+      const rowCount = await page.locator(SELECTORS.clientTableRows).count();
+      expect(rowCount).toBe(0);
+    }
   });
 
   // ── AC-04 ──────────────────────────────────────────────────────────────────

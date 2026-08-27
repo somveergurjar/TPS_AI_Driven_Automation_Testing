@@ -1,5 +1,17 @@
-import { expect, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 import { ENV } from '../../config/env';
+import { performLogin } from '../support/loginFlow';
+
+/**
+ * Locates a table row by exact cell text (not substring), so a value that
+ * happens to be a prefix/substring of another row's value can never match
+ * the wrong record.
+ */
+export function findRowByExactText(page: Page, text: string): Locator {
+  return page.locator('table tbody tr').filter({
+    has: page.locator(`td:text-is("${text.replace(/"/g, '\\"')}")`),
+  }).first();
+}
 
 export const TEST_CONFIG = {
   baseUrl:            ENV.baseUrl,
@@ -66,9 +78,12 @@ export const SELECTORS = {
   availableItemCard: 'main [class*="cursor-pointer"]:has(p)',
 
   // Modals / dialogs
-  deleteModal:        'div:has-text("Delete Equipment")',
-  deleteModalConfirm: 'button:has-text("Delete")',
-  deleteModalCancel:  'button:has-text("Cancel")',
+  // The full-screen backdrop wrapper (fixed inset-0 z-50) is the only element with
+  // this class combination, so it uniquely identifies the confirmation modal —
+  // unlike a plain `div:has-text(...)`, which also matches every ancestor wrapper.
+  deleteModal:        'div.fixed.inset-0.z-50:has-text("Delete Equipment")',
+  deleteModalConfirm: 'div.fixed.inset-0.z-50 button:has-text("Delete")',
+  deleteModalCancel:  'div.fixed.inset-0.z-50 button:has-text("Cancel")',
 
   // Toasts
   toastSuccess:     'text=/successfully/i',
@@ -86,16 +101,14 @@ export class EquipmentModuleHelpers {
   constructor(private page: Page) {}
 
   async login() {
-    await this.page.context().clearCookies();
-    await this.page.goto(TEST_CONFIG.loginUrl, { waitUntil: 'domcontentloaded', timeout: TEST_CONFIG.timeouts.navigation });
-    await this.page.evaluate(() => {
-      window.localStorage.clear();
-      window.sessionStorage.clear();
+    await performLogin(this.page, {
+      loginUrl: TEST_CONFIG.loginUrl,
+      email: TEST_CONFIG.credentials.email,
+      password: TEST_CONFIG.credentials.password,
+      gotoTimeout: TEST_CONFIG.timeouts.navigation,
+      selectorTimeout: TEST_CONFIG.timeouts.navigation,
+      selectors: SELECTORS,
     });
-    await this.page.waitForSelector(SELECTORS.emailInput, { timeout: TEST_CONFIG.timeouts.navigation });
-    await this.page.fill(SELECTORS.emailInput, TEST_CONFIG.credentials.email);
-    await this.page.fill(SELECTORS.passwordInput, TEST_CONFIG.credentials.password);
-    await this.page.click(SELECTORS.loginButton);
     await this.page.waitForURL(url => !url.href.includes('/login'), {
       timeout: TEST_CONFIG.timeouts.navigation,
       waitUntil: 'domcontentloaded',
@@ -264,7 +277,9 @@ export class EquipmentModuleHelpers {
 
     const saveBtn = this.page.locator(SELECTORS.saveButton).first();
     await saveBtn.click();
-    await this.page.locator(SELECTORS.toastSuccess).waitFor({ state: 'visible', timeout: 15000 });
+    // Generous timeout: under concurrent multi-worker load, the shared dev
+    // backend's save response can genuinely take longer than a single-worker run.
+    await this.page.locator(SELECTORS.toastSuccess).waitFor({ state: 'visible', timeout: 30000 });
 
     await this.navigateToEquipmentModule();
     await this.waitForEquipmentGrid();
@@ -283,7 +298,11 @@ export class EquipmentModuleHelpers {
       await this.waitForEquipmentGrid();
       await this.applyFilter(filterSelector, value);
 
-      const row = this.page.locator(`table tbody tr:has-text("${value}")`).first();
+      // Exact cell match rather than substring, so cleanup can never target
+      // an unrelated row whose value happens to contain this one as a substring.
+      const row = this.page.locator('table tbody tr').filter({
+        has: this.page.locator(`td:text-is("${value.replace(/"/g, '\\"')}")`),
+      }).first();
       await row.waitFor({ state: 'visible', timeout: 5000 });
 
       const deleteBtn = row.locator(SELECTORS.deleteActionIcon).first();

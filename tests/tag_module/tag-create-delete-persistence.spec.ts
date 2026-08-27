@@ -3,15 +3,28 @@ import { SELECTORS, TagModuleHelpers, TestDataGenerator, TEST_CONFIG } from './s
 
 test.describe('Tag Create, Delete and Persistence Tests', () => {
   let helpers: TagModuleHelpers;
+  // Tracks the prefix created by the currently-running test so afterEach can
+  // clean it up even if an earlier assertion throws mid-test — without this,
+  // a failing assertion before the in-test delete step leaked the tag permanently.
+  let currentPrefix: string | undefined;
 
   test.beforeEach(async ({ page }) => {
     helpers = new TagModuleHelpers(page);
     await helpers.login();
     await helpers.navigateToTagModule();
+    currentPrefix = undefined;
+  });
+
+  test.afterEach(async () => {
+    if (currentPrefix) {
+      await helpers.deleteTagIfExistsByPrefix(currentPrefix);
+      currentPrefix = undefined;
+    }
   });
 
   test('TC-10: Verify new tag can be created and appears in the list', async ({ page }) => {
     const prefix = TestDataGenerator.generateUniqueTagPrefix('CREATE');
+    currentPrefix = prefix;
     const description = TestDataGenerator.generateUniqueTagDescription('Create Test');
 
     // Scope to unique prefix so parallel workers don't interfere
@@ -31,7 +44,7 @@ test.describe('Tag Create, Delete and Persistence Tests', () => {
       })
       .toBeGreaterThanOrEqual(1);
 
-    const row = page.locator(`table tbody tr:has-text("${prefix}")`).first();
+    const row = await helpers.findRowByPrefix(prefix);
     await expect(row).toBeVisible();
 
     // Clean up
@@ -40,6 +53,7 @@ test.describe('Tag Create, Delete and Persistence Tests', () => {
 
   test('TC-11: Verify tag deletion removes record and updates count', async ({ page }) => {
     const prefix = TestDataGenerator.generateUniqueTagPrefix('DELETE');
+    currentPrefix = prefix;
     await helpers.createTag(prefix, 'Delete test tag');
 
     // Verify the row exists under the prefix filter before deleting
@@ -62,6 +76,7 @@ test.describe('Tag Create, Delete and Persistence Tests', () => {
 
   test('TC-12: Verify newly created tag persists after refresh and navigation', async ({ page }) => {
     const prefix = TestDataGenerator.generateUniqueTagPrefix('PERSIST');
+    currentPrefix = prefix;
     await helpers.createTag(prefix, 'Persistence test');
 
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -79,6 +94,7 @@ test.describe('Tag Create, Delete and Persistence Tests', () => {
 
   test('TC-13: Verify delete confirmation modal displays tag prefix and successful deletion', async ({ page }) => {
     const prefix = TestDataGenerator.generateUniqueTagPrefix('DELETE_MODAL');
+    currentPrefix = prefix;
     const description = TestDataGenerator.generateUniqueTagDescription('Delete Modal Test');
     await helpers.createTag(prefix, description);
 
@@ -112,6 +128,7 @@ test.describe('Tag Create, Delete and Persistence Tests', () => {
 
   test('TC-14: Verify cancel in delete confirmation modal closes without deleting', async ({ page }) => {
     const prefix = TestDataGenerator.generateUniqueTagPrefix('DELETE_CANCEL');
+    currentPrefix = prefix;
     const description = TestDataGenerator.generateUniqueTagDescription('Delete Cancel Test');
     await helpers.createTag(prefix, description);
 

@@ -6,7 +6,7 @@
  * Pre-existing clients in the dev environment are never opened or modified.
  */
 import { test, expect } from '@playwright/test';
-import { SELECTORS, ClientModuleHelpers, TestDataGenerator } from './setup';
+import { SELECTORS, ClientModuleHelpers, TestDataGenerator, findRowByExactText } from './setup';
 
 test.describe('Client Edit Tests', () => {
   let helpers: ClientModuleHelpers;
@@ -25,7 +25,7 @@ test.describe('Client Edit Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
 
       // openEditForm clicks the row and waits for Save Client button — reliable for both
@@ -51,7 +51,7 @@ test.describe('Client Edit Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
       await helpers.openEditForm(row);
 
@@ -76,7 +76,7 @@ test.describe('Client Edit Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
       await helpers.openEditForm(row);
 
@@ -97,7 +97,7 @@ test.describe('Client Edit Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, originalName);
 
-      const row = page.locator(`table tbody tr:has-text("${originalName}")`).first();
+      const row = findRowByExactText(page, originalName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
       await helpers.openEditForm(row);
 
@@ -131,7 +131,7 @@ test.describe('Client Edit Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
       await helpers.openEditForm(row);
 
@@ -175,7 +175,7 @@ test.describe('Client Edit Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
       await helpers.openEditForm(row);
 
@@ -200,7 +200,7 @@ test.describe('Client Edit Tests', () => {
     try {
       await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);
 
-      const row = page.locator(`table tbody tr:has-text("${clientName}")`).first();
+      const row = findRowByExactText(page, clientName);
       await row.waitFor({ state: 'visible', timeout: 10000 });
       await helpers.openEditForm(row);
 

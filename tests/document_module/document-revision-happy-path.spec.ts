@@ -3,7 +3,7 @@
 
 import { test, expect } from '@playwright/test';
 import path from 'path';
-import { DocumentModuleHelpers, TEST_CONFIG, TestDataGenerator } from './setup';
+import { DocumentModuleHelpers, TEST_CONFIG, TestDataGenerator, selectFirstNativeOption } from './setup';
 
 // ---------------------------------------------------------------------------
 // Revision-tab selectors
@@ -68,8 +68,24 @@ async function fillIdentificationTab(page: import('@playwright/test').Page) {
     if (!val) await enabledInputs.first().fill(TestDataGenerator.generateRandomDocumentName());
   }
 
-  // Document Type dropdown
-  await selectFirstDropdownOption(page, REV_SELECTORS.documentTypeInput);
+  // Category — native <select>, required, and Document Type stays disabled
+  // ("Select a category first") until this is chosen. Must run before Document Type.
+  const categorySelect = page.locator('select:has(option:has-text("Select category"))').first();
+  if ((await categorySelect.count()) > 0) {
+    await selectFirstNativeOption(categorySelect);
+    await page.waitForTimeout(300);
+  }
+
+  // Document Type — also a native <select> once Category unlocks it (not the
+  // custom input+dropdown pattern used elsewhere in this form).
+  const documentTypeSelect = page.locator('select:has(option:has-text("Select document type"))').first();
+  if ((await documentTypeSelect.count()) > 0) {
+    await selectFirstNativeOption(documentTypeSelect);
+    await page.waitForTimeout(300);
+  } else {
+    // Fallback for builds where Document Type uses the custom dropdown instead.
+    await selectFirstDropdownOption(page, REV_SELECTORS.documentTypeInput);
+  }
 
   // Supplier dropdown
   await selectFirstDropdownOption(page, REV_SELECTORS.supplierInput);
@@ -92,6 +108,9 @@ async function selectFirstDropdownOption(page: import('@playwright/test').Page, 
   return false;
 }
 
+// Helper: select the first real (non-placeholder) option of a native <select>.
+// These option elements have no `value` attribute — the option's text is the
+// only way to identify and select a real choice.
 // Helper: upload a file via the hidden file input
 async function uploadFile(page: import('@playwright/test').Page, filePath: string) {
   // Try clicking "Choose files" visible trigger first

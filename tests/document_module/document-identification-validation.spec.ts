@@ -14,8 +14,9 @@ const FORM_SELECTORS = {
   // Document Type — custom searchable dropdown input
   documentTypeInput: 'input[placeholder="SELECT OR TYPE TO ADD NEW..."]',
 
-  // Supplier — custom searchable dropdown input
-  supplierInput: 'input[placeholder="TYPE TO SEARCH OR ADD NEW..."]',
+  // Supplier — only rendered once Provided By = Supplier (or Scope =
+  // Equipment/Spare Part) is selected; confirmed live placeholder text.
+  supplierInput: 'input[placeholder="SEARCH OR ADD NEW..."]',
 
   // Dropdown option container (absolute-positioned)
   dropdownContainer: 'div.absolute.z-50',
@@ -26,6 +27,8 @@ const FORM_SELECTORS = {
   // Validation error messages (p.text-xs.text-red-500)
   docNameError: 'p.text-xs.text-red-500:has-text("Document name is required")',
   docTypeError: 'p.text-xs.text-red-500:has-text("Document type is required")',
+  // Supplier's own validation only exists once the Supplier field itself is
+  // shown (Provided By = Supplier) — see selectProvidedBySupplier() below.
   supplierError: 'p.text-xs.text-red-500:has-text("Supplier is required")',
 
   // Tabs — plain buttons with border-b-2 styling
@@ -35,6 +38,15 @@ const FORM_SELECTORS = {
   // Generic error wrapper — red-coloured validation text
   anyValidationError: 'p.text-xs.text-red-500, .text-red-500',
 };
+
+// Reveals the Supplier field (and makes it mandatory) by setting
+// Provided By = Supplier — confirmed live: Supplier's own "Supplier is
+// required." validation does not exist on the form at all until this is set.
+async function selectProvidedBySupplier(page: import('@playwright/test').Page) {
+  const providedBySelect = page.locator('label:has-text("Provided By")').first().locator('xpath=following-sibling::select[1]');
+  await providedBySelect.selectOption({ label: 'Supplier' });
+  await page.waitForTimeout(300);
+}
 
 // ---------------------------------------------------------------------------
 // Helper: resolve the Document Name input (skips the disabled TPS ID field)
@@ -117,7 +129,10 @@ test.describe('Document Module - Identification Tab Mandatory Field Validation',
   // -------------------------------------------------------------------------
   test('TC_DOC_IDENTIFICATION_001 – All mandatory fields blank shows all three validation messages', async ({ page }) => {
     // TC_DOC_IDENTIFICATION_001
-    // Click Save without filling anything
+    // Supplier's own validation only exists once Provided By = Supplier reveals the field.
+    await selectProvidedBySupplier(page);
+
+    // Click Save without filling anything else
     const saveBtn = await getSaveButton(page);
     await saveBtn.click();
 
@@ -168,6 +183,9 @@ test.describe('Document Module - Identification Tab Mandatory Field Validation',
   // -------------------------------------------------------------------------
   test('TC_DOC_IDENTIFICATION_004 – Supplier blank shows "Supplier is required"', async ({ page }) => {
     // TC_DOC_IDENTIFICATION_004
+    // Supplier's own validation only exists once Provided By = Supplier reveals the field.
+    await selectProvidedBySupplier(page);
+
     const docNameInput = await getDocNameInput(page);
     await docNameInput.fill(TestDataGenerator.generateRandomDocumentName());
 
@@ -261,6 +279,9 @@ test.describe('Document Module - Identification Tab Mandatory Field Validation',
   // -------------------------------------------------------------------------
   test('TC_DOC_IDENTIFICATION_008 – Validation messages are displayed below respective fields without overlap', async ({ page }) => {
     // TC_DOC_IDENTIFICATION_008
+    // Supplier's own validation only exists once Provided By = Supplier reveals the field.
+    await selectProvidedBySupplier(page);
+
     const saveBtn = await getSaveButton(page);
     await saveBtn.click();
 
@@ -351,6 +372,9 @@ test.describe('Document Module - Identification Tab Mandatory Field Validation',
   // -------------------------------------------------------------------------
   test('TC_DOC_IDENTIFICATION_012 – Unselected Supplier dropdown shows "Supplier is required"', async ({ page }) => {
     // TC_DOC_IDENTIFICATION_012
+    // Supplier's own validation only exists once Provided By = Supplier reveals the field.
+    await selectProvidedBySupplier(page);
+
     const docNameInput = await getDocNameInput(page);
     await docNameInput.fill(TestDataGenerator.generateRandomDocumentName());
 
@@ -376,6 +400,9 @@ test.describe('Document Module - Identification Tab Mandatory Field Validation',
     await helper.waitForDocumentGrid();
     await helper.navigateToNewDocument();
     await page.waitForTimeout(500);
+
+    // Supplier's own validation only exists once Provided By = Supplier reveals the field.
+    await selectProvidedBySupplier(page);
 
     const saveBtn = await getSaveButton(page);
     await saveBtn.click();

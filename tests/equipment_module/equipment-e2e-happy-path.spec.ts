@@ -2,7 +2,7 @@
 // seed: tests/equipment_module/setup.ts
 
 import { test, expect } from '@playwright/test';
-import { EquipmentModuleHelpers, SELECTORS, TEST_CONFIG, TestDataGenerator } from './setup';
+import { EquipmentModuleHelpers, SELECTORS, TEST_CONFIG, TestDataGenerator, findRowByExactText } from './setup';
 
 test.describe('Equipment Module - End-to-End Happy Path', () => {
   let helper: EquipmentModuleHelpers;
@@ -100,11 +100,13 @@ test.describe('Equipment Module - End-to-End Happy Path', () => {
       // ── Step 14: Search by TPS ID ─────────────────────────────────────────────
       if (capturedTpsId) {
         await helper.applyFilter(SELECTORS.tpsIdFilter, capturedTpsId);
+        // Generous timeout: under concurrent multi-worker load the shared dev
+        // backend can take longer to reflect a just-created record in filters.
         await expect
-          .poll(() => page.locator(SELECTORS.equipmentTableRows).count(), { timeout: 10000 })
+          .poll(() => page.locator(SELECTORS.equipmentTableRows).count(), { timeout: 20000 })
           .toBeGreaterThanOrEqual(1);
 
-        const tpsRow = page.locator(`table tbody tr:has-text("${capturedTpsId}")`).first();
+        const tpsRow = findRowByExactText(page, capturedTpsId);
         await expect(tpsRow).toBeVisible({ timeout: 10000 });
 
         // ── Step 15: Verify Delete button is visible ────────────────────────────

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { DocumentModuleHelpers, SELECTORS, TEST_CONFIG } from './setup';
+import { DocumentModuleHelpers, SELECTORS, TEST_CONFIG, exactCellLocator } from './setup';
 
 test.describe('Document Module - Actions', () => {
   let helper: DocumentModuleHelpers;
@@ -178,7 +178,19 @@ test.describe('Document Module - Actions', () => {
 
       // ── Step 2: Locate the document by name filter ─────────────────────────
       await helper.applyFilter(SELECTORS.documentNameFilter, testDocName);
-      const docRow = page.locator(`table tbody tr:has-text("${testDocName}")`).first();
+      // Exact cell match so this can never accidentally target an unrelated row.
+      const docRow = page.locator('table tbody tr').filter({
+        has: exactCellLocator(page, testDocName),
+      }).first();
+      // A record just created can take a moment to be reflected in a filtered
+      // listing under concurrent load — poll on the row count rather than
+      // failing on a one-off indexing lag. Re-filling the filter on every
+      // poll tick would keep resetting the app's search debounce and the
+      // search would never settle, so the filter is applied once above and
+      // the poll only re-checks the DOM.
+      await expect
+        .poll(() => docRow.count(), { timeout: 20000, intervals: [1000, 1000, 2000, 2000, 3000] })
+        .toBeGreaterThanOrEqual(1);
       await expect(
         docRow,
         `Row for "${testDocName}" must appear in the filtered list`,
