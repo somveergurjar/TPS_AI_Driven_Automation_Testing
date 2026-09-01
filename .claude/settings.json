@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node explore_2608_16_project_drawing.js)",
+      "Bash(node explore_2608_16_ga01_upload_approve.js)",
+      "Bash(node explore_2608_16_no_client_approval.js)",
+      "Bash(node explore_2608_16_ga02_r01_activate.js)"
+    ]
+  }
+}
