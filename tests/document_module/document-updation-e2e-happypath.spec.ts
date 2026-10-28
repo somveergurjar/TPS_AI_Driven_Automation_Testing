@@ -17,7 +17,7 @@
 
 import { test, expect } from '@playwright/test';
 import path from 'path';
-import { DocumentModuleHelpers, SELECTORS, TestDataGenerator, exactCellLocator } from './setup';
+import { DocumentModuleHelpers, SELECTORS, TestDataGenerator, exactCellLocator , uniqueFixtureCopy, setFileAndAwaitDuplicateCheck } from './setup';
 
 const E2E_SELECTORS = {
   mainDocumentFileInput: 'input[type="file"]',
@@ -143,7 +143,7 @@ async function uploadMainDocumentAndSave(page: import('@playwright/test').Page) 
   await remarksInput.fill('E2E happy path automated test — validates full create flow end to end.');
 
   const mainDocInput = page.locator(E2E_SELECTORS.mainDocumentFileInput).first();
-  await mainDocInput.setInputFiles(FIXTURE_PDF);
+  await setFileAndAwaitDuplicateCheck(page, mainDocInput, uniqueFixtureCopy(FIXTURE_PDF));
   await page.waitForTimeout(400);
 
   await page.locator(E2E_SELECTORS.saveButton).first().click();

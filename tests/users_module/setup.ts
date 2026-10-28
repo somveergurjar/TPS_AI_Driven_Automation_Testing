@@ -260,5 +260,5 @@ export class TestDataGenerator {
     return 'A'.repeat(length);
   }
 
-  static readonly tempPassword = 'Qwert@123';
+  static readonly tempPassword = ENV.credentials.password;
 }

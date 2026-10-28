@@ -5,7 +5,7 @@
 // disabled — never deleted — at the end of this file).
 
 import { test, expect } from '@playwright/test';
-import { ExternalModuleHelpers, SELECTORS, NAMES } from './setup';
+import { ExternalModuleHelpers, SELECTORS, NAMES, TEMP_PASSWORD } from './setup';
 
 test.describe('External Module - Negative Test Cases', () => {
   let helper: ExternalModuleHelpers;
@@ -46,7 +46,7 @@ test.describe('External Module - Negative Test Cases', () => {
       firstName: 'Duplicate',
       lastName: 'Attempt',
       email: created.email,
-      tempPassword: 'Qwert@123!',
+      tempPassword: TEMP_PASSWORD,
     });
     await helper.submitCreateUser();
     await page.waitForTimeout(700);
@@ -90,7 +90,7 @@ test.describe('External Module - Negative Test Cases', () => {
       firstName: 'Reopen',
       lastName: 'Attempt',
       email: created.email,
-      tempPassword: 'Qwert@123!',
+      tempPassword: TEMP_PASSWORD,
     });
     await helper.submitCreateUser();
     await page.waitForTimeout(700);
@@ -163,7 +163,7 @@ test.describe('External Module - Negative Test Cases', () => {
   test('TC_EXT_033 – Verify a Suspended/Disabled External Account Cannot Log In', async ({ page, context }) => {
     test.setTimeout(60_000);
     const seed = `SUSPFLOW${Date.now()}`;
-    const tempPassword = 'Qwert@123!';
+    const tempPassword = TEMP_PASSWORD;
     const created = await helper.createExternalUser(NAMES.negativeOrg, seed, tempPassword);
     await page.waitForTimeout(1000);
 

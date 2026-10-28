@@ -571,3 +571,14 @@ npx playwright test tests/external_module/ --grep "TC_EXT_XXX" --project=chromiu
 ---
 
 *Document maintained by QA Automation | Last Updated: 2026-08-27*
+
+
+---
+
+## Client UAT retest cross-reference (added 2026-10-09)
+
+The client UAT points that touch Externals are written up in `tests/access_management_module/Access_Management_Suite_Universal_TestCases.md`, section 6:
+
+- **AM7** (Organisation Role change on an unused External): TC_AM7_001 to TC_AM7_004. TC_AM7_001 currently FAILS: the Role dropdown is disabled on a new External with no users, projects or grants, although the API allows the change.
+- **AM8** (Inactive organisation lifecycle): TC_AM8_001 to TC_AM8_010. Inactivating and reactivating an External still has no impact review, reason or confirmation (TC_AM8_001, 002, 008, 010 FAIL). Sessions, login block, labels, grant blocks and grant states pass.
+- **AM4 / AM2** (Engineer is view-only on Externals): TC_AM2_001, TC_AM4_001, TC_AM4_002.

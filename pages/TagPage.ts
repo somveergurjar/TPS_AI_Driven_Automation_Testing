@@ -48,6 +48,9 @@ export class TagPage extends BasePage {
     await this.page.locator(L.toastSave).waitFor({ state: 'visible', timeout: ENV.timeouts.action }).catch(() => {});
     await this.page.locator(L.modal.container).waitFor({ state: 'hidden', timeout: ENV.timeouts.element }).catch(() => {});
     await this.waitForNetworkIdle();
+
+    // Reload the page to ensure the newly created tag appears in the list
+    await this.page.reload({ waitUntil: 'networkidle' });
   }
 
   async deleteTagByPrefix(prefix: string) {
@@ -112,6 +115,18 @@ export class TagPage extends BasePage {
   }
 
   async findRowByPrefix(prefix: string) {
+    // Apply prefix filter to find the specific tag
+    await this.applyPrefixFilter(prefix);
+
+    // Wait for the specific row to appear with polling
+    await expect.poll(
+      async () => {
+        const count = await this.page.locator(`table tbody tr:has-text("${prefix}")`).count();
+        return count > 0;
+      },
+      { timeout: 10000 },
+    ).toBeTruthy();
+
     return this.page.locator(`table tbody tr:has-text("${prefix}")`).first();
   }
 

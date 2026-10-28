@@ -8,7 +8,7 @@
 
 import { test, expect } from '@playwright/test';
 import path from 'path';
-import { DocumentModuleHelpers, SELECTORS, TestDataGenerator } from './setup';
+import { DocumentModuleHelpers, SELECTORS, TestDataGenerator , uniqueFixtureCopy, setFileAndAwaitDuplicateCheck } from './setup';
 
 const RH_SELECTORS = {
   mainDocumentFileInput: 'input[type="file"]',
@@ -35,12 +35,14 @@ async function createDocumentWithMainFile(page: import('@playwright/test').Page,
   await page.waitForTimeout(300);
   await nativeSelectByLabel(page, 'Document Type').selectOption({ index: 1 });
   await page.waitForTimeout(300);
+  await nativeSelectByLabel(page, 'Scope').selectOption({ label: 'General' });
+  await page.waitForTimeout(300);
   await nativeSelectByLabel(page, 'Provided By').selectOption({ label: 'TPS' });
   await page.waitForTimeout(300);
 
   // Main Document renders before Supporting Files — its file input is the first on the page.
   const mainDocInput = page.locator(RH_SELECTORS.mainDocumentFileInput).first();
-  await mainDocInput.setInputFiles(FIXTURE_PDF);
+  await setFileAndAwaitDuplicateCheck(page, mainDocInput, uniqueFixtureCopy(FIXTURE_PDF));
   await page.waitForTimeout(400);
 
   await page.locator(RH_SELECTORS.saveButton).first().click();

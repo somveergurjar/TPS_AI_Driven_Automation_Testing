@@ -12,7 +12,7 @@ https://dev.liveaccess.ai/login
 
 test credential : 
 Email Address-somveergurjar.megaminds@gmail.com
-password : Qwert@1234
+password : <USER_PASSWORD from .env>
 
 Acceptance criteria
 

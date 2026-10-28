@@ -6,7 +6,7 @@ Comprehensive test plan for the SCRUM-101 Add Equipment workflow in the TPS Live
 
 **Application URL:** https://dev.liveaccess.ai/login  
 **Test User:** somveergurjar.megaminds@gmail.com  
-**Test Password:** Qwert@123  
+**Test Password:** <USER_PASSWORD from .env>  
 
 ---
 
@@ -38,7 +38,7 @@ Comprehensive test plan for the SCRUM-101 Add Equipment workflow in the TPS Live
 **Test Type:** UI Verification  
 
 **Test Data:**
-- Login credentials: somveergurjar.megaminds@gmail.com / Qwert@123
+- Login credentials: somveergurjar.megaminds@gmail.com / <USER_PASSWORD from .env>
 
 **Steps:**
 1. Login with provided credentials
@@ -927,7 +927,7 @@ Comprehensive test plan for the SCRUM-101 Add Equipment workflow in the TPS Live
 **Test Type:** Happy Path - Full Workflow  
 
 **Test Data:**
-- Login credentials: somveergurjar.megaminds@gmail.com / Qwert@123
+- Login credentials: somveergurjar.megaminds@gmail.com / <USER_PASSWORD from .env>
 - Manufacturer: "Siemens" (or existing manufacturer)
 - Supplier/Vendor: "VOLVO SPARE" (or existing supplier)
 - Supplier ID: "SUP-HappyPath-001" (unique ID)
@@ -940,7 +940,7 @@ Comprehensive test plan for the SCRUM-101 Add Equipment workflow in the TPS Live
 **Steps:**
 1. Navigate to https://dev.liveaccess.ai/login in browser
 2. Enter email: somveergurjar.megaminds@gmail.com
-3. Enter password: Qwert@123
+3. Enter password: <USER_PASSWORD from .env>
 4. Click "Continue to Verification" button
 5. Wait for dashboard to load
 6. Navigate to Equipment module from sidebar
@@ -1207,7 +1207,7 @@ Comprehensive test plan for the SCRUM-101 Add Equipment workflow in the TPS Live
 - **Screen Resolution:** Minimum 1366x768 pixels for full visibility
 
 ### Test Data Requirements
-- **Valid Login Account:** somveergurjar.megaminds@gmail.com / Qwert@123
+- **Valid Login Account:** somveergurjar.megaminds@gmail.com / <USER_PASSWORD from .env>
 - **Master Data:** Existing manufacturers and suppliers (VOLVO SPARE, ROGGER CLIFF, etc.)
 - **Test IDs:** Unique supplier IDs for each test case (SUP-TEST-001, SUP-HappyPath-001, etc.)
 

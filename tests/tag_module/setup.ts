@@ -20,37 +20,57 @@ export const TEST_CONFIG = {
   timeouts:     ENV.timeouts,
 };
 
+/**
+ * Selectors for login and Tag module UI elements.
+ * Login selectors are required by performLogin() in loginFlow.ts.
+ * Tag module selectors are used throughout TagModuleHelpers.
+ */
 export const SELECTORS = {
-  emailInput: 'input[type="email"]',
+  // Login selectors (required by performLogin)
+  emailInput:    'input[type="email"]',
   passwordInput: 'input[type="password"]',
-  loginButton: 'button:has-text("Continue to Verification")',
-  pageHeader: 'h1:has-text("Tag List")',
-  totalRecordsCount: 'text=/\\d+ records?/i',
-  newTagButton: 'button:has-text("New Tag")',
+  loginButton:   'button:has-text("Continue to Verification")',
+
+  // Tag module - Page
+  pageHeader:         'h1:has-text("Tag List")',
+  totalRecordsCount:  'text=/\\d+ records?/i',
+
+  // Tag module - Toolbar
+  newTagButton:       'button:has-text("New Tag")',
   resetFiltersButton: 'button:has-text("Reset Filters")',
-  tagPrefixFilter: 'th:has-text("TAG PREFIX") input[placeholder="Filter..."]',
-  tagDescriptionFilter: 'th:has-text("TAG DESCRIPTION") input[placeholder="Filter..."]',
-  applyFiltersButton: 'button:has-text("Apply")',
-  tagTable: 'table',
-  tagTableRows: 'table tbody tr',
-  tagTableHeaderPrefix: 'th:has-text("TAG PREFIX")',
-  tagTableHeaderDescription: 'th:has-text("TAG DESCRIPTION")',
-  tagTableHeaderActions: 'th:has-text("ACTIONS")',
-  newTagModal: 'h2:has-text("New Tag")',
-  tagPrefixInput: 'input[placeholder="e.g. FIC"]',
+
+  // Tag module - Table
+  tagTable:           'table',
+  tagTableRows:       'table tbody tr',
+
+  // Tag module - Column headers
+  tagPrefixHeader:       'th:has-text("TAG PREFIX")',
+  tagDescriptionHeader:  'th:has-text("TAG DESCRIPTION")',
+  tagActionsHeader:      'th:has-text("ACTIONS")',
+
+  // Tag module - Column filters
+  tagPrefixFilter:       'th:has-text("TAG PREFIX") input[placeholder="Filter..."]',
+  tagDescriptionFilter:  'th:has-text("TAG DESCRIPTION") input[placeholder="Filter..."]',
+
+  // Tag module - New Tag modal
+  newTagModal:         'h2:has-text("New Tag")',
+  tagPrefixInput:      'input[placeholder="e.g. FIC"]',
   tagDescriptionInput: 'input[placeholder*="description"]',
-  saveTagButton: 'button:has-text("Save Tag")',
-  cancelTagButton: 'button:has-text("Cancel")',
-  closeModalButton: '.flex.items-center.justify-between.px-6 > .p-1\\.5',
-  validationMessagePrefix: 'text=/Tag Prefix.*required/i',
-  deleteActionIcon: 'button:has(svg.lucide-trash2)',
-  toastSuccess: 'text=/deleted successfully/i',
-  toastSaveSuccess: 'text=/saved successfully/i',
-  noResultsMessage: 'text=/No tags found matching your filters/i',
-  deleteModal: 'text=/Delete Tag/i',
-  deleteModalPrefix: 'p:has-text("Are you sure")',
+  saveTagButton:       'button:has-text("Save Tag")',
+  cancelTagButton:     'button:has-text("Cancel")',
+  closeModalButton:    '.flex.items-center.justify-between.px-6 > .p-1\\.5',
+
+  // Tag module - Row actions
+  deleteActionIcon:    'button:has(svg.lucide-trash2)',
+
+  // Tag module - Delete confirmation modal
+  deleteModal:         'text=/Delete Tag/i',
+  deleteModalPrefix:   'p:has-text("Are you sure")',
   deleteConfirmButton: 'button:has-text("Delete")',
-  deleteCancelButton: 'button:has-text("Cancel")'
+
+  // Tag module - Toasts
+  toastSuccess:        'text=/deleted successfully/i',
+  toastSaveSuccess:    'text=/saved successfully/i',
 };
 
 export class TagModuleHelpers {
@@ -223,10 +243,10 @@ export class TagModuleHelpers {
     // Apply filter to ensure the tag is visible
     await this.applyFilter(SELECTORS.tagPrefixFilter, prefix);
 
-    // Exact cell match rather than substring, so a prefix that happens to be
-    // contained in another tag's prefix can never match the wrong row.
+    // Use tr > td selector. The filter uses has-text() instead of text-is() to match
+    // text in nested elements (since the text may be in a child div).
     const row = this.page.locator('table tbody tr').filter({
-      has: this.page.locator(`td:text-is("${escapeForTextMatch(prefix)}")`),
+      has: this.page.locator(`td:has-text("${escapeForTextMatch(prefix)}")`),
     }).first();
     return row;
   }
@@ -236,8 +256,9 @@ export class TagModuleHelpers {
     await this.applyFilter(SELECTORS.tagPrefixFilter, prefix);
 
     // Wait for the row to appear (max 5 seconds)
+    // Use has-text() instead of text-is() to match text in nested elements
     let row = this.page.locator('table tbody tr').filter({
-      has: this.page.locator(`td:text-is("${escapeForTextMatch(prefix)}")`),
+      has: this.page.locator(`td:has-text("${escapeForTextMatch(prefix)}")`),
     }).first();
     
     try {
@@ -286,8 +307,9 @@ export class TagModuleHelpers {
   async deleteTagIfExistsByPrefix(prefix: string) {
     // Try to find and delete the tag if it exists
     try {
+      // Use has-text() instead of text-is() to match text in nested elements
       const row = this.page.locator('table tbody tr').filter({
-        has: this.page.locator(`td:text-is("${escapeForTextMatch(prefix)}")`),
+        has: this.page.locator(`td:has-text("${escapeForTextMatch(prefix)}")`),
       }).first();
       const rowCount = await row.count();
 

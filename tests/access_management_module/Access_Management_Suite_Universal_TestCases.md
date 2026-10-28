@@ -1653,7 +1653,328 @@ Expected Result
 | 5. Access Renewals | 7 (TC_AR_001–007) | 21 (TC_AR_008–028) | 7 (TC_AR_029–035) | 7 (TC_AR_036–042) | 42 |
 | **Total** | **46** | **83** | **28** | **29** | **186** |
 
+Section 6 adds 38 client-UAT retest cases for points AM1 to AM9 (`TC_AM1_*` to `TC_AM9_*`). They are tracked separately and are not part of the 186 above.
+
 ---
+
+# 6. Client UAT Retest Cases (LA Staging "General comments", points AM1 to AM9)
+
+> Source: the client's cumulative "General comments - LA Staging 19 Aug26 (3).pdf", UAT section "Access Management" (AM1 to AM9, with the 2 Oct additions AM1.1 to AM1.4 and Ju Lin's margin comments to 6 Oct 2026).
+> Living tracker with every round: `user-stories/LA_Staging_General_Comments_Tracker.md` (rows AM1 to AM9).
+> Accounts: Super Admin SG_USER_ADMIN (`USER_EMAIL`), Engineer VOLVO USER'S (`ENGINEER_EMAIL`), Affiliate JIMMY ANDERSON (`AFFILIATE_EMAIL`), External demo123@gmail.com (`EXTERNAL_EMAIL`, ACCESS RENEWALS in EXTERNAL AMAZON).
+> "Last result" is the latest known outcome. Dates are 2026.
+
+## 6.1 AM1: Super Admin changes a TPS user's Access Profile (with AM1.1 to AM1.4)
+
+Test user: AUTOMATION TESTING USERS DISABLE FLOW OPENACCT (TPS Affiliate). Always restore the original profile after a change. Never use the signed-in Super Admin as the target.
+
+### TC_AM1_001 - Edit Account page: Organisation Group locked, Access Profile editable (AM1.2)
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. Super Admin: Users > TPS, open the test user's Manage Account icon, then the pencil (Edit).
+2. Read the Access Setup section.
+Expected Result
+- Page title "Manage Account / Edit Account".
+- "Organisation Group" shows "TPS • LOCKED" and cannot be edited.
+- "Access Profile" is a dropdown with Super Admin, Engineer, TPS Affiliate, with the hint "Editable only by another Super Admin."
+
+### TC_AM1_002 - Both edit entry points reach the same interface (AM1.2)
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. Open the user via the Users > TPS list Manage Account icon, and note the URL.
+2. Click the pencil on the profile and note the URL and the form.
+Expected Result
+- Both routes use `/manage-account` and the same Edit Account form, fields, validation and save behaviour. There is no second editor that skips the review, reason, confirmation, session notice or audit.
+
+### TC_AM1_003 - Impact review, mandatory reason and confirmation before saving
+**Priority:** P1 | **Suite:** Sanity+Regression | **Last result:** PASS (9 Oct)
+Steps
+1. Edit Account, change Access Profile, click Save Changes.
+2. Without typing a reason, check the Save button in the dialog. Then enter a reason and save.
+Expected Result
+- "Reason for Change" dialog with an IMPACT box ("TPS Affiliate → Engineer", signed out of web and mobile at once, gains global project scope).
+- REASON is required: Save stays disabled while it is empty. Cancel leaves the profile unchanged.
+
+### TC_AM1_004 - Session notice after the change
+**Priority:** P2 | **Suite:** Regression | **Last result:** PASS (banner only, 9 Oct)
+Steps
+1. Complete TC_AM1_003.
+Expected Result
+- Banner: "Account updated. <user> will be signed out and must sign in again to use the new Access Profile."
+- Not yet verified with a signed-in target user (the test user's invitation is still pending).
+
+### TC_AM1_005 - Left alignment of values and form fields (AM1.1)
+**Priority:** P3 | **Suite:** Regression | **Last result:** PASS (9 Oct, measured)
+Steps
+1. Open the read-only profile and the Edit Account form.
+Expected Result
+- Read-only profile values start at one common left edge with `text-align: left`.
+- Every input and dropdown in the edit form is left-aligned. (Ask Ju Lin whether she also wants values closer to the labels.)
+
+### TC_AM1_006 - Own Access Profile is read-only for the signed-in user (AM1.3)
+**Priority:** P1 | **Suite:** Sanity+Regression | **Last result:** PASS (9 Oct, two different Super Admins)
+Steps
+1. Sign in as a Super Admin, open your own profile > Edit.
+Expected Result
+- No dropdown. Text "SUPER ADMIN • LOCKED - You cannot change your own Access Profile. Another Super Admin must do it."
+- Other fields (name, mobile, job function) stay editable.
+
+### TC_AM1_007 - Backend rejects a self-change request (AM1.3)
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. As a Super Admin, send `PUT /api/users/{own id}` with `roleName` set to a different profile and a reason.
+2. Use a throwaway account (promote an Engineer test user to Super Admin first, restore afterwards). Never run this on the only Super Admin.
+Expected Result
+- HTTP 400 `{"message":"You cannot change your own Access Profile. Another Super Admin must do it."}` and the profile is unchanged.
+
+### TC_AM1_008 - Audit record content for an Access Profile change (AM1.4)
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. Change the test user's profile with a reason, then open the user's Audit tab and the main Audit Log.
+Expected Result
+- Action "ACCESS PROFILE CHANGED" (not UPDATE), field "Access Profile" (not ROLE), previous and new value, acting Super Admin, full reason.
+- The main Audit Log lists the affected user's name.
+
+### TC_AM1_009 - Audit date, time and timezone are shown and consistent (AM1.4)
+**Priority:** P2 | **Suite:** Regression | **Last result:** FAIL (9 Oct)
+Steps
+1. Read the date of the same event in the user's Audit tab and in the main Audit Log.
+Expected Result
+- Both views show date, time and GMT+8, and the same date for the same event.
+- Actual: user Audit tab has no timezone and shows 10/09/2026 (MM/DD); main Audit Log shows 09/10/2026 (DD/MM). Related: client point 178 (DD MMM YY).
+
+### TC_AM1_010 - Audit shows an explicit "Successful" outcome (AM1.4)
+**Priority:** P2 | **Suite:** Regression | **Last result:** FAIL (9 Oct)
+Steps
+1. Read the audit row for a completed change in both views.
+Expected Result
+- An outcome of "Successful" is displayed. Actual: neither view has an outcome field.
+
+### TC_AM1_011 - Exactly one audit event per change
+**Priority:** P2 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. Make one change and count the new Access Profile audit rows.
+Expected Result
+- One event is added.
+
+### TC_AM1_012 - Last Active Super Admin cannot be downgraded
+**Priority:** P1 | **Suite:** Regression | **Last result:** NOT RE-RUN (base AM1 rule)
+Steps
+1. As Super Admin A with exactly one other Super Admin B, try to downgrade B, then A.
+Expected Result
+- The change that would leave no Active Super Admin is refused with a clear message. Needs a second Super Admin test account to run safely.
+
+## 6.2 AM2 and AM4: Engineer permissions on Externals, Plant Owners and users
+
+Engineer = VOLVO USER'S. Compare against Super Admin SG_USER_ADMIN.
+
+### TC_AM2_001 - Engineer cannot add or remove an External on a project
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. As Engineer open project 2609-01 > Edit Project > Externals.
+Expected Result
+- Organisation Role and Eligible Organisation dropdowns are disabled. No Add External, no Remove. Linked Externals are visible read-only.
+
+### TC_AM2_002 - "Eligible for Drawing Approval" not available to the Engineer
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (29 Sep)
+Steps
+1. As Engineer open Edit Project > User Access and open the Grant Access and Set Access forms.
+Expected Result
+- The checkbox is absent. Only Organisation Role / Plant Owner Profile and Start Date show.
+
+### TC_AM4_001 - Engineer can view Plant Owners and Externals, with no change controls
+**Priority:** P1 | **Suite:** Sanity+Regression | **Last result:** PASS (9 Oct)
+Steps
+1. As Engineer open Plant Owners and Externals: list, detail, Overview, Users, Projects, Audit.
+Expected Result
+- Everything opens read-only. No New, Edit, Add User or Resend Invitation. The Action column is empty.
+
+### TC_AM4_002 - No Add User on an External that already has users
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (9 Oct, EXTERNAL AMAZON)
+Steps
+1. As Engineer open an External with users > Users tab.
+Expected Result
+- No Add User button; empty Action column.
+
+### TC_AM4_003 - Plant Owner Projects tab has no Save footer for the Engineer
+**Priority:** P2 | **Suite:** Regression | **Last result:** PASS (9 Oct, CHUBB)
+Steps
+1. As Engineer open a Plant Owner > Projects.
+Expected Result
+- Only the project rows and a view icon. No Cancel / Save Project footer.
+
+### TC_AM4_004 - Direct requests from the Engineer are rejected
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (create External 403 on 9 Oct; edit Plant Owner 403 on 29 Sep)
+Steps
+1. As Engineer send `POST /api/externals` (empty body) and `PUT /api/clients/{id}` with the record's own current values.
+Expected Result
+- HTTP 403 for both. Nothing changes.
+
+### TC_AM4_005 - Other Plant Owner and External write endpoints reject the Engineer
+**Priority:** P2 | **Suite:** Regression | **Last result:** INCONCLUSIVE (500 for both roles on a dummy ID)
+Steps
+1. As Engineer call delete Plant Owner, add Plant Owner contact and link External to a project.
+Expected Result
+- 403. Needs a dev-side check, since it is not safe to run on real data.
+
+## 6.3 AM3: TPS Affiliate rights
+
+Affiliate = JIMMY ANDERSON (grant access to the designated test project first).
+
+### TC_AM3_001 - Affiliate cannot create, review, release, recall or record decisions
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (28 Sep)
+Steps
+1. As Affiliate, check Add Drawing, Create New Revision, Add System, Complete TPS Review, TPS Release, Recall, Record Decision, Change Route, Release Now, Reverse Approval.
+Expected Result
+- All absent. View, download and upload to an open revision are allowed.
+
+### TC_AM3_002 - Affiliate can replace the file package before lock
+**Priority:** P2 | **Suite:** Regression | **Last result:** FAIL (28 Sep, not retested)
+Steps
+1. As Affiliate open an unlocked drawing (Draft / Pending TPS Review).
+Expected Result
+- "Replace File Package" is available (matrix: Affiliate = Yes). Actual: missing.
+
+### TC_AM3_003 - Affiliate can delete a supporting file before lock
+**Priority:** P2 | **Suite:** Regression | **Last result:** FAIL (28 Sep, not retested)
+Steps
+1. As Affiliate upload a supporting file, then Remove it.
+Expected Result
+- The file is removed. Actual: `DELETE /api/controlled-drawings/supporting-files/{id}` returns 403 with no message in the UI.
+
+## 6.4 AM6, AM7 and AM9: Externals and Plant Owner organisation records
+
+### TC_AM6_001 - Locked system record shows stored values read-only
+**Priority:** P3 | **Suite:** Regression | **Last result:** PASS (28 Sep; client says moot, TPS Trusted Partner Network no longer exists)
+Steps
+1. Open the locked record's Edit screen.
+Expected Result
+- Stored Organisation Role and Status are shown disabled; Save is disabled; `PUT` returns 409.
+
+### TC_AM7_001 - Organisation Role is editable on an External that has never been used
+**Priority:** P1 | **Suite:** Sanity+Regression | **Last result:** PASS (12 Oct; FAIL on 9 Oct, fixed)
+Steps
+1. Super Admin: Externals > Add External (role Automation). Leave it with no users, projects or grants.
+2. Open Edit from the list and from the detail page.
+Expected Result
+- Organisation Role dropdown is enabled, and a reason is required for the change.
+- Actual 12 Oct: dropdown enabled on a new External (id 14); reason required; PUT 204. Script tests/zz-am7-retest.spec.ts. (9 Oct: dropdown was disabled although the API flag was true.)
+
+### TC_AM7_002 - Server accepts a role change on an unused External and audits it
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. As Super Admin send `PUT /api/externals/{id}` with a new `organisationRole` and a reason.
+Expected Result
+- 204. Audit: "Organisation Role: A → B; Reason: ...", acting Super Admin, date and time.
+
+### TC_AM7_003 - Role locks after the first user or project link
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. Add the first user to the External (use a real-looking name, for example Daniel Whitmore with a mailbox you own).
+2. Re-open Edit and try `PUT` with another role.
+Expected Result
+- `canChangeOrganisationRole` is false, the dropdown is disabled, `PUT` returns 409 "Organisation Role is locked because this organisation already has users, project associations, grants, or access history." Linking then unlinking a project also leaves it locked (28 Sep).
+
+### TC_AM7_004 - Company name, status, address and contact stay editable after the lock
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. On a locked External change only the Company Name, save, then restore it.
+Expected Result
+- "External updated successfully.", no "Reason required" error.
+
+### TC_AM9_001 - Edit Project keeps an Inactive Plant Owner selected
+**Priority:** P2 | **Suite:** Regression | **Last result:** Closed by client ("Done and closed", Ju Lin)
+Steps
+1. Make a Plant Owner Inactive, open one of its projects > Edit Project.
+Expected Result
+- The Plant Owner field still shows the Inactive owner, not "Select Plant Owner...".
+### TC_AM11_001 - Removing an External from a project is blocked while a user holds an Active or Scheduled grant
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (12 Oct; NOT TESTED before, Ju Lin 7 Oct says not resolved)
+Steps
+1. On 2609-01 link AUTOMATION TESTING EXTERNAL CRUD, grant one of its users access (Active).
+2. Project Edit > Externals > Remove on that org.
+3. Revoke the grant with a reason from the dialog, then confirm removal. Re-add the org. Check Audit Log.
+Expected Result
+- Dialog lists the user and grant, confirm is disabled until revoked; revoke requires a reason; after removal the user is gone from User Access; on re-add the user is REVOKED; Audit Log shows GRANT, REVOKE, UNLINK, LINK. Script tests/zz-am11-retest.spec.ts.
+
+
+## 6.5 AM8: Inactive organisation lifecycle (Plant Owners and Externals)
+
+Plant Owner data: ZZTEST PLANT OWNER / 2608-17 (29 Sep). External data: EXTERNAL AMAZON (9 Oct). Always reactivate afterwards and revoke any test grants.
+
+### TC_AM8_001 - Impact review before making an organisation Inactive
+**Priority:** P1 | **Suite:** Sanity+Regression | **Last result:** Plant Owner PASS (29 Sep); **External FAIL (9 Oct)**
+Steps
+1. Edit the organisation, set Status to Inactive, click Save.
+Expected Result
+- A dialog lists affected users, Active and Scheduled grants, projects and pending approvals.
+- Actual (External): no dialog; the status changes instantly with "External updated successfully."
+
+### TC_AM8_002 - Reason and confirmation are required, and Cancel changes nothing
+**Priority:** P1 | **Suite:** Regression | **Last result:** Plant Owner PASS (29 Sep); **External FAIL (9 Oct)**
+Steps
+1. Open the dialog from TC_AM8_001, try to confirm without a reason, then Cancel.
+Expected Result
+- Reason is mandatory; Cancel leaves the organisation Active. Actual (External): no reason or confirmation.
+
+### TC_AM8_003 - Existing sessions end and new logins are blocked
+**Priority:** P1 | **Suite:** Sanity+Regression | **Last result:** External PASS (9 Oct: API 200 before, 401 after, reload to login); Plant Owner login block PASS (28 Sep)
+Steps
+1. Sign in as a user of the organisation, set the organisation Inactive, call `/api/projects` and reload, then try a new login.
+Expected Result
+- 401 and the login page; new login shows "Your External organisation is inactive. Please contact your administrator."
+
+### TC_AM8_004 - "Blocked - Organisation Inactive" label everywhere (points 175)
+**Priority:** P2 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. While Inactive, check the Users registry, the user profile header, the organisation Users tab and the project User Access register.
+Expected Result
+- The label reads exactly "Blocked – Organisation Inactive", never "Blocked by Organisation". Underlying account statuses are unchanged.
+
+### TC_AM8_005 - Add User, new links, grants, renewals and extensions are disabled
+**Priority:** P1 | **Suite:** Regression | **Last result:** Add User and grant PASS (9 Oct); new project links, renewals and extensions NOT TESTED
+Steps
+1. While Inactive, try Add User on the organisation, and Grant Project Access for one of its users.
+Expected Result
+- Add User disabled with "reactivate it before adding users." Grant control disabled with "Project access cannot be granted because the user's organisation is Inactive."
+
+### TC_AM8_006 - Backend rejects a stale or direct grant (point 177)
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. While Inactive send `POST /api/project-access/grant` for one of its users.
+Expected Result
+- HTTP 400 "<org> is Inactive. Project access can't be granted, changed, renewed or extended until the External is reactivated." No grant created.
+
+### TC_AM8_007 - Grant states on the project route (point 176)
+**Priority:** P1 | **Suite:** Regression | **Last result:** PASS (9 Oct)
+Steps
+1. Create one Active grant and one Scheduled grant for users of the organisation, then set it Inactive and open Edit Project > User Access.
+Expected Result
+- Active and Scheduled keep their status and add "Blocked – Organisation Inactive". Expired and Revoked stay as they are. The organisation shows as Inactive. Grant, edit, renew and extend are disabled; Revoke still works.
+
+### TC_AM8_008 - Impact review, reason and confirmation before reactivating
+**Priority:** P1 | **Suite:** Regression | **Last result:** Plant Owner PASS (29 Sep); **External FAIL (9 Oct)**
+Steps
+1. Set the Inactive organisation back to Active and Save.
+Expected Result
+- Dialog shows which users and grants may resume and requires a reason. Actual (External): instant change, no dialog.
+
+### TC_AM8_009 - Reactivation restores only Active users and valid grants
+**Priority:** P1 | **Suite:** Regression | **Last result:** Plant Owner PASS (29 Sep); External PARTIAL (all 3 users came back Active; Suspended and Disabled case NOT TESTED)
+Steps
+1. Before inactivating, have one Active, one Suspended and one Scheduled grant user. Inactivate, then reactivate.
+Expected Result
+- Active users resume; Suspended and Disabled stay blocked; Scheduled, Expired and Revoked grants unchanged; no dates reset.
+
+### TC_AM8_010 - Audit of inactivation and reactivation
+**Priority:** P2 | **Suite:** Regression | **Last result:** **FAIL for Externals (9 Oct)**
+Steps
+1. Open the organisation's Audit tab after both actions.
+Expected Result
+- Each entry records the reason and the affected users and grants. Actual (External): only "Status: Active → Inactive" and "Status: Inactive → Active".
+
+---
+
 
 # How to Add a New Test Case
 
@@ -1672,4 +1993,4 @@ Expected Result
 
 ---
 
-*Document maintained by QA Automation | Last Updated: 2026-09-23 | Status: Consolidated master list — reconciled against Operating Rules v2.0 / UAT Checklist v2.0; execute against live build and record per-case PASS/FAIL/DEFECT. Test project pointer (currently 2609-01) must be re-confirmed before execution.*
+*Document maintained by QA Automation | Last Updated: 2026-10-09 (added section 6, client UAT AM1 to AM9) | Status: Consolidated master list — reconciled against Operating Rules v2.0 / UAT Checklist v2.0; execute against live build and record per-case PASS/FAIL/DEFECT. Test project pointer (currently 2609-01) must be re-confirmed before execution.*

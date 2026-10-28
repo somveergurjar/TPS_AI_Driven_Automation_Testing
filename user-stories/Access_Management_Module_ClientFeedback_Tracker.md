@@ -58,6 +58,12 @@ Status: DECIDED, NOT YET IMPLEMENTED, **global scope**. This is bigger than Acce
 3. **"When user chooses their new password, do we store them? Is there option for forget password?"**
    Not covered anywhere in the current user story — this is a security/auth question outside the access-grant model this doc focuses on. Route to whoever owns the auth/security implementation (password hashing policy, forgot-password flow) rather than answering from the access-control spec. Flag as needing a security-specific answer (e.g. "passwords are hashed, never stored in plaintext" + confirmation a forgot-password flow exists), not something to infer.
 
+4. **Does the emailed temporary password (sent on new-user creation) expire?**
+   QA observation during testing: no expiration behavior is visible on the temporary password / "set your permanent password" flow — it appears to remain usable indefinitely rather than expiring after a defined window (e.g. 15/30/60 minutes or N hours). Same routing as item 3 — this is a security/auth policy question, not something to infer from the access-grant spec. Needs a definitive answer: is an expiry intended, and if so what's the window and what happens on a login attempt after expiry (clear error vs. silent failure)?
+
+5. **Can the user set their new permanent password to be identical to the emailed temporary password?**
+   QA observation: the "set your permanent password" step does not appear to block reusing the exact temporary password that was emailed as the new permanent password. If confirmed, this defeats the purpose of the forced password-change step, since the weaker, plaintext-emailed credential can simply be kept. Needs a decided rule: the new password should be required to differ from the temporary one, enforced server-side (not just UI hint).
+
 ## 7. "Access Management — Workflow Document" (dev-team internal notes with client-facing open questions, reviewed 2026-08-20)
 
 Separate source document from the 48-slide UI Concept deck (Rev 28) — this is the dev team's own working notes, phrased as questions meant to be sent to the client for confirmation. Several overlap with or reinforce items already in this tracker; others are new.

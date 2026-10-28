@@ -8,7 +8,7 @@
 // deleted — at the end): "Automation Testing External CRUD" organisation + its users.
 
 import { test, expect } from '@playwright/test';
-import { ExternalModuleHelpers, SELECTORS, NAMES, TestDataGenerator } from './setup';
+import { ExternalModuleHelpers, SELECTORS, NAMES, TestDataGenerator, TEMP_PASSWORD } from './setup';
 
 test.describe('External Module - Organisation Registration (CRUD)', () => {
   let helper: ExternalModuleHelpers;
@@ -187,7 +187,7 @@ test.describe('External Module - Users: Add / Manage Account / Disable Account (
   // TC_EXT_014
   test('TC_EXT_014 – Verify Temporary Password Must Be Changed on First Login', async ({ page, context }) => {
     const seed = `PWFLOW${Date.now()}`;
-    const tempPassword = 'Qwert@123!';
+    const tempPassword = TEMP_PASSWORD;
     const created = await helper.createExternalUser(NAMES.crudOrg, seed, tempPassword);
     await page.waitForTimeout(1000);
 
@@ -312,7 +312,7 @@ test.describe('External Module - Users: Add / Manage Account / Disable Account (
   test('TC_EXT_020 – Verify Disabling an External Account Blocks Login Immediately', async ({ page, context }) => {
     test.setTimeout(60_000);
     const seed = `DISABLEFLOW${Date.now()}`;
-    const tempPassword = 'Qwert@123!';
+    const tempPassword = TEMP_PASSWORD;
     await helper.ensureExternalOrg(NAMES.disableFlowOrg, 'Installation');
     const created = await helper.createExternalUser(NAMES.disableFlowOrg, seed, tempPassword);
     await page.waitForTimeout(1000);

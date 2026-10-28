@@ -11,6 +11,9 @@ export const TEST_CONFIG = {
   timeouts:         ENV.timeouts,
 };
 
+// Password assigned to users created by the suite; derived from the .env login password, never hard-coded.
+export const TEMP_PASSWORD = `${ENV.credentials.password}!`;
+
 // Fixed naming conventions per External_Module_TestCases.md "Test Data & Environment Rules".
 export const NAMES = {
   project:        'Automation Testing Project',
@@ -254,7 +257,7 @@ export class ExternalModuleHelpers {
    * Full flow: navigate to org, open its Users tab, Add User, fill + submit.
    * Returns the created user's identity so callers can log in as them / clean up.
    */
-  async createExternalUser(orgName: string, seed: string, tempPassword = 'Qwert@123!'): Promise<{ firstName: string; lastName: string; email: string }> {
+  async createExternalUser(orgName: string, seed: string, tempPassword = TEMP_PASSWORD): Promise<{ firstName: string; lastName: string; email: string }> {
     const stamp = Date.now();
     const firstName = `AutoTest${seed}`;
     const lastName = `User${stamp}`;

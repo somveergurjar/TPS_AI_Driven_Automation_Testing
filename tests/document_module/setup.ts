@@ -1,5 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test';
 import path from 'path';
+import fs from 'fs';
+import os from 'os';
 import { ENV } from '../../config/env';
 import { performLogin } from '../support/loginFlow';
 
@@ -346,10 +348,9 @@ export class DocumentModuleHelpers {
     await this.page.waitForTimeout(300);
 
     // Main Document renders before Supporting Files — its file input is the first on the page.
-    const fixturePdf = path.resolve(__dirname, '../../test-data/calibration-certificate-rev1.pdf');
+    const fixturePdf = uniqueFixtureCopy(path.resolve(__dirname, '../../test-data/calibration-certificate-rev1.pdf'));
     const fileInput = this.page.locator('input[type="file"]').first();
-    await fileInput.setInputFiles(fixturePdf);
-    await this.page.waitForTimeout(400);
+    await setFileAndAwaitDuplicateCheck(this.page, fileInput, fixturePdf);
 
     // Save
     const saveBtn = this.page.locator('button:has-text("Save Document")').first();
@@ -411,4 +412,31 @@ export class TestDataGenerator {
     const keywords = ['test', 'sample', 'demo', 'example', 'draft'];
     return keywords[Math.floor(Math.random() * keywords.length)];
   }
+}
+/**
+ * Returns a copy of a fixture file with a few unique trailing bytes, keeping the
+ * original filename. The app now refuses uploads whose bytes already exist
+ * (Master Documents, same project, same drawing set), so reusing the raw fixture
+ * makes every run after the first fail. Filename is unchanged because several
+ * tests assert on it.
+ */
+export function uniqueFixtureCopy(src: string): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tps-fixture-'));
+  const dest = path.join(dir, path.basename(src));
+  fs.writeFileSync(dest, Buffer.concat([fs.readFileSync(src), Buffer.from(`\n%uniq ${Date.now()}-${Math.random()}\n`)]));
+  return dest;
+}
+
+/**
+ * Selects a file and waits for the duplicate-content check to answer before the
+ * caller clicks Save. Save clicked while that check is still in flight is
+ * silently ignored by the app.
+ */
+export async function setFileAndAwaitDuplicateCheck(page: Page, input: Locator, file: string): Promise<void> {
+  const answered = page
+    .waitForResponse(r => r.url().includes('/file-duplicates/check'), { timeout: 15000 })
+    .catch(() => null);
+  await input.setInputFiles(file);
+  await answered;
+  await page.waitForTimeout(300);
 }

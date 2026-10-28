@@ -4,7 +4,7 @@
 // Reuses "Automation Testing External CRUD" and "Automation Testing Project".
 
 import { test, expect } from '@playwright/test';
-import { ExternalModuleHelpers, SELECTORS, NAMES } from './setup';
+import { ExternalModuleHelpers, SELECTORS, NAMES, TEMP_PASSWORD } from './setup';
 
 test.describe('External Module - Integration Test Cases', () => {
   let helper: ExternalModuleHelpers;
@@ -182,7 +182,7 @@ test.describe('External Module - Integration Test Cases', () => {
   test('TC_EXT_046 – Verify Global Search Reflects an External User\'s T1-Only Entitlement Without Any Grant', async ({ page, context }) => {
     test.setTimeout(60_000);
     const seed = `T1ONLY${Date.now()}`;
-    const tempPassword = 'Qwert@123!';
+    const tempPassword = TEMP_PASSWORD;
     const created = await helper.createExternalUser(NAMES.crudOrg, seed, tempPassword);
     await page.waitForTimeout(1000);
 

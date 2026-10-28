@@ -19,6 +19,18 @@ export const ENV = {
     password: process.env.USER_PASSWORD ?? '',
   },
 
+  // TPS Engineer role credentials (ENGINEER_EMAIL / ENGINEER_PASSWORD in .env)
+  tpsEngineer: {
+    email:    process.env.ENGINEER_EMAIL    ?? '',
+    password: process.env.ENGINEER_PASSWORD ?? '',
+  },
+
+  // Client Admin role credentials (CLIENT_ADMIN_EMAIL / CLIENT_ADMIN_PASSWORD in .env)
+  clientAdmin: {
+    email:    process.env.CLIENT_ADMIN_EMAIL    ?? '',
+    password: process.env.CLIENT_ADMIN_PASSWORD ?? '',
+  },
+
   // Client credentials for revision-access isolation tests
   // Set CLIENT1_EMAIL / CLIENT1_PASSWORD and CLIENT2_EMAIL / CLIENT2_PASSWORD in .env
   client1: {

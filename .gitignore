@@ -5,6 +5,24 @@ node_modules/
 # Environment — never commit secrets
 .env
 
+# Personal Claude Code settings and agent worktrees
+.claude/settings.local.json
+.claude/worktrees/
+
+# Local AI agents — kept on this machine only, never committed
+/QA Agent Team/
+/PMS agents/
+.claude/agents/
+
+# Playwright MCP session logs and screenshots
+.playwright-mcp/
+
+# Generated test output (keep the empty folders)
+reports/*
+!reports/.gitkeep
+screenshots/*
+!screenshots/.gitkeep
+
 # Playwright output
 /test-results/
 /playwright-report/
@@ -22,3 +40,24 @@ allure-report/
 
 # Failure screenshots
 failed test cases screenshot/
+
+# One-off debug scripts and screenshots in the repo root (keep real evidence in user-stories/evidence/)
+/*.png
+/*.jpg
+/*.js
+/*.html
+/tmp-*.json
+/undefined/
+
+# Throwaway exploratory and retest scripts (kept on disk, never committed)
+zz-*.spec.ts
+/tests/zz_tmp/
+
+# Test evidence (screenshots, logs, annotated pages) and generated test data
+user-stories/evidence/*
+/test-data/*-evidence/
+/test-data/duplicate-filename-check/*/POINT*.pdf
+/debug.md
+
+# Raw output of the document matrix scripts (regenerate with node matrix.js / edge.js)
+/tests/document_module/matrix_scripts/*-result.json

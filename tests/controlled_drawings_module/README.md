@@ -23,6 +23,17 @@ Playwright coverage for the Controlled Drawings feature (Projects → Systems �
 - `point14-15-revision-snapshot-view.spec.ts` — Points 14 & 15: opening a historical revision (R00) shows a frozen, read-only snapshot across Overview/Linked Systems/Linked Objects/Approval Details, with a separate "Current Revision" link — verified on a non-Primary-P&ID (Electrical) drawing (read-only, uses pre-existing 2607-01-EL02).
 - `point14-15-client-view-revision-snapshot.spec.ts` — Point 14 (client-view gap): confirms the Client role does NOT see a blank/unavailable page when viewing a different revision than the one currently displayed — the PDF's own screenshot showed this failing for client view specifically, separate from the Super Admin case (read-only, uses pre-existing 2607-04-LA02; requires CLIENT_ADMIN_EMAIL/PASSWORD in .env, skips otherwise).
 
+## Test case documents
+
+- **`CONTROLLED_DRAWINGS_LATEST_MASTER_TEST_CASES.md` — start here.** One file with the latest business rules, field values, exact-string registry, status tables, all scenarios with last results, roles matrix, conflict register and a change-impact map. Update it first when anything in the module changes; the per-point files below are evidence and history.
+
+### Per client feedback point
+
+- `approval_workflow_redesign_test_cases.md` — Flows A–K of the approval workflow redesign
+- `client_feedback_17_18_test_cases.md`, `client_feedback_77_80_81_82_83_85_86_test_cases.md`, `client_feedback_104_…`, `107_…`, `108_…`, `114_…`, `117_…` — per-point results (TC_GC_<point><letter>)
+- `client_feedback_163_test_cases.md` — Point 163: creating an unreleased R01 must not remove the released R00 from the client register (TC_GC_163a–l; 9 pass, 1 minor fail, 1 not executed). Specs: `zz-point163-phases.spec.ts` (run one phase per invocation with `P163_PHASE=sa|client|eng|client-r00|client-revs|sa-revs`, optional `P163_NO` / `P163_TITLE`) and `zz-point163-r01release.spec.ts` (R01 release check, `P163K_PHASE=eng|sa|client`) and `zz-point163-revoke.spec.ts` (always run it afterwards to set ROGGER_CLIENT back to REVOKED).
+- `client_feedback_164_test_cases.md` — Point 164: R00's TPS Status details must survive R01 creation, on a client-rejected and a recalled drawing (TC_GC_164a–n; all pass. Rule: approval audits show only in the drawing's Approval History, never in the master Audit Log). Spec: `zz-point164-phases.spec.ts` (one phase per run via `P164_PHASE=eng-create|eng-upload-rec|sa-release|client-reject|sa-before|eng-r01|sa-after|sa-r01|sa-audit|sa-audit-detail|sa-history-detail`); revoke ROGGER_CLIENT afterwards with `zz-point163-revoke.spec.ts`.
+
 ## Known environment limitation — grid row cap
 
 The "All Project Drawings" grid (and at least one heavily-used System's own Drawings tab) renders a maximum of ~50 rows with no pagination and no lazy-load on scroll; column filters only search the already-rendered rows, not the full dataset server-side. A drawing created past that point can become invisible through that particular view even though it exists and works. If a helper here starts failing to find a drawing it just created, don't assume the app broke — check whether the target System/project has quietly grown past ~50 drawings (a real risk from repeated automation runs against the same fixture) and either filter more precisely or rotate to a less-polluted System, per the note in `setup.ts` on `CONTROLLED_DRAWINGS_TEST_BED.systemWithTwoEquipment`.

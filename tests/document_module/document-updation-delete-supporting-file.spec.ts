@@ -14,7 +14,7 @@
 
 import { test, expect } from '@playwright/test';
 import path from 'path';
-import { DocumentModuleHelpers, SELECTORS, TestDataGenerator, exactCellLocator } from './setup';
+import { DocumentModuleHelpers, SELECTORS, TestDataGenerator, exactCellLocator , uniqueFixtureCopy, setFileAndAwaitDuplicateCheck } from './setup';
 
 const FIXTURE_PDF = path.resolve(__dirname, '../../test-data/calibration-certificate-rev1.pdf');
 
@@ -74,9 +74,9 @@ test.describe('Document Module - Updation: Delete Supporting File in Edit Mode',
       await page.waitForTimeout(300);
 
       const fileInputs = page.locator('input[type="file"]');
-      await fileInputs.first().setInputFiles(FIXTURE_PDF); // Main Document
+      await setFileAndAwaitDuplicateCheck(page, fileInputs.first(), uniqueFixtureCopy(FIXTURE_PDF)); // Main Document
       await page.waitForTimeout(400);
-      await fileInputs.last().setInputFiles(FIXTURE_PDF); // Supporting Files
+      await setFileAndAwaitDuplicateCheck(page, fileInputs.last(), uniqueFixtureCopy(FIXTURE_PDF)); // Supporting Files
       await page.waitForTimeout(600);
 
       await page.locator('button:has-text("Save Document")').first().click();
