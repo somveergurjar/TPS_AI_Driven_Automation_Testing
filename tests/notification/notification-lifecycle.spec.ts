@@ -113,7 +113,7 @@ test.afterAll(async ({ request }) => {
 });
 
 test.describe('A. Who can be given the Director / Engineer role (D14: Active TPS Engineer or Super Admin only)', () => {
-  test('LC-01 assigning a suspended user, an affiliate, or an unknown id is refused', async ({ request }) => {
+  test('LC-01 assigning a suspended user, an affiliate, or an unknown id is refused', { tag: ['@regression', '@notification'] }, async ({ request }) => {
     const cases: Array<[string, number[], number | null]> = [
       ['suspended Demo Engineer as Director', [VOLVO], DEMO],
       ['suspended Demo Engineer as an extra Engineer', [VOLVO, DEMO], KYLE],
@@ -141,7 +141,7 @@ for (const subject of [
     test.describe.configure({ mode: 'serial' });
     let beforeIds = new Set<number>(); let beforeCtl = new Set<number>(); let oldToken = '';
 
-    test(`LC-${subject.role}-01 suspend: signed out at once, cannot sign in, old session is dead`, async ({ browser, request }) => {
+    test(`LC-${subject.role}-01 suspend: signed out at once, cannot sign in, old session is dead`, { tag: ['@regression', '@notification'] }, async ({ browser, request }) => {
       test.setTimeout(300_000);
       await putPrefs(request, S[subject.role]!.token, { ...S[subject.role]!.orig, webAlertsEnabled: true });
       await putPrefs(request, S[subject.control]!.token, { ...S[subject.control]!.orig, webAlertsEnabled: true });
@@ -160,7 +160,7 @@ for (const subject of [
       expect(t.status(), 'a suspended user must not keep a working session').toBe(401);
     });
 
-    test(`LC-${subject.role}-02 events raised while suspended: the suspended user is not alerted, the active one still is`, async ({ request }) => {
+    test(`LC-${subject.role}-02 events raised while suspended: the suspended user is not alerted, the active one still is`, { tag: ['@regression', '@notification'] }, async ({ request }) => {
       const r1 = await fire(request, 'remove');
       const r2 = await fire(request, 'restore');
       const ctl = (await list(request, S[subject.control]!.token)).filter(i => !beforeCtl.has(i.notificationId));
@@ -169,7 +169,7 @@ for (const subject of [
       expect(ctl.length, 'the active recipient must still be alerted').toBeGreaterThanOrEqual(1);
     });
 
-    test(`LC-${subject.role}-03 after reactivation: nothing was stored for the suspended period; alerts resume`, async ({ browser, request }) => {
+    test(`LC-${subject.role}-03 after reactivation: nothing was stored for the suspended period; alerts resume`, { tag: ['@regression', '@notification'] }, async ({ browser, request }) => {
       test.setTimeout(300_000);
       await setSuspended(request, subject.rx, subject.id, false);
       await S[subject.role]!.close().catch(() => {});

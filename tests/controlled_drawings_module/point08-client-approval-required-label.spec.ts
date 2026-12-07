@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, CONTROLLED_DRAWINGS_TEST_BED, SELECTORS } from './setup';
 
-test.describe('Controlled Drawings — "Approval Required" renamed to "Client Approval Required" (Point 8)', () => {
+test.describe('Controlled Drawings — "Approval Required" renamed to "Client Approval Required" (Point 8)', { tag: ['@regression', '@controlled_drawings'] }, () => {
   test('TC_CTRLDWG_P08_001 – Add Controlled Drawing modal shows "Client Approval Required", not "Approval Required"', async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();

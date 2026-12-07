@@ -15,7 +15,7 @@
 import { test, expect } from '@playwright/test';
 import { DocumentModuleHelpers } from './setup';
 
-test.describe('Document Module - Updation: BUG-19 Regression (Validation Message Casing)', () => {
+test.describe('Document Module - Updation: BUG-19 Regression (Validation Message Casing)', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

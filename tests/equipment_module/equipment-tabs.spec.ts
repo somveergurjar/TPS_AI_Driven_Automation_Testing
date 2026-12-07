@@ -32,7 +32,7 @@ async function isTabActive(page: import('@playwright/test').Page, tabSelector: s
 // ---------------------------------------------------------------------------
 // Tab navigation
 // ---------------------------------------------------------------------------
-test.describe('Equipment Module - Tab Navigation', () => {
+test.describe('Equipment Module - Tab Navigation', { tag: ['@regression', '@equipment'] }, () => {
   let helper: EquipmentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -91,7 +91,7 @@ test.describe('Equipment Module - Tab Navigation', () => {
 // ---------------------------------------------------------------------------
 // Performance Tab (previously "Process Tab" in test cases)
 // ---------------------------------------------------------------------------
-test.describe('Equipment Module - Process Tab', () => {
+test.describe('Equipment Module - Process Tab', { tag: ['@regression', '@equipment'] }, () => {
   let helper: EquipmentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -138,7 +138,7 @@ test.describe('Equipment Module - Process Tab', () => {
 // ---------------------------------------------------------------------------
 // Automation Tab
 // ---------------------------------------------------------------------------
-test.describe('Equipment Module - Automation Tab', () => {
+test.describe('Equipment Module - Automation Tab', { tag: ['@regression', '@equipment'] }, () => {
   let helper: EquipmentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -202,7 +202,7 @@ test.describe('Equipment Module - Automation Tab', () => {
 // ---------------------------------------------------------------------------
 // Commercial Tab
 // ---------------------------------------------------------------------------
-test.describe('Equipment Module - Commercial Tab', () => {
+test.describe('Equipment Module - Commercial Tab', { tag: ['@regression', '@equipment'] }, () => {
   let helper: EquipmentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

@@ -14,7 +14,7 @@
 import { test, expect, request as pwRequest } from '@playwright/test';
 import { QuoteApi, SQ_PROJECT, openRoleSession } from './helpers';
 
-test('SQ-DATA-00 the test project has eligible spare parts (seeded 2026-10-27: P12, P21, P22 — see master file section 13)', async ({ browser }) => {
+test('SQ-DATA-00 the test project has eligible spare parts (seeded 2026-10-27: P12, P21, P22 — see master file section 13)', { tag: ['@smoke', '@regression', '@spare_quotation'] }, async ({ browser }) => {
   const s = await openRoleSession(browser, 'superAdmin');
   const ctx = await pwRequest.newContext({ ignoreHTTPSErrors: true });
   try {

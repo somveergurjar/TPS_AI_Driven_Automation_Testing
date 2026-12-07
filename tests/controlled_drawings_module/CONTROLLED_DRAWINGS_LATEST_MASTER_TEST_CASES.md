@@ -1,6 +1,6 @@
 # Controlled Drawings — LATEST Master Test Cases, Business Rules and Change-Impact Guide
 
-**Version:** 1.2 (latest) · **Built:** 2026-10-08 · **Last updated:** 2026-10-08 · **Environment:** `dev.liveaccess.ai` · **Project scope:** 2609-01 / SG_INSURE'S_AUTOMATION only (moving pointer, re-check before every run)
+**Version:** 1.3 (latest) · **Built:** 2026-10-08 · **Last updated:** 2026-10-29 (Item 10 upload size limit: BR-46, FIL-14, FIL-18 to FIL-40) · **Environment:** `dev.liveaccess.ai` · **Project scope:** 2609-01 / SG_INSURE'S_AUTOMATION only (moving pointer, re-check before every run)
 
 This is the single reference for the Controlled Drawings module. It holds:
 
@@ -62,6 +62,7 @@ Regression order when unsure: CRT → FIL → RTA/RTB → RCL/OUT/RTE → DEC �
 | `setup.ts` | helpers, config, fixtures |
 | `point02…point25-*.spec.ts`, `duplicate-filename-warning.spec.ts` | client points 2–25 (see README) |
 | `point148-*`, `point150-route-change-consistency.spec.ts` | duplicate drawing, route change |
+| `point10-max-upload-file-size.spec.ts` | item 10: 15 GB limit on Source File and Supporting Files (indicator, boundary sizes, refusal messages, API token endpoint incl. roles, Replace File Package with an oversize Source). Sparse test files, Azure host blocked, nothing large is uploaded. `P10_REAL=1` adds the Issue PDF 50 MB / 100 MiB real uploads. Defects are `test.fail()`. Report: `client_feedback_10_test_cases.md` |
 | `zz-point149-*` | Edit Drawing Title (rename) validation, audit, lock |
 | `zz-point154-*`, `zz-point150-client-*` | client response, double submit, client actions |
 | `zz-point163-phases.spec.ts`, `zz-point163-r01release.spec.ts` | R01 creation and release vs client register |
@@ -134,6 +135,7 @@ Rule IDs are referenced by the scenarios. "Src" gives the origin; "Chg" marks ru
 | BR-43 | **Decision Records & Revision Inputs**: absent on Route B; hidden before any decision on Route A; visible to the client; append-only; TPS (Super Admin, Engineer) can add after Approved or Rejected without changing status, package or approval; the **client cannot add after Approved or Rejected** (tracker 104, supersedes the deck's client-write slide); lock when the next revision's release is initiated; amendments need a new revision. | tracker 104; deck s41; Phase 5 |
 | BR-44 | **Duplicate drawing rules**: duplicate title allowed with a warning before saving; duplicate Drawing Number not allowed; duplicate revision for the same Drawing Number not allowed; same title + type + category + scope + linked object gives a **stronger** warning (not implemented yet). | tracker 148 |
 | BR-45 | **Edit Drawing Title** (pencil in the Actions column). Type and Category are locked after creation and the Drawing Number never changes. The title may be corrected only while the drawing is **Awaiting File** (before TPS review starts, i.e. before both files are uploaded); after that the name is locked and changes go through a new revision. Title is required (UI: "Title is required."), leading and trailing spaces are trimmed, it is saved in upper case, a duplicate of another title shows an inline warning but can be saved, Cancel changes nothing. Each real rename writes one master Audit Log UPDATE with field TITLE, old value, new value and actor; blocked saves write nothing. The server must also reject empty, whitespace-only and over-long titles and a rename after TPS review (HTTP 400 "Title can only be changed while the drawing is still Awaiting File, before TPS review has started"). | tracker 149; Ju Lin 3 Oct; retest 7 Oct |
+| BR-46 | **Upload size limit.** Source File and Supporting Files accept up to **15 GiB (16,106,127,360 bytes)** per file; the screen shows "max 15 GB" / "Max 15 GB per file". The server refuses larger files at `large-file-upload-token` (HTTP 400, "This file is N GB, which is over the maximum allowed file size of 15 GB.") before any data is sent; the UI shows it inline under the Source slot and as a toast on Supporting Files. The limit does not depend on role, route or Change Route. The **Issue PDF** is a separate direct upload with **no size note and an effective cap of about 100 MB** (100,000,000 B passes, 104,857,600 B fails with a generic "Upload failed. Please try again."). Replace File Package must replace both files or neither. Exact-copy detection (BR-44) is skipped for files of 1 GiB and larger. | tracker 10, 26; observed 2026-10-29 · Chg |
 
 ### 2.4 History, audit, stamps and formats
 
@@ -271,6 +273,11 @@ Change here first when wording changes. "Used in" lists scenario IDs to re-run.
 | S-29 | `REVISION CONTENT` / `DECISION AUDIT TRAIL` badges, `What goes here?` | Supporting Files / Decision Records panels | DEC-*, FIL-07 |
 | S-30 | `Approval Register`, chips `All`, `Outstanding`, `Approved / Active`, `Rejected`, `Recalled` | Approvals tab | APR-* |
 | S-31 | `Decision record added successfully`, `Approval route changed: No -> Yes` | toast / history | DEC-07, RTE-07 |
+| S-32 | `STP/STEP required for Component GA/3D - max 15 GB` (Source File; other types: `DWG required for P&ID/Layout - max 15 GB`), `Max 15 GB per file` (Supporting Files), `PDF required` (Issue PDF, no size) | upload helper lines | FIL-18, FIL-19 |
+| S-32b | Since 2026-11-05 the same lines read `… - max 15 GiB`, `Max 15 GiB per file` and `PDF required - max 100 MB` | upload helper lines | FIL-18, FIL-19 |
+| S-33 | `This file is <N> GiB, which is over the maximum allowed file size of 15 GiB.` (inline under Source; panel "Failed for other reasons" on Supporting Files; Replace dialog says `15.00 GiB`; was GB before 2026-11-05). Issue PDF: `This file is 110.0 MB, which is over the maximum allowed Issue PDF size of 100 MB.` | size refusal | FIL-22, FIL-23, FIL-27 |
+| S-34 | `fileSlot must be 'SourceFile' or 'SupportingFile'.` | API, large-file token | FIL-30 |
+| S-35 | `Invalid file type for Source File (Component GA/3D). Allowed: .stp, .step` | API, large-file token | FIL-30 |
 
 ---
 
@@ -364,7 +371,30 @@ Columns: **ID** · **Scenario and input values** · **Expected** · **Role** · 
 | FIL-11 | Electrical drawing → "Manage accepted formats". | Lists DWG, DXF, ZIP, ZW1 with an Add control (Super Admin). **Do not submit the Add form** (edits global config). | SA | tracker 9 | PASS (read-only) |
 | FIL-12 | Download the Issue PDF in each state (Route B active, recalled, superseded). | Stamp wording per BR-53 with the real time. Needs a real PDF fixture (current fixtures are plain-text placeholders). | SA | BR-53 | BLOCKED (pt 81) |
 | FIL-13 | Affiliate uploads and deletes a supporting file on an open revision. | Upload OK; delete before lock expected to work. Observed delete returns 403 with no UI error. | Affiliate | AM3 | FAIL (2026-09-28) |
-| FIL-14 | Upload size limit. | Decision: remove the 100 MB cap or raise it; ceiling still to be confirmed. | SA | tracker 10 | OPEN |
+| FIL-14 | Upload size limit (overall). | 15 GB shown and enforced on Source File and Supporting Files; Issue PDF consistent with that. | SA | BR-46, tracker 10 | PARTIAL (2026-10-29): Source and Supporting enforce 15 GiB; Issue PDF has no note and a ~100 MB cap (F-10-01, F-10-06); label GB vs enforced GiB (F-10-08). Superseded decision: see C-16. **Retest 2026-11-05:** labels now read "15 GiB"; Issue PDF slot says "max 100 MB" and refuses 110 MiB on selection; a file at exactly 104,857,600 B still fails after about 80 s with a generic message (RT-D3d, section 6 of `client_feedback_10_test_cases.md`) |
+| FIL-18 | New GA/3D drawing: read the Source File and Supporting Files helper lines. | "STP/STEP required for Component GA/3D - max 15 GB" and "Max 15 GB per file" (S-32). | SA | BR-46 | PASS (2026-10-29), auto |
+| FIL-19 | Read the Issue PDF helper line. | A maximum size is stated, like the other two slots. | SA | BR-46 | FAIL (2026-10-29): only "PDF required" (F-10-01). **FIXED 2026-11-05**: "PDF required - max 100 MB" (RT-D3a) |
+| FIL-20 | Source: 15,000,000,001 B and exactly 15 GiB; Source and Supporting 15 GB − 1, 15 GB, 15 GiB − 1 (Azure blocked). | Accepted; token 200; upload starts; no size message. | SA | BR-46 | PASS (2026-10-29), auto. Full transfer not run |
+| FIL-21 | Select a 20 GB Source file. | A warning at selection, or at least none that blocks wrongly. | SA | BR-46 | INFO (2026-10-29): staged with "Confirm Upload" enabled; refusal only after Confirm (F-10-09), auto |
+| FIL-22 | Source and Supporting: 15 GiB + 1 byte, 16 GB, 20 GB. | 15 GiB + 1 and 20 GB refused (400, S-33), 16 GB accepted. Nothing uploaded. | SA | BR-46 | PASS (2026-10-29), auto |
+| FIL-23 | Read the refusal text for 15 GiB + 1. | States a size larger than the limit. | SA | BR-46 | FAIL (2026-10-29): "This file is 15 GB, which is over … 15 GB" (F-10-02), auto `test.fail`. **STILL FAILS 2026-11-05 (RT-D4)**: now "This file is 15 GiB, which is over the maximum allowed file size of 15 GiB." (API body and Source inline message) |
+| FIL-24 | Supporting Files: refused 20 GB file. | Visible message; the queue is not left in a broken state. | SA | BR-46 | PASS for the toast; queue part see FIL-25 (2026-10-29), auto. 2026-11-05 (RT-D2): refusal is now a "Failed for other reasons (1)" panel that stays until closed |
+| FIL-25 | Supporting Files: read the queue after a refusal. | The refused file is removed or marked and does not block later uploads. | SA | BR-46 | FAIL (2026-10-29): stays queued, re-sent on every Upload click (F-10-03). **FIXED 2026-11-05 (RT-D2)**: queue empty after the refusal, a later valid file uploads, refused file not re-sent |
+| FIL-26 | API token call with no or garbage token. | 401. | none | BR-46 | PASS (2026-10-29), auto |
+| FIL-27 | API boundary: 15 GiB − 1, 15 GiB, 15,000,000,001 → 200; 15 GiB + 1, 20 GB, 1 TB, int64 max → 400. | as listed | SA | BR-46 | PASS (2026-10-29), auto |
+| FIL-28 | API `fileSize` "abc", 1.5, null. | 400. | SA | BR-46 | PASS (2026-10-29), auto (text is a model-binding error) |
+| FIL-29 | API `fileSize` −1 or missing. | 400. | SA | BR-46 | FAIL (2026-10-29): 200 with a SAS token (F-10-04). **FIXED 2026-11-05 (RT-D5)**: 400 "File size must be greater than zero." for −1, missing, 0 and "-5" |
+| FIL-30 | API slot and extension: `IssuePdf`, `Foo`, `evil.exe` as Source. | 400 with S-34 / S-35. | SA | BR-40, BR-46 | PASS (2026-10-29), auto |
+| FIL-31 | API limit as Engineer and Affiliate. | Same 200 / 400. | Eng, Affiliate | BR-46 | PASS (2026-10-29), auto |
+| FIL-32 | Replace File Package with a new PDF and an oversize Source. | Neither file changes (BR-41). | SA | BR-41, BR-46 | FAIL (2026-10-29): Source refused, new Issue PDF stored (F-10-05). **FIXED 2026-11-05 (RT-D1)** for the oversize Source: refused after Confirm Replace, no upload/token/finalize call; **open gap F-10-11 (RT-D1b)**: if the Issue PDF POST fails after the Source was finalized nothing is rolled back |
+| FIL-33 | Issue PDF 50 MB, 75 MiB, 100,000,000 B. | Accepted. | SA | BR-46 | PASS (2026-10-29), `P10_REAL=1` |
+| FIL-34 | Issue PDF 100 MiB (104,857,600 B). | Accepted, or refused with a message naming the limit. | SA | BR-46 | FAIL (2026-10-29): about 80 s then `net::ERR_FAILED` and a generic message (F-10-06), `P10_REAL=1` + `test.fail`. **STILL FAILS 2026-11-05 (RT-D3d)**: 80.7 s, then "Upload failed. Please try again."; 110 MiB is refused at once with a message and 100,000,000 / 100,000,001 B are accepted |
+| FIL-35 | Real commits: Issue PDF 1 MB, Source 101 MB, Supporting 1 MB / 101 MB / 1 GiB. | Stored; Awaiting File → Draft after both package files; timings per `client_feedback_10_test_cases.md` §2.6. | SA | BR-40 | PASS (2026-10-29), probe |
+| FIL-36 | Exact-copy guard by size: 101 MB duplicate; 1 GiB and larger. | Refused in both cases. | SA | BR-44, BR-46 | PARTIAL (2026-10-29): 101 MB refused; ≥ 1 GiB skipped, `contentHash: null` (F-10-07), probe |
+| FIL-37 | Replace File Package: same PDF again; Source exactly 15 GiB. | 409 duplicate; token 200. | SA | BR-41, BR-44 | PASS (2026-10-29), probe |
+| FIL-38 | Change Route No → Yes, then Supporting 20 GB and 15 GiB. | Same 400 / 200. | SA | BR-09, BR-46 | PASS (2026-10-29), probe |
+| FIL-39 | Storage unreachable during an accepted upload. | An error appears, retries stop with a message. | SA | BR-46 | INFO (2026-10-29): "Uploading… 0%" with Cancel for the 9 to 12 s observed, probe |
+| FIL-40 | API hygiene: body/URL revision mismatch, `../` in the file name, 400-character name, missing revision. | Refused or sanitised; 404 for a missing revision. | SA | BR-46 | INFO (2026-10-29): all accepted (200), missing revision 400 (F-10-10), probe. Not run: full 15 GiB transfer, size spoof at finalize, locked revisions, Client/External, cross-project, R01 carry-forward |
 | FIL-15 | Promote supporting docs after release. | Button disabled or an error shown, never a silent no-op. | SA | tracker 106b | NOT TESTED |
 
 ### 6.4 RTA — Route A (client approval required)
@@ -656,8 +686,11 @@ Y = allowed, — = not allowed, D = visible but disabled, S = server enforced (v
 | C-12 | No-authority client text "You do not have Client Approval Authority…" | "You can view this approval request, but you are not authorised to approve or reject… " | bug report 18 |
 | C-13 | Source file Electrical "DWG or native" | Configurable list DWG, DXF, ZIP, ZW1 | story AC-65 |
 | C-15 | System revision link snapshot moment (point 156) | Open System R01 lists GA28 R01 (latest Active at creation). Once R01 becomes Active it lists GA28 R00. Client rule: an Active revision keeps the drawing revision linked when it became Active, which reads as R01. Needs a client ruling: does the carried-forward link keep the pinned R00 (current behaviour) or the revision Active at activation? | observed 2026-10-12, 2609-01-P10 |
+| C-16 | Tracker 10: client asked "any issue if there is no limit?", direction was to remove or raise the 100 MB cap and not show a note | Live build: **15 GiB** cap enforced on Source File and Supporting Files with a "max 15 GB" note; Issue PDF still about 100 MB with no note | tracker 10, FIL-14 · needs the client to confirm 15 GB and whether the Issue PDF should match |
 
 ### 8.2 Watch list (rules likely to change)
+
+- **Upload limits (Item 10)**: label GB vs enforced GiB, Issue PDF cap and note, Replace File Package atomicity, exact-copy guard for large files (F-10-01 to F-10-11 in `client_feedback_10_test_cases.md`). Retest 2026-11-05: D2, D5, D8 fixed, D1 fixed for the oversize Source, D3 and D4 still open, new gap F-10-11 (partial failure of Replace File Package). Not yet run: a real 15 GiB transfer and the size check at finalize; D6 (exact-copy guard for ≥ 1 GiB) and D7 (performance) not retested.
 
 - **Tier removal proposal:** the client proposed removing T1/T2/T3 as user tiers (visibility only). If accepted, every T-label (S-24), RTB-04, FIL-07, REG scenarios and BR-25 change. Six questions are still unanswered.
 - **Authorized Access rename** (tracker 102): confirm no remaining "Client Access" text (FMT-05).
@@ -695,6 +728,7 @@ BUG-A1 duplicate "TPS review started"; BUG-A3 "RESERVED / AWAITING FILE" badge; 
 | Visibility tiers or "Authorized Access" naming | RTB-04/06, FIL-07, REG, FMT-05 | audit text (BR-25), dropdown labels, client Drawings vs Approvals tabs |
 | Project stage behaviour | CRT-09, RTE-07, SYS-03 to 06 | Add Drawing toggle lock, auto P&ID default, freeze rule, tests that set a stage (always restore it) |
 | Supporting-file or Decision Record rules | FIL-07/08/10, DEC-01 to 10 | lock timing (R01 release initiation), client access, "What goes here?" text |
+| Upload size limit, upload path (direct POST vs token + Azure) or the exact-copy guard | FIL-14, FIL-18 to FIL-40 (spec `point10-max-upload-file-size.spec.ts`), FIL-09, FIL-16/17 | helper lines S-32, message S-33, Issue PDF vs Source vs Supporting, Replace File Package (FIL-06), role limits, Change Route, upload timings |
 | Linking, equipment, Systems | LNK-01 to 07, CRT-07/13 | revision-effective links, freeze rule, tag uniqueness |
 | Notification or email content | NOT-01 to 05 | recipient scoping, links, outstanding summary |
 | Audit Log design | HIS-07 to 10 | BR-50 (approval actions stay in drawing), uppercase detail values |
@@ -719,7 +753,7 @@ BUG-A1 duplicate "TPS review started"; BUG-A3 "RESERVED / AWAITING FILE" badge; 
 | 7, 25 | CRT-07/13 |
 | 8 | CRT-01, CRT-09 |
 | 9 | FIL-11 |
-| 10 | FIL-14 |
+| 10 | FIL-14, FIL-18 to FIL-40 |
 | 11 | FIL-09 |
 | 13 | ROL-03 |
 | 14, 15 | REV-02/03 |
@@ -771,6 +805,7 @@ Latest known result per point. "Artifact" links are the retest reports. A blank 
 | 77, 80, 82, 83, 85, 86 | Decision record details, recall wording, notify note, stale recall, client wording, Route B flow | PASS | 2026-09-21 | `client_feedback_77_80_…` | DEC-05, RCL-04/05/07, RTA-10, RTB-01 to 08 |
 | 81 | PDF stamp after recall | BLOCKED (no real PDF fixture) | 2026-09-21 | same file | FIL-12, RCL-10 |
 | 88 | Rejected drawing listed under Outstanding | Not reproduced; new bug BUG-D1 (client All tab omits decided drawings) | 2026-09-23 | https://claude.ai/artifact/TYD1nHUc4QREnvFgqDuSW9 | APR-08, APR-10 to 12, REG-09 |
+| 10 | Max upload file size indicator (15 GB) | PARTIAL: Source and Supporting enforce 15 GiB and show the note; API boundary, roles and Change Route PASS. FAIL: Issue PDF has no note and a ~100 MB cap; Replace File Package stores the new PDF when the Source is refused; refused Supporting file stays queued; exact-copy guard skipped for ≥ 1 GiB; negative size accepted; GB vs GiB wording. Full 15 GiB transfer not run | 2026-10-29 | `client_feedback_10_test_cases.md`, `point10-max-upload-file-size.spec.ts` | FIL-14, FIL-18 to FIL-40 |
 | 103 | Supporting Files lock timeline | PASS | 2026-09-30 | tracker | FIL-08 |
 | 104 | Decision records after Approved / Rejected | PASS | 2026-09-30 | `client_feedback_104_…` | DEC-06/07 |
 | 107 | Duplicate equipment tags in lists | PASS, not reproducible | 2026-09-30 | `client_feedback_107_…` | LNK-06 |
@@ -811,3 +846,20 @@ Latest known result per point. "Artifact" links are the retest reports. A blank 
 | P197-08 | Back button returns to System Overview; 375px layout | FAIL (low): Back goes to Projects list; Primary P&ID card clipped |
 
 Full report: https://claude.ai/artifact/DBa4Up7w3y8rCpatEwkYEv. Specs: `zz-point197-*.spec.ts`. Test data left: systems 2609-01-P18, P19 (script-tag name), P20 (250-char name).
+
+## Client answers of 2 Nov 2026 — verification run 4 Nov 2026
+
+| ID | Check | Result |
+|---|---|---|
+| P146-N1 | Quotation-stage drawing, route changed No -> Yes, TPS release, Super Admin early release (new drawing 2609-01-LA106, `point150-route-change-consistency.spec.ts` flow C): Client Status never "NOT REQUIRED", history says "TPS review completed", no "TPS approval ..." / "Internal engineering approval" / "TPS Approval Became Effective" | PASS |
+| P146-N2 | Read-only scan of all 244 drawings on 2609-01 (`zz-nov04-point146-scan.spec.ts`): old "TPS approval ..." wording exists only on events up to 1 Oct 2026 for client-review drawings, and on drawings whose route is No. Old entries were NOT relabelled (answer to client Q1) | OBSERVE |
+| P146-N3 | Natural 6-hour expiry on a client-review drawing (no override) | NOT TESTED (needs a 6 h wait; no such drawing exists) |
+| P146-N4 | Cross-screen consistency (list / register / details tab) on the new drawing | NOT COMPLETED (helper navigation flake); passed on 20 Oct |
+| LA-1..LA-11 | Last-approver revoke on throw-away project 2611-01 (`zz-nov04-last-approver.spec.ts`, phases setup/override/nonlast/last/restore/finish): non-last revoke shows no warning and no alert; last approver shows the client's exact warning + "N drawings currently awaiting a client decision" + View list (lists number/title); empty reason refused ("A reason is required to revoke project access."); cancel changes nothing; confirm revokes; Super Admin, PE and PD each get `NoEligibleClientApprover`; released drawings stay Awaiting; revoke is in the master Audit Log with the reason; TPS release of a new drawing is blocked (Approval History "Release blocked - no eligible approver", no banner); after re-grant release works and the replacement approver can approve the pending drawing | PASS (see gaps) |
+| LA-gaps | Super Admin override on a drawing already in the 6 h hold when the approver is removed; scheduled release firing with no approver; audit entry does not say the project is left without an approver | NOT TESTED / OBSERVE |
+| 144f | Follow the matrix: N9 email = APP, PO, EXT; PE/PD in-app only. In-app verified (PE + PD one item each, Super Admin none). Email: approver (CLIENT ROLE_SG) received the N9 APPROVED mail for 2611-01-GA01 (4 Nov 19:11); user checked PD (Kyle Chaps) and PE mailboxes — no N9 email (reported by user, 4 Nov). Separate "no active approver" email did reach PD and a Volvo user (expected, last-approver case) | FIXED |
+
+Test data left: 2611-01 drawings GA01 (Active), GA02 (Awaiting), GA03 (release scheduled); client UAT NAMETEST and QA PO TECHNICAL ONLY REVOKED on 2611-01; 2609-01 LA105 (Awaiting File, from a failed run), LA106.
+
+
+> **zz probe scripts (moved here 24 Nov 2026):** see [ZZ_SCRIPTS_MOVED.md](ZZ_SCRIPTS_MOVED.md) for what each one covers and its re-run command.

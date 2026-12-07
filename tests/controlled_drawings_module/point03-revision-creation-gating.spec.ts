@@ -7,8 +7,8 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, CONTROLLED_DRAWINGS_TEST_BED } from './setup';
 
-test.describe('Controlled Drawings — Create New Revision gated on TPS approval (Point 3)', () => {
-  test('TC_CTRLDWG_P03_001 – "Create New Revision" is disabled at System level while the current revision is Awaiting File', async ({ page }) => {
+test.describe('Controlled Drawings — Create New Revision gated on TPS approval (Point 3)', { tag: ['@regression', '@controlled_drawings'] }, () => {
+  test('TC_CTRLDWG_P03_001 – "Create New Revision" is disabled at System level while the current revision is Awaiting File', { tag: '@smoke' }, async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();
     await helpers.openTestProject();

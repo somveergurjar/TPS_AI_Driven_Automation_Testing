@@ -8,8 +8,8 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, CONTROLLED_DRAWINGS_TEST_BED } from './setup';
 
-test.describe('Controlled Drawings — Approval reversal preserves history (Point 19)', () => {
-  test('TC_CTRLDWG_P19_001 – Reversing a TPS approval keeps the full Approval History, including the reversal itself as a new event', async ({ page }) => {
+test.describe('Controlled Drawings — Approval reversal preserves history (Point 19)', { tag: ['@regression', '@controlled_drawings'] }, () => {
+  test('TC_CTRLDWG_P19_001 – Reversing a TPS approval keeps the full Approval History, including the reversal itself as a new event', { tag: '@smoke' }, async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();
     await helpers.openTestProject();

@@ -13,8 +13,8 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, SELECTORS } from './setup';
 
-test.describe('Controlled Drawings — Lock after TPS approval (Points 5 & 22)', () => {
-  test('TC_CTRLDWG_LOCK_001 – Linked Systems and Linked Objects both lose their Edit control once TPS-approved', async ({ page }) => {
+test.describe('Controlled Drawings — Lock after TPS approval (Points 5 & 22)', { tag: ['@regression', '@controlled_drawings'] }, () => {
+  test('TC_CTRLDWG_LOCK_001 – Linked Systems and Linked Objects both lose their Edit control once TPS-approved', { tag: '@smoke' }, async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();
     await helpers.openProjectBySearchTerm('GLOBALSEARCH_VISIBILITY');

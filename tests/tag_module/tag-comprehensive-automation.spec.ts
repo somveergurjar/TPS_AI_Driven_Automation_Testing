@@ -18,7 +18,7 @@ import { SELECTORS, TagModuleHelpers, TestDataGenerator } from './setup';
    POSITIVE TEST CASES - Happy Path & Expected Behavior
    ══════════════════════════════════════════════════════════════════════════════ */
 
-test.describe('TAG Module - Positive Tests', () => {
+test.describe('TAG Module - Positive Tests', { tag: ['@regression', '@tag'] }, () => {
   let helpers: TagModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -214,7 +214,7 @@ test.describe('TAG Module - Positive Tests', () => {
    NEGATIVE TEST CASES - Validation & Error Handling
    ══════════════════════════════════════════════════════════════════════════════ */
 
-test.describe('TAG Module - Negative Tests', () => {
+test.describe('TAG Module - Negative Tests', { tag: ['@regression', '@tag'] }, () => {
   let helpers: TagModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -376,7 +376,7 @@ test.describe('TAG Module - Negative Tests', () => {
    EDGE CASES - Boundary Conditions & Unusual Scenarios
    ══════════════════════════════════════════════════════════════════════════════ */
 
-test.describe('TAG Module - Edge Cases', () => {
+test.describe('TAG Module - Edge Cases', { tag: ['@regression', '@tag'] }, () => {
   let helpers: TagModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -601,7 +601,7 @@ test.describe('TAG Module - Edge Cases', () => {
    INTEGRATION TESTS - End-to-End Workflows
    ══════════════════════════════════════════════════════════════════════════════ */
 
-test.describe('TAG Module - Integration Tests', () => {
+test.describe('TAG Module - Integration Tests', { tag: ['@regression', '@tag'] }, () => {
   let helpers: TagModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

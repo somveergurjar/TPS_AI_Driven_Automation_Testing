@@ -5,7 +5,7 @@ import { API, BELL, PANEL_TITLE, RoleKey, openRoleSession, getNotifications, get
 const OUT = process.env.SHD || '.';
 const log = (k: string, v: unknown) => console.log(`NTF2 | ${k} | ${typeof v === 'string' ? v : JSON.stringify(v)}`);
 
-test('CD N12 follow-up: badge, click-through, read state, isolation', async ({ browser, request }) => {
+test('CD N12 follow-up: badge, click-through, read state, isolation', { tag: ['@regression', '@notification'] }, async ({ browser, request }) => {
   test.setTimeout(900_000);
   const calls: string[] = [];
   const pe = await openRoleSession(browser, 'engineer', p => p.on('request', r => { if (r.url().startsWith(API) && r.method() !== 'GET') calls.push(`${r.method()} ${r.url().replace(API, '')} ${r.postData() ?? ''}`); }));

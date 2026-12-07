@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { PlantOwnerModuleHelpers, SELECTORS, TEST_CONFIG } from './setup';
 
-test.describe('Plant Owner Module - Page Load & UI Structure', () => {
+test.describe('Plant Owner Module - Page Load & UI Structure', { tag: ['@regression', '@plant_owner'] }, () => {
   let helper: PlantOwnerModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -13,7 +13,7 @@ test.describe('Plant Owner Module - Page Load & UI Structure', () => {
   });
 
   // TC_PO_001
-  test('TC_PO_001 – Verify Plant Owner Registry Page Loads Successfully', async ({ page }) => {
+  test('TC_PO_001 – Verify Plant Owner Registry Page Loads Successfully', { tag: '@smoke' }, async ({ page }) => {
     test.setTimeout(60_000);
     await helper.navigateToPlantOwners();
     await helper.waitForRegistryGrid();
@@ -25,7 +25,7 @@ test.describe('Plant Owner Module - Page Load & UI Structure', () => {
   });
 
   // TC_PO_002
-  test('TC_PO_002 – Verify Plant Owner Registry Grid Columns', async ({ page }) => {
+  test('TC_PO_002 – Verify Plant Owner Registry Grid Columns', { tag: '@smoke' }, async ({ page }) => {
     test.setTimeout(60_000);
     await helper.navigateToPlantOwners();
     await helper.waitForRegistryGrid();
@@ -58,7 +58,7 @@ test.describe('Plant Owner Module - Page Load & UI Structure', () => {
   });
 
   // TC_PO_003
-  test('TC_PO_003 – Verify "+ New Plant Owner" Button Opens the Registration Form', async ({ page }) => {
+  test('TC_PO_003 – Verify "+ New Plant Owner" Button Opens the Registration Form', { tag: '@smoke' }, async ({ page }) => {
     test.setTimeout(60_000);
     await helper.navigateToPlantOwners();
     await helper.waitForRegistryGrid();
@@ -71,7 +71,7 @@ test.describe('Plant Owner Module - Page Load & UI Structure', () => {
   });
 
   // TC_PO_004
-  test('TC_PO_004 – Verify a Plant Owner\'s Own Page Shows Overview / Users / Projects / Audit Tabs', async ({ page }) => {
+  test('TC_PO_004 – Verify a Plant Owner\'s Own Page Shows Overview / Users / Projects / Audit Tabs', { tag: '@smoke' }, async ({ page }) => {
     test.setTimeout(60_000);
     await helper.navigateToPlantOwners();
     await helper.waitForRegistryGrid();

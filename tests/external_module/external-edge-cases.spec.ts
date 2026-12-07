@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test';
 import { ExternalModuleHelpers, SELECTORS, NAMES, TestDataGenerator } from './setup';
 
-test.describe('External Module - Edge Cases', () => {
+test.describe('External Module - Edge Cases', { tag: ['@regression', '@external'] }, () => {
   let helper: ExternalModuleHelpers;
   const createdOrgNames: string[] = [];
 

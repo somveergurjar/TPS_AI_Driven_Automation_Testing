@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { UsersModuleHelpers, TEST_CONFIG, TestDataGenerator, SELECTORS } from './setup';
 
-test.describe('Users Module - Entry Point B (Users-Module-First)', () => {
+test.describe('Users Module - Entry Point B (Users-Module-First)', { tag: ['@regression', '@users'] }, () => {
   let helper: UsersModuleHelpers;
   const createdUserNames: string[] = [];
 
@@ -60,7 +60,7 @@ test.describe('Users Module - Entry Point B (Users-Module-First)', () => {
   });
 
   // TC_USR_014
-  test('TC_USR_014 – Entry Point B creates a Plant Owner user with identical defaults to Entry Point A', async ({ page }) => {
+  test('TC_USR_014 – Entry Point B creates a Plant Owner user with identical defaults to Entry Point A', { tag: '@smoke' }, async ({ page }) => {
     await helper.selectTab('Plant Owners');
     await helper.openAddUser();
 

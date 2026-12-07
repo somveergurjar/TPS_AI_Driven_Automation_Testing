@@ -29,8 +29,8 @@ test.beforeAll(async ({ browser }) => {
 });
 test.afterAll(async () => { for (const c of closers) await c().catch(() => {}); });
 
-test.describe('NT-API list endpoint (GET /api/notifications)', () => {
-  test('NT-API-01 valid token → 200 and page shape {items, hasMore, lastId, pageSize}', async ({ browser, request }) => {
+test.describe('NT-API list endpoint (GET /api/notifications)', { tag: ['@regression', '@notification'] }, () => {
+  test('NT-API-01 valid token → 200 and page shape {items, hasMore, lastId, pageSize}', { tag: '@smoke' }, async ({ browser, request }) => {
     const token = await tokenFor(browser, 'superAdmin');
     const { status, body } = await getNotifications(request, token);
     expect(status).toBe(200);
@@ -97,8 +97,8 @@ test.describe('NT-API list endpoint (GET /api/notifications)', () => {
   });
 });
 
-test.describe('NT-API unread count (GET /api/notifications/unread-count)', () => {
-  test('NT-API-10 valid token → 200 and {count: integer >= 0}', async ({ browser, request }) => {
+test.describe('NT-API unread count (GET /api/notifications/unread-count)', { tag: ['@regression', '@notification'] }, () => {
+  test('NT-API-10 valid token → 200 and {count: integer >= 0}', { tag: '@smoke' }, async ({ browser, request }) => {
     const token = await tokenFor(browser, 'superAdmin');
     const { status, count } = await getUnreadCount(request, token);
     expect(status).toBe(200);
@@ -121,7 +121,7 @@ test.describe('NT-API unread count (GET /api/notifications/unread-count)', () =>
   });
 });
 
-test.describe('NT-SEC authentication and authorisation', () => {
+test.describe('NT-SEC authentication and authorisation', { tag: ['@regression', '@notification'] }, () => {
   for (const path of ['/api/notifications', '/api/notifications/unread-count', '/api/notifications?pageSize=5']) {
     test(`NT-SEC-01 no token → 401 on GET ${path}`, async ({ request }) => {
       expect((await request.get(`${API}${path}`)).status()).toBe(401);

@@ -17,7 +17,7 @@ function nativeSelectByLabel(page: import('@playwright/test').Page, labelText: s
   return page.locator(`label:has-text("${labelText}")`).first().locator('xpath=following-sibling::select[1]');
 }
 
-test.describe('Document Module - Updation: Edit Self-Created Document', () => {
+test.describe('Document Module - Updation: Edit Self-Created Document', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -28,7 +28,7 @@ test.describe('Document Module - Updation: Edit Self-Created Document', () => {
   });
 
   // TC-DMU-EDIT-001
-  test('TC-DMU-EDIT-001 – Edit a self-created document and verify the change in the listing', async ({ page }) => {
+  test('TC-DMU-EDIT-001 – Edit a self-created document and verify the change in the listing', { tag: '@smoke' }, async ({ page }) => {
     const originalName = TestDataGenerator.generateRandomDocumentName();
     // Not a second generateRandomDocumentName() call — that generator is
     // Date.now()-only with no extra randomness, so two calls in immediate
@@ -43,7 +43,7 @@ test.describe('Document Module - Updation: Edit Self-Created Document', () => {
     await helper.navigateToNewDocument();
     await page.waitForTimeout(600);
 
-    const nameInput = page.locator('input[type="text"]:not([disabled])').first();
+    const nameInput = page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first();
     await nameInput.fill(originalName);
     await nativeSelectByLabel(page, 'Category').selectOption({ label: 'Technical / Process' });
     await page.waitForTimeout(300);
@@ -101,7 +101,7 @@ test.describe('Document Module - Updation: Edit Self-Created Document', () => {
         .toBe('Datasheet');
 
       // Step 4: change Document Name and Remarks
-      const reopenedNameInput = page.locator('input[type="text"]:not([disabled])').first();
+      const reopenedNameInput = page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first();
       await reopenedNameInput.fill(updatedName);
       const remarksInput = page.locator('textarea[placeholder="ENTER REMARKS / SUMMARY..."]').first();
       await remarksInput.fill('Edited by TC-DMU-EDIT-001 automated test.');

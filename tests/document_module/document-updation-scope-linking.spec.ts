@@ -34,7 +34,7 @@ function nativeSelectByLabel(page: import('@playwright/test').Page, labelText: s
 }
 
 async function fillMandatoryFieldsExceptScope(page: import('@playwright/test').Page, docName: string) {
-  const nameInput = page.locator('input[type="text"]:not([disabled])').first();
+  const nameInput = page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first();
   await nameInput.fill(docName);
 
   await nativeSelectByLabel(page, 'Category').selectOption({ label: 'Technical / Process' });
@@ -68,7 +68,7 @@ async function linkFirstAvailableRecord(page: import('@playwright/test').Page, t
   await page.waitForTimeout(400);
 }
 
-test.describe('Document Module - Updation: Scope Linking Requirement', () => {
+test.describe('Document Module - Updation: Scope Linking Requirement', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

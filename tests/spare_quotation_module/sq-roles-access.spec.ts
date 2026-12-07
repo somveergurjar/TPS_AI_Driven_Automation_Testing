@@ -52,22 +52,22 @@ test.afterAll(async () => {
 const api = (request: any, role: RoleKey) => new QuoteApi(request, sessions[role]!.token, created);
 const need = (role: RoleKey) => test.skip(!sessions[role], `no credentials/session for ${role}`);
 
-test.describe('SQ-ROLE sidebar menus', () => {
-  test('SQ-ROLE-01 Super Admin: Pricing Rules + Spare Quotes group', async () => {
+test.describe('SQ-ROLE sidebar menus', { tag: ['@regression', '@spare_quotation'] }, () => {
+  test('SQ-ROLE-01 Super Admin: Pricing Rules + Spare Quotes group', { tag: '@smoke' }, async () => {
     need('superAdmin');
     const s = sessions.superAdmin!.side;
     expect(s).toContain('Pricing Rules');
     expect(s).toContain('Spare Quotes');
   });
   for (const role of ['engineer', 'pd'] as RoleKey[]) {
-    test(`SQ-ROLE-02 ${role} (TPS Engineer): Spare Quotes yes, Pricing Rules no`, async () => {
+    test(`SQ-ROLE-02 ${role} (TPS Engineer): Spare Quotes yes, Pricing Rules no`, { tag: '@smoke' }, async () => {
       need(role);
       const s = sessions[role]!.side;
       expect(s).toContain('Spare Quotes');
       expect(s).not.toContain('Pricing Rules');
     });
   }
-  test('SQ-ROLE-03 Client Admin sees the customer "Spare Parts" menu and no TPS entries', async () => {
+  test('SQ-ROLE-03 Client Admin sees the customer "Spare Parts" menu and no TPS entries', { tag: '@smoke' }, async () => {
     need('clientAdmin');
     const s = sessions.clientAdmin!.side;
     expect(s).toContain('Spare Parts');
@@ -86,7 +86,7 @@ test.describe('SQ-ROLE sidebar menus', () => {
   }
 });
 
-test.describe('SQ-ROLE direct route access without the menu (SPA navigation, no page.goto)', () => {
+test.describe('SQ-ROLE direct route access without the menu (SPA navigation, no page.goto)', { tag: ['@regression', '@spare_quotation'] }, () => {
   for (const role of ['external', 'affiliate', 'clientAdmin', 'engineer'] as RoleKey[]) {
     for (const route of ['/pricing-rules', '/spare-parts/quotations']) {
       test(`SQ-ROLE-05 ${role} → ${route}`, async () => {
@@ -104,7 +104,7 @@ test.describe('SQ-ROLE direct route access without the menu (SPA navigation, no 
   }
 });
 
-test.describe('SQ-SEC API access matrix', () => {
+test.describe('SQ-SEC API access matrix', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-SEC-10 External and Affiliate: list endpoint must not return quote data', async ({ request }) => {
     test.fail(true, 'F-SQ-09 list endpoint returns quote rows to External/Affiliate (detail endpoint answers 403)');
     for (const role of ['external', 'affiliate'] as RoleKey[]) {
@@ -124,7 +124,7 @@ test.describe('SQ-SEC API access matrix', () => {
       expect((await a.eligible()).status).toBe(403);
       expect((await a.pricingRules()).status).toBe(403);
     });
-    test(`SQ-SEC-12 ${role}: cannot create, override, add charge, clear, customise, restore or delete`, async ({ request }) => {
+    test(`SQ-SEC-12 ${role}: cannot create, override, add charge, clear, customise, restore or delete`, { tag: '@smoke' }, async ({ request }) => {
       need(role);
       const a = api(request, role);
       const coo = charge(draft, 'CooSignedByAuthorities').sparePartQuoteChargeLineId;

@@ -147,7 +147,7 @@ async function goToRevisionsTab(page: import('@playwright/test').Page) {
 // Test suite
 // ---------------------------------------------------------------------------
 
-test.describe('Document Module - Revision Tab Happy Path', () => {
+test.describe('Document Module - Revision Tab Happy Path', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -219,7 +219,7 @@ test.describe('Document Module - Revision Tab Happy Path', () => {
   // -------------------------------------------------------------------------
   // TC_REV_HP_003 – Successful upload of valid revision file
   // -------------------------------------------------------------------------
-  test('TC_REV_HP_003 – User can upload a valid revision file using Choose files and Upload Revision', async ({ page }) => {
+  test('TC_REV_HP_003 – User can upload a valid revision file using Choose files and Upload Revision', { tag: '@smoke' }, async ({ page }) => {
     await fillIdentificationTab(page);
     await goToRevisionsTab(page);
 

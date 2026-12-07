@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { EquipmentModuleHelpers, SELECTORS, TEST_CONFIG, TestDataGenerator, findRowByExactText } from './setup';
 
-test.describe('Equipment Module - CRUD Operations', () => {
+test.describe('Equipment Module - CRUD Operations', { tag: ['@regression', '@equipment'] }, () => {
   let helper: EquipmentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -15,7 +15,7 @@ test.describe('Equipment Module - CRUD Operations', () => {
   });
 
   // TC_EQ_CREATE_001
-  test('TC_EQ_CREATE_001 – Create equipment with valid mandatory data saves successfully', async ({ page }) => {
+  test('TC_EQ_CREATE_001 – Create equipment with valid mandatory data saves successfully', { tag: '@smoke' }, async ({ page }) => {
     let tpsId = '';
     await helper.navigateToNewEquipment();
     await page.waitForTimeout(600);
@@ -57,7 +57,7 @@ test.describe('Equipment Module - CRUD Operations', () => {
   });
 
   // TC_EQ_CREATE_003
-  test('TC_EQ_CREATE_003 – New Equipment button navigates to creation page with IDENTIFICATION tab', async ({ page }) => {
+  test('TC_EQ_CREATE_003 – New Equipment button navigates to creation page with IDENTIFICATION tab', { tag: '@smoke' }, async ({ page }) => {
     await helper.navigateToNewEquipment();
     await page.waitForTimeout(600);
 

@@ -10,7 +10,7 @@ const EDGE_USER_ZERO_GRANTS_EMAIL = TestDataGenerator.generateUserEmail('po.edge
 let disabledAccountEmail = '';
 let newOrgEmail = '';
 
-test.describe.serial('Plant Owner Module - Edge Cases', () => {
+test.describe.serial('Plant Owner Module - Edge Cases', { tag: ['@regression', '@plant_owner'] }, () => {
   let helper: PlantOwnerModuleHelpers;
 
   test.beforeAll(async ({ browser }) => {

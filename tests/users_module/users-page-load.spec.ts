@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { UsersModuleHelpers, SELECTORS, TEST_CONFIG } from './setup';
 
-test.describe('Users Module - Page Load & UI Structure', () => {
+test.describe('Users Module - Page Load & UI Structure', { tag: ['@regression', '@users'] }, () => {
   let helper: UsersModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -14,14 +14,14 @@ test.describe('Users Module - Page Load & UI Structure', () => {
   });
 
   // TC_USR_001
-  test('TC_USR_001 – Users module page loads successfully with 3 tabs', async ({ page }) => {
+  test('TC_USR_001 – Users module page loads successfully with 3 tabs', { tag: '@smoke' }, async ({ page }) => {
     await expect(page.locator(SELECTORS.tab('Plant Owners')).first()).toBeVisible({ timeout: TEST_CONFIG.timeouts.element });
     await expect(page.locator(SELECTORS.tab('Externals')).first()).toBeVisible();
     await expect(page.locator(SELECTORS.tab('TPS')).first()).toBeVisible();
   });
 
   // TC_USR_002
-  test('TC_USR_002 – Exactly 3 tabs: Plant Owners, Externals, TPS — each loads its list', async ({ page }) => {
+  test('TC_USR_002 – Exactly 3 tabs: Plant Owners, Externals, TPS — each loads its list', { tag: '@smoke' }, async ({ page }) => {
     for (const tabName of ['Plant Owners', 'Externals', 'TPS'] as const) {
       await helper.selectTab(tabName);
       await expect(page.locator(SELECTORS.table).first()).toBeVisible({ timeout: TEST_CONFIG.timeouts.element });

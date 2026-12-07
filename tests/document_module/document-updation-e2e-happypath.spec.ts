@@ -57,7 +57,7 @@ async function readSelectedKeywordCount(page: import('@playwright/test').Page): 
 }
 
 async function fillCoreFields(page: import('@playwright/test').Page, docName: string) {
-  const nameInput = page.locator('input[type="text"]:not([disabled])').first();
+  const nameInput = page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first();
   await nameInput.fill(docName);
 
   // Knowledge/Training -> Troubleshooting Guide is content-rich, so the
@@ -205,7 +205,7 @@ async function verifyListingMatchesEnteredDetails(
   }
 }
 
-test.describe('Document Module - Updation: E2E Happy Paths', () => {
+test.describe('Document Module - Updation: E2E Happy Paths', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -218,7 +218,7 @@ test.describe('Document Module - Updation: E2E Happy Paths', () => {
   });
 
   // TC-DMU-E2E-001
-  test('TC-DMU-E2E-001 – Equipment scope: create, link, keywords, verify listing', async ({ page }) => {
+  test('TC-DMU-E2E-001 – Equipment scope: create, link, keywords, verify listing', { tag: '@smoke' }, async ({ page }) => {
     const docName = TestDataGenerator.generateRandomDocumentName();
     try {
       await fillCoreFields(page, docName);
@@ -262,7 +262,7 @@ test.describe('Document Module - Updation: E2E Happy Paths', () => {
   });
 
   // TC-DMU-E2E-003
-  test('TC-DMU-E2E-003 – General scope: create, keywords, verify listing (no linking)', async ({ page }) => {
+  test('TC-DMU-E2E-003 – General scope: create, keywords, verify listing (no linking)', { tag: '@smoke' }, async ({ page }) => {
     const docName = TestDataGenerator.generateRandomDocumentName();
     try {
       await fillCoreFields(page, docName);

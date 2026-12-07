@@ -326,7 +326,7 @@ export class DocumentModuleHelpers {
   async createDocumentForTest(docName: string): Promise<void> {
     await this.navigateToNewDocument();
 
-    const nameInput = this.page.locator('input[type="text"]:not([disabled])').first();
+    const nameInput = this.page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first();
     await nameInput.fill(docName);
 
     const categorySelect = this.page.locator('label:has-text("Category")').first().locator('xpath=following-sibling::select[1]');

@@ -4,17 +4,18 @@
 // Registration email = <REG_EMAIL_BASE>+reg<n>@gmail.com. Set REG_EMAIL_BASE in .env (a mailbox you control).
 
 import { test, expect } from '@playwright/test';
+import { ENV } from '../../config/env';
 
 const base = process.env.REG_EMAIL_BASE;
 const email = `${base}+reg${Date.now() % 1000000}@gmail.com`;
 const password = 'RegTest@2026';
 const APP_PROMPT = /download (the|our) (mobile )?app|get the app|google play|app store|apple store/i;
 
-test.describe.serial('Login module: web registration (AM12.3)', () => {
+test.describe.serial('Login module: web registration (AM12.3)', { tag: ['@regression', '@login'] }, () => {
   test.skip(!base, 'REG_EMAIL_BASE not set in .env');
 
   test('TC_REG_001 – Login page offers Sign Up and opens the registration form', async ({ page }) => {
-    await page.goto(process.env.LOGIN_URL ?? 'https://dev.liveaccess.ai/login', { waitUntil: 'domcontentloaded' });
+    await page.goto(process.env.LOGIN_URL ?? ENV.loginUrl, { waitUntil: 'domcontentloaded' });
     await page.getByText('Sign Up', { exact: true }).click();
     await expect(page).toHaveURL(/\/signup/);
     await expect(page.getByText('Create Account').first()).toBeVisible();
@@ -26,7 +27,7 @@ test.describe.serial('Login module: web registration (AM12.3)', () => {
 
   test('TC_REG_002 – A new web registration succeeds and the first login lands as a General User', async ({ page }) => {
     test.setTimeout(240000);
-    await page.goto((process.env.BASE_URL ?? 'https://dev.liveaccess.ai') + '/signup', { waitUntil: 'domcontentloaded' });
+    await page.goto(ENV.baseUrl + '/signup', { waitUntil: 'domcontentloaded' });
     await page.fill('input[placeholder="John"]', 'AUTOMATION');
     await page.fill('input[placeholder="Doe"]', 'WEBREG');
     await page.fill('input[placeholder="you@company.com"]', email);
@@ -56,7 +57,7 @@ test.describe.serial('Login module: web registration (AM12.3)', () => {
     test.fail(true, 'AM12.3: app-download prompt not implemented as of 2026-10-23');
     test.setTimeout(240000);
     // The first login of the user registered in TC_REG_002 has already happened in that test's page; log in again.
-    await page.goto(process.env.LOGIN_URL ?? 'https://dev.liveaccess.ai/login', { waitUntil: 'domcontentloaded' });
+    await page.goto(process.env.LOGIN_URL ?? ENV.loginUrl, { waitUntil: 'domcontentloaded' });
     await page.fill('input[type="email"]', email);
     await page.fill('input[type="password"]', password);
     await page.click('button:has-text("Continue to Verification")');

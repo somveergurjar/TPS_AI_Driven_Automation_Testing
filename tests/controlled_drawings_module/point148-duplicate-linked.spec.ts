@@ -1,5 +1,6 @@
 // GC 148 follow-up: linked-object comparison + revision lock, per role. Project 2609-01 only, new records.
-import { test, Page } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
+import { ENV } from '../../config/env';
 import { ControlledDrawingsHelpers, SELECTORS, TEST_CONFIG } from './setup';
 
 test.setTimeout(300000);
@@ -7,8 +8,11 @@ const ROLES = [
   { name: 'TPS Engineer', creds: TEST_CONFIG.tpsEngineer },
   { name: 'Super Admin', creds: TEST_CONFIG.credentials },
 ];
-const res = (role: string, c: string, ok: boolean | null, d: string) =>
+// Logs the verdict line AND asserts it (soft: every case is checked, one failure does not hide the rest).
+const res = (role: string, c: string, ok: boolean | null, d: string) => {
   console.log(`P148b | ${role} | ${c} | ${ok === null ? 'INFO' : ok ? 'PASS' : 'FAIL'} | ${d}`);
+  if (ok !== null) expect.soft(ok, `P148b | ${role} | ${c} | ${d}`).toBe(true);
+};
 async function warn(page: Page) {
   const t = (await page.locator('body').innerText()).replace(/\n+/g, ' | ');
   const a = t.indexOf('TITLE *'), b = t.indexOf('DRAWING TYPE *');
@@ -16,11 +20,11 @@ async function warn(page: Page) {
 }
 
 for (const role of ROLES) {
-  test(`P148b linked object + revision lock – ${role.name}`, async ({ page }) => {
+  test(`P148b linked object + revision lock – ${role.name}`, { tag: ['@regression', '@controlled_drawings'] }, async ({ page }) => {
     const R = role.name;
     const h = new ControlledDrawingsHelpers(page);
     await h.login(role.creds.email, role.creds.password);
-    await h.openProjectBySearchTerm('2609-01');
+    await h.openProjectBySearchTerm(ENV.testProject.number);
     await h.openProjectDrawingsTab();
     const title = `P148 ${R === 'Super Admin' ? 'SA' : 'ENG'} LINK ${Date.now().toString().slice(-6)}`;
     const open = async () => { await page.locator(SELECTORS.addDrawingButton).first().click(); await page.locator(SELECTORS.drawingTitleInput).waitFor({ state: 'visible', timeout: 15000 }); };

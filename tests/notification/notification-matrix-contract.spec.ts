@@ -5,7 +5,7 @@ import { MATRIX, byId } from './matrix';
 
 const active = MATRIX.filter(e => e.inScope);
 
-test.describe('NT-MTX matrix contract', () => {
+test.describe('NT-MTX matrix contract', { tag: ['@regression', '@notification'] }, () => {
   test('NT-MTX-01 matrix has 14 events N1..N14 in order, unique ids', () => {
     expect(MATRIX.map(e => e.id)).toEqual(Array.from({ length: 14 }, (_, i) => `N${i + 1}`));
   });

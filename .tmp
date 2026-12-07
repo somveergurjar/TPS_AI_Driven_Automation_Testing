@@ -1,0 +1,33 @@
+// Point 214 — "Can we freeze the header as we scroll downwards?" (Documents grid)
+// Per role: open /document, record header-row position, scroll the page and every scrollable
+// ancestor of the grid to the bottom, re-measure. Verdict line per role: RESULT | 214-<role> | PASS/FAIL | ...
+import { test, Page } from '@playwright/test';
+import { ENV } from '../../config/env';
+import { loginAs, hasCreds, RoleName } from '../support/loginFlow';
+import { rec, shot } from '../support/scratch';
+
+const ROLES: RoleName[] = ['superAdmin', 'engineer', 'pd', 'clientAdmin', 'external', 'affiliate', 'epc', 'installation', 'workshop', 'globalAgent', 'partner', 'expert', 'plantOwner'];
+
+async function measure(page: Page) {
+  return page.evaluate(() => {
+    const hdr = (document.querySelector('thead') || document.querySelector('[role="columnheader"]')?.parentElement) as HTMLElement | null;
+    if (!hdr) return null;
+    const r = hdr.getBoundingClientRect();
+    const th = hdr.querySelector('th,[role="columnheader"]') as HTMLElement | null;
+    const row = document.querySelectorAll('tbody tr').length;
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), rows: row, pos: th ? getComputedStyle(th).position : '', hdrPos: getComputedStyle(hdr).position, vh: innerHeight };
+  });
+}
+
+async function scrollAll(page: Page) {
+  return page.evaluate(() => {
+    const t = document.querySelector('table') || document.querySelector('[role="grid"],[role="table"]');
+    const els: HTMLElement[] = [];
+    let e: HTMLElement | null = t as HTMLElement | null;
+    while (e) { if (e.scrollHeight > e.clientHeight + 5 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) els.push(e); e = e.parentElement; }
+    els.forEach(x => (x.scrollTop = x.scrollHeight));
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    return els.length;
+  });
+}
+

@@ -11,7 +11,7 @@ import { test, expect } from '@playwright/test';
 import { UsersModuleHelpers, TEST_CONFIG, TestDataGenerator } from './setup';
 import { ENV } from '../../config/env';
 
-test.describe('Users Module - Entry Point A (Organisation-First)', () => {
+test.describe('Users Module - Entry Point A (Organisation-First)', { tag: ['@regression', '@users'] }, () => {
   let helper: UsersModuleHelpers;
   const createdUserNames: string[] = [];
 
@@ -84,7 +84,7 @@ test.describe('Users Module - Entry Point A (Organisation-First)', () => {
   });
 
   // TC_USR_010
-  test('TC_USR_010 – Entry Point A creates a Plant Owner user with correct defaults', async ({ page }) => {
+  test('TC_USR_010 – Entry Point A creates a Plant Owner user with correct defaults', { tag: '@smoke' }, async ({ page }) => {
     await page.goto(`${ENV.baseUrl}/plant-owners`, { waitUntil: 'domcontentloaded', timeout: TEST_CONFIG.timeouts.navigation });
     await page.waitForTimeout(1000);
     const orgRow = page.locator('table tbody tr').first();
@@ -128,7 +128,7 @@ test.describe('Users Module - Entry Point A (Organisation-First)', () => {
   });
 
   // TC_USR_011
-  test('TC_USR_011 – Entry Point A creates an External user with correct defaults', async ({ page }) => {
+  test('TC_USR_011 – Entry Point A creates an External user with correct defaults', { tag: '@smoke' }, async ({ page }) => {
     await page.goto(`${ENV.baseUrl}/externals`, { waitUntil: 'domcontentloaded', timeout: TEST_CONFIG.timeouts.navigation });
     await page.waitForTimeout(1000);
     const orgRow = page.locator('table tbody tr').first();

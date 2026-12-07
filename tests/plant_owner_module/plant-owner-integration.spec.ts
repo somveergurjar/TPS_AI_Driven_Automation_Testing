@@ -12,7 +12,7 @@ const INTEGRATION_USER = {
   tempPassword: TestDataGenerator.generateTempPassword(),
 };
 
-test.describe.serial('Plant Owner Module - Integration Test Cases', () => {
+test.describe.serial('Plant Owner Module - Integration Test Cases', { tag: ['@regression', '@plant_owner'] }, () => {
   let helper: PlantOwnerModuleHelpers;
   let automationProjectAvailable = false;
 

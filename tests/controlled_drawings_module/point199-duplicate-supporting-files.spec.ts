@@ -4,6 +4,7 @@
 // data is created. Uses the existing drawing 2609-01-EL02 (override with P199_DRAWING_NO).
 
 import { test, expect, Page } from '@playwright/test';
+import { ENV } from '../../config/env';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -24,8 +25,8 @@ async function openDrawing(page: Page, h: ControlledDrawingsHelpers) {
   await page.waitForTimeout(2500);
   await page.click('text=Projects');
   await page.locator(SELECTORS.projectSearchInput).waitFor({ state: 'visible', timeout: 60000 });
-  await page.fill(SELECTORS.projectSearchInput, '2609-01');
-  await page.locator('text=2609-01').first().click();
+  await page.fill(SELECTORS.projectSearchInput, ENV.testProject.number);
+  await page.locator(`text=${ENV.testProject.number}`).first().click();
   await page.locator('text=PROJECT OVERALL').waitFor({ state: 'visible', timeout: 60000 });
   await h.openProjectDrawingsTab();
   await page.getByText(new RegExp(`^${DRAWING_NO}$`)).first().click();
@@ -34,7 +35,7 @@ async function openDrawing(page: Page, h: ControlledDrawingsHelpers) {
   await page.waitForTimeout(1500);
 }
 
-test.describe('Controlled Drawings: duplicate Supporting Files guard (point 199, project 2609-01)', () => {
+test.describe('Controlled Drawings: duplicate Supporting Files guard (point 199, project 2609-01)', { tag: ['@regression', '@controlled_drawings'] }, () => {
   test('FIL-16 / TC_CD199_001 – Same filename but different content is kept, with an explanatory note', async ({ page }) => {
     test.setTimeout(240000);
     const h = new ControlledDrawingsHelpers(page);

@@ -24,7 +24,7 @@ test.afterAll(async () => {
 
 const sqRows = (rows: any[]) => rows.filter(r => r.module === 'Spare Part Quotes');
 
-test.describe('SQ-AUD filter vocabulary', () => {
+test.describe('SQ-AUD filter vocabulary', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-AUD-01 Audit Log offers the module "Spare Part Quotes" and the section "Charge Override"', async ({ request }) => {
     const r = await request.get(`${API}/api/auditlog/filter-options`, { headers: { authorization: token } });
     const o = await r.json();
@@ -43,7 +43,7 @@ test.describe('SQ-AUD filter vocabulary', () => {
   });
 });
 
-test.describe('SQ-AUD charge override', () => {
+test.describe('SQ-AUD charge override', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-AUD-10 an override writes one row with project, quote number, old → new amount, reason and actor', async ({ request }) => {
     const api = new QuoteApi(request, token, created);
     const q = (await api.create('CustomSelection')).body;
@@ -106,7 +106,7 @@ test.describe('SQ-AUD charge override', () => {
   });
 });
 
-test.describe('SQ-AUD activities that are NOT an explicit client rule — record what happens', () => {
+test.describe('SQ-AUD activities that are NOT an explicit client rule — record what happens', { tag: ['@observation', '@spare_quotation'] }, () => {
   test('SQ-AUD-20 event matrix: create, add Freight, add Manual Charge, clear, delete (what is logged?)', async ({ request }) => {
     const api = new QuoteApi(request, token, created);
     const seen: Record<string, number> = {};
@@ -126,6 +126,9 @@ test.describe('SQ-AUD activities that are NOT an explicit client rule — record
     expect(Object.values(seen).every(n => n >= 0)).toBe(true);
   });
 
+});
+
+test.describe('SQ-AUD log hygiene: reads are not logged', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-AUD-21 login/logout rows are recorded, but quote reads are not (no noise in the audit log)', async ({ request }) => {
     const api = new QuoteApi(request, token, created);
     const m = await auditMarker(request, token);
@@ -134,7 +137,7 @@ test.describe('SQ-AUD activities that are NOT an explicit client rule — record
   });
 });
 
-test.describe('SQ-AUD protection of the log itself', () => {
+test.describe('SQ-AUD protection of the log itself', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-AUD-30 audit rows cannot be edited or deleted through the API (own test row only)', async ({ request }) => {
     const api = new QuoteApi(request, token, created);
     const q = (await api.create('CustomSelection')).body;
@@ -165,7 +168,7 @@ test.describe('SQ-AUD protection of the log itself', () => {
   });
 });
 
-test.describe('SQ-AUD screen', () => {
+test.describe('SQ-AUD screen', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-AUD-40 the override shows on the Audit Log screen: module, section, entity with project, action, actor, GMT+8 time', async ({ browser, request }) => {
     test.setTimeout(180_000);
     const api = new QuoteApi(request, token, created);
@@ -188,7 +191,7 @@ test.describe('SQ-AUD screen', () => {
   });
 });
 
-test.describe('SQ-AUD pricing rules (guarded: changes shared configuration, restores it in finally)', () => {
+test.describe('SQ-AUD pricing rules (guarded: changes shared configuration, restores it in finally)', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-AUD-50 changing a pricing rule is audited with old → new, and the rule is restored', async ({ request }) => {
     test.skip(process.env.SQ_ALLOW_RULE_WRITES !== '1', 'Set SQ_ALLOW_RULE_WRITES=1 to run — it temporarily edits a shared pricing rule');
     const api = new QuoteApi(request, token, created);

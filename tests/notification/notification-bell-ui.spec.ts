@@ -47,12 +47,12 @@ async function closePanel() {
 }
 const sidebar = (name: string) => page.getByText(name, { exact: true }).first();
 
-test.describe('NT-BELL bell and panel (deployed behaviour)', () => {
-  test('NT-BELL-01 bell icon is visible in the top bar on the dashboard', async () => {
+test.describe('NT-BELL bell and panel (deployed behaviour)', { tag: ['@regression', '@notification'] }, () => {
+  test('NT-BELL-01 bell icon is visible in the top bar on the dashboard', { tag: '@smoke' }, async () => {
     await expect(bell()).toBeVisible();
   });
 
-  test('NT-BELL-02 clicking the bell opens the panel with the "Notifications" header', async () => {
+  test('NT-BELL-02 clicking the bell opens the panel with the "Notifications" header', { tag: '@smoke' }, async () => {
     await bell().click();
     await expect(panelHeader()).toBeVisible();
   });
@@ -100,7 +100,7 @@ test.describe('NT-BELL bell and panel (deployed behaviour)', () => {
     await expect(panelHeader()).toBeHidden({ timeout: 3000 });
   });
 
-  test('NT-BELL-08 unread-count: called on load, 200, integer ≥ 0, equals the API value, and the badge matches it', async ({ request }) => {
+  test('NT-BELL-08 unread-count: called on load, 200, integer ≥ 0, equals the API value, and the badge matches it', { tag: '@smoke' }, async ({ request }) => {
     const first = calls.find(c => c.url.includes('unread-count'));
     expect(first, 'unread-count was never called on load').toBeTruthy();
     expect(first!.status).toBe(200);
@@ -148,9 +148,9 @@ test.describe('NT-BELL bell and panel (deployed behaviour)', () => {
   });
 });
 
-test.describe('NT-BELL per-role: every role gets a bell and its own panel', () => {
+test.describe('NT-BELL per-role: every role gets a bell and its own panel', { tag: ['@regression', '@notification'] }, () => {
   for (const role of ['engineer', 'affiliate', 'clientAdmin', 'external'] as RoleKey[]) {
-    test(`NT-BELL-11 ${role}: bell visible, panel opens, panel shows header`, async ({ browser }) => {
+    test(`NT-BELL-11 ${role}: bell visible, panel opens, panel shows header`, { tag: role === "engineer" ? "@smoke" : [] }, async ({ browser }) => {
       test.skip(!hasCreds(role), `${role} credentials not set in .env`);
       const s = await openRoleSession(browser, role);
       try {
@@ -163,7 +163,7 @@ test.describe('NT-BELL per-role: every role gets a bell and its own panel', () =
   }
 });
 
-test.describe('NT-BELL access control', () => {
+test.describe('NT-BELL access control', { tag: ['@regression', '@notification'] }, () => {
   test('NT-BELL-12 logged-out visit to /dashboard goes to login — no notification calls are made', async ({ browser }) => {
     const ctx = await browser.newContext({ ignoreHTTPSErrors: true });
     const p = await ctx.newPage();

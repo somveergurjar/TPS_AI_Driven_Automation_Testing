@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks a commit that adds/changes a spec without its group + module tags. Enabled by `npm install` (prepare script) or: git config core.hooksPath .githooks
+node scripts/check-tags.js --staged || exit 1

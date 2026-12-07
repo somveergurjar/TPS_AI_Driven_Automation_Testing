@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DocumentModuleHelpers, SELECTORS, TEST_CONFIG, exactCellLocator } from './setup';
 
-test.describe('Document Module - Actions', () => {
+test.describe('Document Module - Actions', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -168,7 +168,7 @@ test.describe('Document Module - Actions', () => {
   // ── 1.34 ─────────────────────────────────────────────────────────────────
   // Self-contained: creates its own document so no shared/production record
   // is touched. try/finally guarantees cleanup even when the test fails midway.
-  test('1.34. Delete Action — Self-Contained Create, Delete and Verify', async ({ page }) => {
+  test('1.34. Delete Action — Self-Contained Create, Delete and Verify', { tag: '@smoke' }, async ({ page }) => {
     const testDocName = `ACT_DEL_${Date.now()}`;
     let documentDeleted = false;
 
@@ -240,7 +240,7 @@ test.describe('Document Module - Actions', () => {
   });
 
   // ── 1.35 ─────────────────────────────────────────────────────────────────
-  test('1.35. New Document Button Available for Authorized User', async ({ page }) => {
+  test('1.35. New Document Button Available for Authorized User', { tag: '@smoke' }, async ({ page }) => {
     const newDocumentButton = page.locator(SELECTORS.newDocumentButton);
     await expect(newDocumentButton, 'New Document button must be visible for an authorized user').toBeVisible();
     await expect(newDocumentButton, 'New Document button must be enabled for an authorized user').toBeEnabled();

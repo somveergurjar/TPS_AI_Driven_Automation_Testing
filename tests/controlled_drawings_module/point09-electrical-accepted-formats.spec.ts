@@ -9,7 +9,7 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, CONTROLLED_DRAWINGS_TEST_BED } from './setup';
 
-test.describe('Controlled Drawings — Electrical accepted file formats (Point 9)', () => {
+test.describe('Controlled Drawings — Electrical accepted file formats (Point 9)', { tag: ['@regression', '@controlled_drawings'] }, () => {
   test('TC_CTRLDWG_P09_001 – Electrical Source File upload shows accepted formats and a "Manage accepted formats" control', async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();

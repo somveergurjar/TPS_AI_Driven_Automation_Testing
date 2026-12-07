@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DocumentModuleHelpers, SELECTORS, TestDataGenerator } from './setup';
 
-test.describe('Document Module - Filters', () => {
+test.describe('Document Module - Filters', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -61,7 +61,7 @@ test.describe('Document Module - Filters', () => {
     }
   });
 
-  test('1.15. Filter by Document Name', async ({ page }) => {
+  test('1.15. Filter by Document Name', { tag: '@smoke' }, async ({ page }) => {
     const initialCount = await helper.getVisibleRowCount();
 
     // Try to find an existing document name

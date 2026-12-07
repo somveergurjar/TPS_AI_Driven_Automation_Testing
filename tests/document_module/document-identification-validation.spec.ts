@@ -9,7 +9,7 @@ import { DocumentModuleHelpers, SELECTORS, TEST_CONFIG, TestDataGenerator } from
 // ---------------------------------------------------------------------------
 const FORM_SELECTORS = {
   // Document Name field — second text input, enabled, no placeholder, bg-white text-slate-800
-  documentNameInput: 'input[type="text"]:not([disabled])',
+  documentNameInput: 'input[placeholder="ENTER DOCUMENT NAME"]',
 
   // Document Type — custom searchable dropdown input
   documentTypeInput: 'input[placeholder="SELECT OR TYPE TO ADD NEW..."]',
@@ -75,7 +75,7 @@ async function getDocNameInput(page: import('@playwright/test').Page) {
     return enabledInputs.first();
   }
   // Last resort: first non-disabled text input
-  return page.locator('input[type="text"]:not([disabled])').first();
+  return page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first();
 }
 
 // Helper: resolve the Save button
@@ -111,7 +111,7 @@ async function selectFirstDropdownOption(page: import('@playwright/test').Page, 
 // Test suite
 // ---------------------------------------------------------------------------
 
-test.describe('Document Module - Identification Tab Mandatory Field Validation', () => {
+test.describe('Document Module - Identification Tab Mandatory Field Validation', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

@@ -44,7 +44,7 @@ async function openDocumentByExactName(page: import('@playwright/test').Page, he
   await page.waitForTimeout(1200);
 }
 
-test.describe('Document Module - Updation: BUG-17 Regression (Edit Down To Zero Files)', () => {
+test.describe('Document Module - Updation: BUG-17 Regression (Edit Down To Zero Files)', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -63,7 +63,7 @@ test.describe('Document Module - Updation: BUG-17 Regression (Edit Down To Zero 
       await helper.navigateToNewDocument();
       await page.waitForTimeout(600);
 
-      const nameInput = page.locator('input[type="text"]:not([disabled])').first();
+      const nameInput = page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first();
       await nameInput.fill(docName);
       await nativeSelectByLabel(page, 'Category').selectOption({ label: 'Technical / Process' });
       await page.waitForTimeout(300);

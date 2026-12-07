@@ -1,6 +1,6 @@
 // Controlled Drawings × in-app: N13 "Record Decision Received Outside LiveAccess" — delivery latency, Rejected path, invalid-form negative.
 // Project 2609-01 ONLY. In-app only. Client access is granted first (Route A needs an approver) and ALWAYS revoked at the end.
-import { test, Page, Browser } from '@playwright/test';
+import { test, expect, Page, Browser } from '@playwright/test';
 import fs from 'fs';
 import { ControlledDrawingsHelpers, SELECTORS, FIXTURES } from '../controlled_drawings_module/setup';
 import { uniqueFixtureCopy } from '../document_module/setup';
@@ -14,7 +14,7 @@ type Item = { notificationId: number; type: string; message: string; createdAt: 
 const results: Array<Record<string, unknown>> = [];
 const record = (id: string, what: string, verdict: string, note: string) => { results.push({ id, what, verdict, note }); log(`${verdict} ${id}`, { what, note }); };
 
-test('CD N13 follow-up', async ({ browser, request }) => {
+test('CD N13 follow-up', { tag: ['@regression', '@notification'] }, async ({ browser, request }) => {
   test.setTimeout(2_400_000);
   const roles: RoleKey[] = ['superAdmin', 'engineer', 'pd'];
   const s: Partial<Record<RoleKey, { page: Page; token: string; close: () => Promise<void> }>> = {};
@@ -152,5 +152,11 @@ test('CD N13 follow-up', async ({ browser, request }) => {
     } catch (e) { record('CLEANUP', 'revoke client — DO IT MANUALLY', 'FAIL', String(e).slice(0, 200)); }
     fs.writeFileSync(`${OUT}/cd_n13_result.json`, JSON.stringify(results, null, 2));
     for (const r of roles) await s[r]?.close().catch(() => {});
+  }
+  // Real assertions: matrix N13 (PE + PD in-app, D18) and the invalid-form negative; client access must be revoked again.
+  expect.soft(granted, 'client access was granted for the run').toBe(true);
+  for (const id of ['N13-NEG-02', 'N13-01', 'N13-02', 'CLEANUP']) {
+    const r = results.find(x => x.id === id);
+    expect.soft(r?.verdict, `${id} ${r?.what ?? 'did not run'} :: ${String(r?.note ?? '').slice(0, 500)}`).toBe('PASS');
   }
 });

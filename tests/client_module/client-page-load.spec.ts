@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, ClientModuleHelpers } from './setup';
 
-test.describe('Client Page Load & UI Tests', () => {
+test.describe('Client Page Load & UI Tests', { tag: ['@regression', '@client'] }, () => {
   let helpers: ClientModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -17,7 +17,7 @@ test.describe('Client Page Load & UI Tests', () => {
   });
 
   // ── AC-01 ──────────────────────────────────────────────────────────────────
-  test('TC-CL-01: Verify Client listing page loads with page header visible', async ({ page }) => {
+  test('TC-CL-01: Verify Client listing page loads with page header visible', { tag: '@smoke' }, async ({ page }) => {
     // The heading "Client List" may be in h1/h2/h3 or a styled div — check any element
     const headingByRole = page.getByRole('heading', { name: /client list/i });
     const headingByText = page.getByText('Client List', { exact: true });

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, TagModuleHelpers, TestDataGenerator } from './setup';
 
-test.describe('Tag Module End-to-End Flow', () => {
+test.describe('Tag Module End-to-End Flow', { tag: ['@regression', '@tag'] }, () => {
   let helpers: TagModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

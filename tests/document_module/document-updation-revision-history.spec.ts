@@ -28,7 +28,7 @@ function nativeSelectByLabel(page: import('@playwright/test').Page, labelText: s
 }
 
 async function createDocumentWithMainFile(page: import('@playwright/test').Page, docName: string) {
-  const nameInput = page.locator('input[type="text"]:not([disabled])').first();
+  const nameInput = page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first();
   await nameInput.fill(docName);
 
   await nativeSelectByLabel(page, 'Category').selectOption({ label: 'Technical / Process' });
@@ -49,7 +49,7 @@ async function createDocumentWithMainFile(page: import('@playwright/test').Page,
   await expect(page.locator(SELECTORS.toastSuccess).first(), 'Document save should succeed').toBeVisible({ timeout: 15000 });
 }
 
-test.describe('Document Module - Updation: Revision History After Creation', () => {
+test.describe('Document Module - Updation: Revision History After Creation', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -62,7 +62,7 @@ test.describe('Document Module - Updation: Revision History After Creation', () 
   });
 
   // TC-DMU-01a
-  test('TC-DMU-01a – Revision History shows Rev0/LATEST with file name, uploader, date and a download action', async ({ page }) => {
+  test('TC-DMU-01a – Revision History shows Rev0/LATEST with file name, uploader, date and a download action', { tag: '@smoke' }, async ({ page }) => {
     const docName = TestDataGenerator.generateRandomDocumentName();
     try {
       await createDocumentWithMainFile(page, docName);

@@ -5,9 +5,9 @@
 // disabled — never deleted — at the end of this file).
 
 import { test, expect } from '@playwright/test';
-import { ExternalModuleHelpers, SELECTORS, NAMES, TEMP_PASSWORD } from './setup';
+import { ExternalModuleHelpers, TEST_CONFIG, SELECTORS, NAMES, TEMP_PASSWORD } from './setup';
 
-test.describe('External Module - Negative Test Cases', () => {
+test.describe('External Module - Negative Test Cases', { tag: ['@regression', '@external'] }, () => {
   let helper: ExternalModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -187,7 +187,7 @@ test.describe('External Module - Negative Test Cases', () => {
 
     // Attempt login while Suspended/Disabled.
     const newPage = await context.newPage();
-    await newPage.goto('https://dev.liveaccess.ai/login', { waitUntil: 'domcontentloaded' });
+    await newPage.goto(TEST_CONFIG.loginUrl, { waitUntil: 'domcontentloaded' });
     await newPage.fill(SELECTORS.emailInput, created.email);
     await newPage.fill(SELECTORS.passwordInput, tempPassword);
     await newPage.click(SELECTORS.loginButton);

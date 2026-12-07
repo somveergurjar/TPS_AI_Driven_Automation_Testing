@@ -7,7 +7,7 @@ import { EquipmentModuleHelpers, SELECTORS } from './setup';
 // ---------------------------------------------------------------------------
 // Spare Parts Linking
 // ---------------------------------------------------------------------------
-test.describe('Equipment Module - Spare Parts Linking', () => {
+test.describe('Equipment Module - Spare Parts Linking', { tag: ['@regression', '@equipment'] }, () => {
   let helper: EquipmentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -35,7 +35,7 @@ test.describe('Equipment Module - Spare Parts Linking', () => {
   });
 
   // TC_EQ_SPLINK_002
-  test('TC_EQ_SPLINK_002 – User can link a spare part by clicking an available card', async ({ page }) => {
+  test('TC_EQ_SPLINK_002 – User can link a spare part by clicking an available card', { tag: '@smoke' }, async ({ page }) => {
     const spTab = page.locator(SELECTORS.sparePartsTab).first();
     expect(await spTab.count(), 'Spare Parts tab not found').toBeGreaterThan(0);
 
@@ -93,7 +93,7 @@ test.describe('Equipment Module - Spare Parts Linking', () => {
 // ---------------------------------------------------------------------------
 // Documents Linking
 // ---------------------------------------------------------------------------
-test.describe('Equipment Module - Documents Linking', () => {
+test.describe('Equipment Module - Documents Linking', { tag: ['@regression', '@equipment'] }, () => {
   let helper: EquipmentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

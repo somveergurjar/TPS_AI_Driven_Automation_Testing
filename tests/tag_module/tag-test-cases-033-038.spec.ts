@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, TagModuleHelpers, TestDataGenerator } from './setup';
 
-test.describe('Tag List view and create (TC_TAG_033, TC_TAG_038)', () => {
+test.describe('Tag List view and create (TC_TAG_033, TC_TAG_038)', { tag: ['@regression', '@tag'] }, () => {
   let helpers: TagModuleHelpers;
   // Tracks the prefix created by the running test so afterEach can clean it up
   // even if an assertion fails before the in-test cleanup.

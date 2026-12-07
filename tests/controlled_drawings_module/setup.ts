@@ -1,6 +1,7 @@
 import { Page } from '@playwright/test';
 import path from 'path';
 import { ENV } from '../../config/env';
+import { loginAndSettle } from '../support/loginFlow';
 
 // TEST_CONFIG is derived from the central config so credentials and URLs
 // are never hardcoded here. Set TEST_EMAIL / TEST_PASSWORD in .env to override.
@@ -80,19 +81,7 @@ export class ControlledDrawingsHelpers {
   constructor(private page: Page) {}
 
   async login(email = TEST_CONFIG.credentials.email, password = TEST_CONFIG.credentials.password) {
-    await this.page.context().clearCookies();
-    await this.page.goto(TEST_CONFIG.loginUrl, { waitUntil: 'domcontentloaded', timeout: TEST_CONFIG.timeouts.navigation });
-    await this.page.evaluate(() => {
-      window.localStorage.clear();
-      window.sessionStorage.clear();
-    });
-    await this.page.fill(SELECTORS.emailInput, email);
-    await this.page.fill(SELECTORS.passwordInput, password);
-    await this.page.click(SELECTORS.loginButton);
-    await this.page.waitForURL(url => !url.href.includes('/login'), {
-      timeout: TEST_CONFIG.timeouts.navigation,
-    }).catch(() => {});
-    await this.page.waitForLoadState('domcontentloaded', { timeout: TEST_CONFIG.timeouts.navigation });
+    await loginAndSettle(this.page, email, password);
   }
 
   /** Navigates Projects → search → open the fixed Controlled Drawings test project. */

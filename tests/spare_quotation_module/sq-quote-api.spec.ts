@@ -5,7 +5,7 @@
  * Quote PQ0002 (created by someone else before this suite) is never touched.
  */
 import { test, expect, request as pwRequest } from '@playwright/test';
-import { API, BASES, QuoteApi, SQ_PROJECT, anon, charge, leaks, money, openRoleSession } from './helpers';
+import { API, BASES, REMOVED_BASES, QuoteApi, SQ_PROJECT, anon, charge, leaks, money, openRoleSession } from './helpers';
 
 
 let token = '';
@@ -24,7 +24,7 @@ test.afterAll(async () => {
   await ctx.dispose();
 });
 
-test.describe('SQ-API authentication', () => {
+test.describe('SQ-API authentication', { tag: ['@regression', '@spare_quotation'] }, () => {
   const calls: Array<[string, 'get' | 'post' | 'put' | 'delete', string]> = [
     ['list',          'get',    '/api/spare-part-quotes?pageSize=5'],
     ['detail',        'get',    '/api/spare-part-quotes/2'],
@@ -48,9 +48,9 @@ test.describe('SQ-API authentication', () => {
   }
 });
 
-test.describe('SQ-API create — every Quotation Basis', () => {
+test.describe('SQ-API create — every Quotation Basis', { tag: ['@regression', '@spare_quotation'] }, () => {
   for (const b of BASES) {
-    test(`SQ-API-03 create draft, basis ${b.value}`, async ({ request }) => {
+    test(`SQ-API-03 create draft, basis ${b.value}`, { tag: '@smoke' }, async ({ request }) => {
       const r = await mk(request).create(b.value);
       expect(r.status).toBe(200);
       const q = r.body;
@@ -72,7 +72,14 @@ test.describe('SQ-API create — every Quotation Basis', () => {
     });
   }
 
-  test('SQ-API-03b default charges on a new draft: COO only (client country is not Kuwait, no parts)', async ({ request }) => {
+  for (const b of REMOVED_BASES) {
+    test(`SQ-API-03c removed basis ${b} is refused (UI drift 23 Nov 2026: no longer offered)`, async ({ request }) => {
+      const r = await mk(request).create(b);
+      expect(r.status, r.text.slice(0, 160)).toBe(400);
+    });
+  }
+
+  test('SQ-API-03b default charges on a new draft: COO only (client country is not Kuwait, no parts)', { tag: '@smoke' }, async ({ request }) => {
     const q = (await mk(request).create('CustomSelection')).body;
     expect(q.chargeLines.map((c: any) => c.chargeType)).toEqual(['CooSignedByAuthorities']);
     const coo = charge(q, 'CooSignedByAuthorities');
@@ -107,7 +114,7 @@ test.describe('SQ-API create — every Quotation Basis', () => {
   });
 });
 
-test.describe('SQ-NEG create validation', () => {
+test.describe('SQ-NEG create validation', { tag: ['@regression', '@spare_quotation'] }, () => {
   type Case = { id: string; name: string; data: unknown; mustReject: boolean; headers?: Record<string, string> };
   const P = SQ_PROJECT.id;
   const cases: Case[] = [
@@ -135,15 +142,9 @@ test.describe('SQ-NEG create validation', () => {
     { id: '22', name: 'body is a bare string',         data: 'CustomSelection',                                  mustReject: true },
     { id: '23', name: 'text/plain content type',       data: 'projectId=43&quotationBasis=CustomSelection', headers: { 'content-type': 'text/plain' }, mustReject: true },
   ];
-  // Confirmed defects (see master file section 10). test.fail() flips red when the dev fixes them; then delete the entry.
-  const KNOWN: Record<string, string> = {
-    '03': 'F-SQ-02 missing projectId returns HTTP 500', '13': 'F-SQ-02 projectId 0 returns HTTP 500', '14': 'F-SQ-02 projectId -1 returns HTTP 500', '15': 'F-SQ-02 unknown project returns HTTP 500',
-    '04': 'F-SQ-01 any basis string accepted', '05': 'F-SQ-01 any basis string accepted', '08': 'F-SQ-01 any basis string accepted', '09': 'F-SQ-01 any basis string accepted',
-    '10': 'F-SQ-01 any basis string accepted', '11': 'F-SQ-01 any basis string accepted', '12': 'F-SQ-01 any basis string accepted',
-  };
+  // 23 Nov 2026: F-SQ-01 (any basis string accepted) and F-SQ-02 (missing / 0 / negative / unknown projectId -> HTTP 500) are FIXED on dev: every case below is now refused with a 4xx, the old test.fail markers were removed.
   for (const c of cases) {
     test(`SQ-NEG-${c.id} create rejected: ${c.name}`, async ({ request }) => {
-      if (KNOWN[c.id]) test.fail(true, KNOWN[c.id]);
       const api = mk(request);
       const r = await api.createRaw(c.data, c.headers);
       // a 4xx proves nothing was created (a 200 would carry the new quote); no list-count compare: parallel workers also create quotes
@@ -153,7 +154,7 @@ test.describe('SQ-NEG create validation', () => {
   }
 });
 
-test.describe('SQ-API read / delete', () => {
+test.describe('SQ-API read / delete', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-API-06 GET unknown id → 404', async ({ request }) => {
     expect((await mk(request).get(999999)).status).toBe(404);
   });
@@ -200,7 +201,7 @@ test.describe('SQ-API read / delete', () => {
     expect((await mk(request).del(999999, 999999)).status).toBe(404);
   });
 
-  test('SQ-API-08 list: fields present, Draft/Issued filters return only that status', async ({ request }) => {
+  test('SQ-API-08 list: fields present, Draft/Issued filters return only that status', { tag: '@smoke' }, async ({ request }) => {
     const api = mk(request);
     await api.create('CustomSelection'); await api.create('CustomSelection');
     const all = (await api.list('?pageSize=100')).body;
@@ -234,8 +235,8 @@ test.describe('SQ-API read / delete', () => {
   }
 });
 
-test.describe('SQ-CHG charge override', () => {
-  test('SQ-CHG-01 valid override: stored, flagged, totals recomputed', async ({ request }) => {
+test.describe('SQ-CHG charge override', { tag: ['@regression', '@spare_quotation'] }, () => {
+  test('SQ-CHG-01 valid override: stored, flagged, totals recomputed', { tag: '@smoke' }, async ({ request }) => {
     const api = mk(request);
     const q = (await api.create('CustomSelection')).body;
     const coo = charge(q, 'CooSignedByAuthorities');
@@ -323,8 +324,8 @@ test.describe('SQ-CHG charge override', () => {
   });
 });
 
-test.describe('SQ-CHG manual charges (Freight / Manual Charge)', () => {
-  test('SQ-CHG-10 add Freight: line + totals', async ({ request }) => {
+test.describe('SQ-CHG manual charges (Freight / Manual Charge)', { tag: ['@regression', '@spare_quotation'] }, () => {
+  test('SQ-CHG-10 add Freight: line + totals', { tag: '@smoke' }, async ({ request }) => {
     const api = mk(request);
     const q = (await api.create('CustomSelection')).body;
     const r = await api.addCharge(q.sparePartQuoteId, { chargeType: 'Freight', description: 'Freight', unitCharge: 120.5 });
@@ -357,7 +358,8 @@ test.describe('SQ-CHG manual charges (Freight / Manual Charge)', () => {
     ['amount 1e15',                  { chargeType: 'Freight', description: 'Freight', unitCharge: 1e15 }],
     ['description 20 000 chars',     { chargeType: 'ManualCharge', description: 'd'.repeat(20_000), unitCharge: 5 }],
   ];
-  const CHARGE_KNOWN = ['negative amount', 'missing amount', 'amount 1e15', 'description 20 000 chars', 'unknown type', 'reserved type COO', 'reserved type Invoice', 'reserved type MinimumOrderFee', 'removed type Hours'];
+  // 23 Nov 2026: negative / missing / 1e15 amounts are now refused with 4xx (F-SQ-07 partly fixed); the rest below is still open
+  const CHARGE_KNOWN = ['description 20 000 chars', 'unknown type', 'reserved type COO', 'reserved type Invoice', 'reserved type MinimumOrderFee', 'removed type Hours'];
   for (const [name, data] of badCharges) {
     test(`SQ-CHG-12 add charge rejected: ${name}`, async ({ request }) => {
       if (CHARGE_KNOWN.includes(name)) test.fail(true, 'F-SQ-07 manual charge: negative/missing/huge amount accepted; unknown or reserved type returns HTTP 500');
@@ -394,7 +396,7 @@ test.describe('SQ-CHG manual charges (Freight / Manual Charge)', () => {
     expect(r.status).toBeLessThan(500);
   });
 
-  test('SQ-CHG-16 arithmetic invariant: other charges = Σ charge totals; final = after-discount + other', async ({ request }) => {
+  test('SQ-CHG-16 arithmetic invariant: other charges = Σ charge totals; final = after-discount + other', { tag: '@smoke' }, async ({ request }) => {
     const api = mk(request);
     const q = (await api.create('CustomSelection')).body;
     await api.override(q.sparePartQuoteId, charge(q, 'CooSignedByAuthorities').sparePartQuoteChargeLineId, { unitCharge: 310.55, reason: 'arith' });
@@ -425,7 +427,7 @@ test.describe('SQ-CHG manual charges (Freight / Manual Charge)', () => {
   });
 });
 
-test.describe('SQ-API customise / restore recommended', () => {
+test.describe('SQ-API customise / restore recommended', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-API-10 customise a Standard draft: isCustomised true, basis kept', async ({ request }) => {
     const api = mk(request);
     const q = (await api.create('TwoYearOperating')).body;
@@ -450,7 +452,7 @@ test.describe('SQ-API customise / restore recommended', () => {
     const api = mk(request);
     const std = (await api.create('TwoYearOperating')).body;
     const custom = (await api.create('CustomSelection')).body;
-    const other = (await api.create('Critical')).body;
+    const other = (await api.create('CriticalStrategic')).body;   // 23 Nov 2026: 'Critical' was removed (API 400)
     const out: Record<string, number> = {};
     await api.customize(std.sparePartQuoteId, std.sparePartQuoteRevisionId);
     out.customiseTwice = (await api.customize(std.sparePartQuoteId, std.sparePartQuoteRevisionId)).status;
@@ -488,19 +490,19 @@ test.describe('SQ-API customise / restore recommended', () => {
   });
 });
 
-test.describe('SQ-PR pricing rules API', () => {
-  test('SQ-PR-01 rules match the client document (15 Oct)', async ({ request }) => {
+test.describe('SQ-PR pricing rules API', { tag: ['@regression', '@spare_quotation'] }, () => {
+  test('SQ-PR-01 rules match the client document (15 Oct)', { tag: '@smoke' }, async ({ request }) => {
     const r = await mk(request).pricingRules();
     expect(r.status).toBe(200);
     const byType = Object.fromEntries(r.body.map((x: any) => [x.ruleType, x]));
-    expect(Object.keys(byType).sort()).toEqual(['CooSignedByAuthorities', 'InvoiceSignedByAuthorities', 'MinimumOrderFee']);   // Hours removed
+    expect(Object.keys(byType).sort()).toEqual(['CooSignedByAuthorities', 'InvoiceSignedByAuthorities', 'MinimumOrderFee', 'SparePartSalesPriceDivisor']);   // Hours removed; UI drift 23 Nov 2026: + Spare Part Sales Price divisor (price = cost / 0.60)
     expect(byType.CooSignedByAuthorities).toMatchObject({ unitCharge: 250, defaultQty: 1, conditionField: null, thresholdAmount: null, isActive: true });
     expect(byType.InvoiceSignedByAuthorities).toMatchObject({ unitCharge: 250, defaultQty: 1, conditionField: 'Country', conditionValue: 'Kuwait', isActive: true });
     expect(byType.MinimumOrderFee).toMatchObject({ unitCharge: 300, thresholdAmount: 1000, isActive: true });
   });
 });
 
-test.describe('SQ-SEC transport and method hygiene', () => {
+test.describe('SQ-SEC transport and method hygiene', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-SEC-05 validation errors do not expose .NET type names (create with projectId "abc")', async ({ request }) => {
     test.fail(true, 'F-SQ-03 400 body contains System.* type names and DTO field names');
     const r = await mk(request).createRaw({ projectId: 'abc', quotationBasis: 'CustomSelection' });

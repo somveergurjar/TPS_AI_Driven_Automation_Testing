@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { EquipmentModuleHelpers, SELECTORS, TEST_CONFIG, TestDataGenerator, findRowByExactText } from './setup';
 
-test.describe('Equipment Module - End-to-End Happy Path', () => {
+test.describe('Equipment Module - End-to-End Happy Path', { tag: ['@regression', '@equipment'] }, () => {
   let helper: EquipmentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -15,7 +15,7 @@ test.describe('Equipment Module - End-to-End Happy Path', () => {
   });
 
   test(
-    'TC_EQ_E2E_001 – Create, link spare parts & documents, save, search and delete equipment successfully',
+    'TC_EQ_E2E_001 – Create, link spare parts & documents, save, search and delete equipment successfully', { tag: '@smoke' },
     async ({ page }) => {
       const uniqueSupplierIdNo = TestDataGenerator.generateSupplierIdNo('E2E');
 

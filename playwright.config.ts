@@ -25,7 +25,23 @@ export default defineConfig({
   // Not real test cases — kept in the repo for reference, excluded from runs:
   //   zz-inspect.spec.ts: ad-hoc DOM-inspection script, no assertions
   //   seed.spec.ts: empty placeholder scaffold
-  testIgnore: ['**/zz-inspect.spec.ts', '**/seed.spec.ts'],
+  //   zz-record-superadmin-video.spec.ts: demo-video recorder; reads steps.json at
+  //     import time, which crashes test discovery for the whole project (kept in repo)
+  //   zz phase scripts below read a state file (p154_state.json / p68_state*.json) at
+  //     import time, so they crash discovery unless an earlier phase created it.
+  //     Opt in for a retest: RUN_ZZ_PHASED=1 npx playwright test <file>
+  testIgnore: [
+    '**/zz-inspect.spec.ts',
+    '**/seed.spec.ts',
+    '**/zz-record-superadmin-video.spec.ts',
+    '**/zz-point154-reject-replay.spec.ts', // truncated mid-statement at line 110 (syntax error), needs the author to finish it
+    ...(process.env.RUN_ZZ_PHASED === '1' ? [] : [
+      '**/zz-point154-client.spec.ts',
+      '**/zz-point204-sin-edit-retest-1106.spec.ts',
+      '**/zz-point68-bulk-area-moves.spec.ts',
+      '**/zz-point68-roles-and-dup.spec.ts',
+    ]),
+  ],
 
   /* ── Execution ──────────────────────────────────────────────────────────── */
   fullyParallel: true,

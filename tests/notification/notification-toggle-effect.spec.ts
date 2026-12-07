@@ -76,7 +76,7 @@ async function setViaUi(r: RoleKey, p: Partial<Prefs>) {
   await page.waitForTimeout(1800);
 }
 
-test.describe('Toggle effect on real alerts (Kyle = PD, Volvo = PE)', () => {
+test.describe('Toggle effect on real alerts (Kyle = PD, Volvo = PE)', { tag: ['@regression', '@notification'] }, () => {
   test('TE-01 both ON: the alert reaches the user in every channel', async ({ request }) => {
     for (const r of ['pd', 'engineer'] as RoleKey[]) await restorePrefs(request, S[r]!.token, { ...S[r]!.orig, webAlertsEnabled: true });
     const before = { pd: await ids(request, 'pd'), engineer: await ids(request, 'engineer') };

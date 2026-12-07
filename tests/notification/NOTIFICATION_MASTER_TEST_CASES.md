@@ -1,6 +1,6 @@
 # Notifications — Master Rules, Open Questions and Test Cases (Web)
 
-Last updated: 2026-10-26 (results in §12) · Scope: **Web portal only** (mobile to follow when the client shares details) · Environment: dev (`https://dev.liveaccess.ai`), API `tps-api-development-…azurewebsites.net`
+Last updated: 2026-11-02 (client answers on personnel / suspension in §2.1; results in §12) · Scope: **Web portal only** (mobile to follow when the client shares details) · Environment: dev (`https://dev.liveaccess.ai`), API `tps-api-development-…azurewebsites.net`
 
 This file is the single place for notification rules, decisions, open questions, test cases and coverage. Change it **first** whenever a rule changes, then update the scripts. Scripts live next to it (see [README.md](README.md)).
 
@@ -18,6 +18,7 @@ It **replaces the matrix and the web section** of `user-stories/Project_Personne
 | S4 | Demo screen of **Profile → Notification Preferences** (shared 2026-10-22) | Email Notifications switch, In-App Notifications switch, "Security and account emails, such as password reset and account activation, will always be sent", Save Changes / Cancel |
 | S5 | User answers, 2026-10-22 | Decisions D1–D8 below |
 | S6 | Existing CD master NOT-01…NOT-05, BR-55 | Project access email, appointment email, release email scoping, external decision/recall emails |
+| S7 | **Ju Lin's answers, received 2026-11-02** (7 questions on same-person roles, suspension, last Engineer, second Engineer, project creation) | Decisions D20–D26 and the answer log in §2.1 |
 
 ---
 
@@ -44,7 +45,30 @@ It **replaces the matrix and the web section** of `user-stories/Project_Personne
 | D17 | Assignment **does not create project access** (TPS Engineers and Super Admins already have global access); it only sets responsibility and notification routing. |
 | D18 | **N3 recipients:** initial assignment → the assigned PE(s) and PD. PE reassigned → **outgoing PE, incoming PE and the assigned PD**. PD reassigned → **outgoing PD, incoming PD and the assigned PE**. **Never** unrelated TPS users, **never** all Super Admins. |
 | D19 | **Existing projects without a PE** are out of scope for this test phase (no such projects should exist after launch). |
+| D20 | **Same person in both roles (client, 2026-11-02, answer 1).** A user **can** be both Project Engineer and Project Director (not expected to be used often). The user gets **one** portal alert per event, **not one per role**. The alert **may** state that the user receives it as both Engineer and Director (optional wording — see Q32). |
+| D21 | **Suspended assigned person (answer 2).** The assignment **stays visible with a "Suspended" indicator**. A suspended user **does not count** as an active assigned Engineer/Director. **No emails and no personal portal alerts** are created for them while suspended. The events **remain in project activity and audit history**. On **reactivation** the existing assignment becomes **active again**, but **old alerts are not generated retrospectively**. |
+| D22 | **Account states (answer 3).** TPS accounts can only be **Suspended** — "as far as I know" there is **no Disable option and no delete**. (Matches the build, §12.3. Conflicts with Users module TC_USR_028–030, Q34.) |
+| D23 | **Suspension is blocked for the only active Project Engineer (answer 4).** The system must **block the suspension** when the user is the only active PE of one or more projects; the message names those projects and says to **assign another active PE to each project before suspending**. |
+| D24 | **A project must always have an active Project Engineer (answer 5, see D23).** So the "Project Engineer Not Assigned" state is **not expected to occur**; the earlier questions about where it shows, which release action it blocks, and who is alerted when a released drawing has no active Engineer fall away (kept as guard cases NT-LIFE-09/10, Q26/Q27). |
+| D25 | **Personnel change alerts (answer 6).** **Every active assigned Engineer** gets **one** portal alert for the event. Saving the personnel form with **only a reason and no actual assignment change** creates **no alert** and **no assignment-change audit event**; preferably the **Save button is disabled** when nothing changed ("preferably" = nice-to-have, not a hard rule). Whether the **Director** is also alerted when a *second* Engineer is added is **not stated** (Q25). |
+| D26 | **Project creation (answer 7).** The selected PE and PD get their **"Assigned to Project" portal alerts immediately after the project is successfully created**. If the same user is selected for both roles, **one consolidated alert** is sent. |
 | ON HOLD | **Pop-up/toast behaviour (Q2)** and **notification wording for matrix events and emails (Q11)** — the user wants these parked until clearer. Rows tagged Q2/Q11 are written but not scheduled. |
+
+### 2.1 Client answers of 2026-11-02 (Ju Lin) — the seven questions as asked, and what was answered
+
+| # | Question (as sent) | Answer (client) | Becomes |
+|---|---|---|---|
+| 1 | Can the same TPS user be both Project Engineer and Project Director? If yes, and a drawing is recalled, one alert or two? | Yes, a user can hold 2 roles (not used often). **One** portal alert, not one per role. The alert may indicate the user is receiving it as both Engineer and Director. | D20; NT-LIFE-01…03, NT-N3-21 |
+| 2 | Project Director suspended: name still shown, inactive, or removed? Is an alert still created so they see it after reactivation? | Assignment stays visible with a **Suspended** indicator. A suspended user is **not** an active assigned Director. **No emails, no personal portal alerts** while suspended. Events remain in project activity and audit history. On reactivation the assignment is active again, but old alerts must **not** be generated retrospectively. | D21; NT-LIFE-04…06, 11, 12, 17…19 |
+| 3 | Same when the account is disabled — is "Disable Account" the only way a user leaves? | As far as the client knows there is only **suspended**; **no option to disable** an account. | D22; NT-LIFE-07 (N/A) |
+| 4 | Only Project Engineer suspended/disabled: does the system stop it? Where does "Project Engineer Not Assigned" show, and which action is blocked? | **Yes — the system blocks the suspension** if the user is the only active PE of the listed projects; assign another active PE to each project first. | D23; NT-LIFE-08, 20…22 |
+| 5 | Drawing released, then no active Engineer: who is alerted on recall / client decision? Super Admin told? | A project must have an active PE — **see answer 4** (so this state should not occur). | D24; NT-LIFE-09, 10 |
+| 6 | Second PE added (not replacing): who is alerted? Personnel form saved with only a reason: alert or audit entry? | **Every active assigned Engineer** gets one portal alert. Reason-only save: **no alert**; Save preferably disabled; **no audit event** required for a no-change submission. | D25; NT-N3-13, 23, 26, 27 |
+| 7 | Project created with Engineer and Director picked: do they get "assigned" alerts then? | **Yes**, immediately after successful creation. Same user in both roles: **one consolidated alert**. | D26; NT-N3-11, 24, 25 |
+
+**Status update 2026-11-02 (later same day): dev HAS built D23 (block suspending the only active PE), D24 and D25 (second PE alerts every active PE) — executed results in §12.8.** Earlier text of this paragraph, written before that: **SPECIFIED, AWAITING DEVELOPMENT.** The client has answered, but the dev team has **not built** these changes yet. Cases written from D20–D26 are **prepared only** — do not run them or log failures against the current build until the dev says the change is deployed. Rows tagged "(pending dev)" below describe the **target** behaviour; any "build 2026-10-xx" remark in a row is history from earlier runs, not a verdict on the new rules.
+
+**Rules that will change dev behaviour (for the dev hand-off):** D23 (block suspending the only active PE — nothing blocks it today), D25 (every active PE alerted when a second PE is added — today only the PD is), D21 (suspended-assignment indicator, and no alerts while suspended — F-9 was already fixed on 2026-10-29), D26 (alerts at project creation). D20, the reason-only save and D22 already match the earlier observations. `notification-lifecycle.spec.ts` suspends Volvo, the only PE on 2609-01; leave it as is until D23 is deployed, then rework it.
 
 ---
 
@@ -85,7 +109,7 @@ Executable copy: [matrix.ts](matrix.ts), guarded by `notification-matrix-contrac
 | R5 | **Never** notify based only on organisation or general role. |
 | R6 | Only events that **need action or attention** notify; routine activity (view, edit draft, login) is **Audit Log only**. |
 | R7 | A blank matrix cell = no notification on that channel. |
-| R8 | Deactivated/suspended users, and users whose access is revoked or expired, are not recipients (assumed from R1–R2 — confirm, Q9). |
+| R8 | **Suspended users are not recipients — no email, no in-app alert, no back-fill on reactivation (client, D21, 2026-11-02).** Users whose project access is revoked or expired: assumed from R1–R2, still to confirm (Q9). |
 
 ---
 
@@ -127,17 +151,17 @@ Tests that depend on an answer are tagged **Q#** in the *Auto* column and writte
 | Q3 | ~~Does the badge count muted items?~~ **RESOLVED (D4): yes.** | — |
 | Q4 | Does **Mark all as read** act on the current tab only or all tabs? Is there **per-item mark as unread** (you wrote "mark as read and unread")? Where is that control? | READ-03, READ-08 |
 | Q5 | **N5**: only *revoked* is always sent (D5 lists "revoked / expired")? Are *amended* and *renewed* suppressed by Email OFF? | N5-04/05 |
-| Q6 | ~~Who is notified on a personnel change?~~ **RESOLVED (D18).** Still open: adding a **second** PE (not a reassignment) — who is notified? | N3-13 |
+| Q6 | ~~Who is notified on a personnel change?~~ **RESOLVED (D18, D25).** Adding a second PE: every active assigned Engineer is alerted. **Whether the PD is also alerted is Q25.** | N3-13 |
 | Q7 | **N10**: 3 days = calendar or business days? Sent **once** or repeatedly? Which timezone for the 3-day mark (GMT+8)? | N10-02/07/09 |
 | Q8 | **N12** "where permitted": which statuses allow recall/withdraw? | N12-03 |
-| Q9 | Are suspended/deactivated users and users with revoked/expired access excluded (assumed yes)? | REC-07…09 |
+| Q9 | ~~Suspended users excluded?~~ **RESOLVED for suspended (D21): yes, no email/alert, no back-fill.** Still open: users with **revoked/expired project access** (assumed yes from R1–R2). | REC-08/09 |
 | Q10 | Does the **actor** get notified of their own action (e.g. PE who recalls is also PD)? | REC-12 |
 | Q11 | **ON HOLD.** Titles and wording per event and email. The reference image fixes the in-app item pattern (actor + action + ticket id); matrix-event and email copy still to come. Proposed fields are in section 9. | NT-MAIL, NT-N*-content |
 | Q12 | **Retention**: how long are notifications kept; is there a max list size; does the list refresh live (push/polling) or only on open? | BELL-21, NFR |
 | Q13 | N14 storms: if SMTP is down, one alert per failed email or grouped? | N14-07 |
 | Q14 | Ticket notifications: does the author get notified of their own comment/mention? Does editing a comment to add a mention notify? Reply-with-quote notifies the quoted author? | TKT-07/13/18 |
 | Q15 | Is the **2-hour unread-mention email** subject to Email OFF? (assumed yes) | TKT-11 |
-| Q16 | Does **login verification code** email always send (assumed yes — security)? Does **password reset for a deactivated user** send? | TXN-16/17 |
+| Q16 | Does **login verification code** email always send (assumed yes — security)? Does **password reset for a suspended user** send (conflicts with D21 — see Q37)? | TXN-16/17 |
 | Q17 | ~~Test project?~~ **RESOLVED (D12): 2609-01 / SG_INSURE'S_AUTOMATION.** | all E2E |
 | Q18 | Do unsubscribe/"manage preferences" links appear in emails? | MAIL-12 |
 | Q19 | Rule 144-B says never notify "based only on organisation or general role" and "only users involved in the affected project", yet N2 and N14 go to **every Super Admin by role**. Confirm this is the intended exception. | NT-SA-06, NT-N2-04 |
@@ -146,6 +170,20 @@ Tests that depend on an answer are tagged **Q#** in the *Auto* column and writte
 | Q22 | ~~RESOLVED 2026-10-26: it was the Super Admin's bell (F-8).~~ The N10 reminder items seen on 2026-10-26: whose bell was it, and is that account the assigned PE/PD on 2609-01? Is there one reminder per submission? | NT-N10-09…11, NT-SA-05 |
 | Q24 | Is "alert lost while Web is OFF, never back-filled when switched back ON" the intended rule? (build does this; D4 said "listed silently") | NT-MUTE-02/07, TE-02/03 |
 | Q23 | After a user's access is revoked, should old items stay in their list (history, link denied) or be removed? | NT-SEC-28 |
+| Q25 | **Second PE added:** answer 6 says "every active assigned Engineer" is alerted. Is the **Project Director also alerted** (as in D18 for a reassignment)? Does the **newly added** PE get the "assigned" alert while the existing PE gets a "changed" alert? Same question when **one of two PEs is removed**. | NT-N3-13, 26 |
+| Q26 | **Last active PE:** answer 4 blocks *suspension*. Which **other routes** must also keep ≥1 active PE — changing the user's Access Profile away from TPS Engineer/Super Admin, removing/replacing the PE in the personnel form (already blocked), bulk actions? Is the **Director** suspension intentionally **not** blocked? What is the **exact block message** and is it enforced in the API too? | NT-LIFE-08, 10, 20, 21 |
+| Q27 | **Projects that already have no active PE** (e.g. a PE suspended before this rule; D19 says legacy projects are out of scope): how are they handled — flagged, or left alone? Test data: Demo Engineer (id 10870) is already suspended. | NT-LIFE-10 |
+| Q28 | **Suspended indicator:** where does it show (Project Details personnel section, Edit Project, project list?) and with what text? | NT-LIFE-04, 17 |
+| Q30 | **Replacing a suspended** PE/PD with an active person: is it allowed? If someone replaced them meanwhile, what happens to the old person on reactivation ("existing assignment becomes active again" — does that still hold)? | NT-LIFE-12 |
+| Q32 | **Same user in both roles:** the alert "may indicate" both roles — is that wording required or optional? Does the one-alert rule also apply when only **one** of the two roles is changed/removed (user keeps the other)? | NT-LIFE-02, NT-N3-21 |
+| Q33 | "Events remain available in **project activity and audit history**": which screens (Approval History, project Audit Log, a "project activity" feed)? | NT-LIFE-19 |
+| Q34 | **"Disable Account" / "Disabled" status conflict.** Users module (TC_USR_028–030, `users-account-status.spec.ts` asserts it), Plant Owner TC_PO_032, External TC_EXT_027 and the Access Management suite still describe a Disabled status; Ju Lin says "as far as I know … no option to disable", and the build shows only Active / Invitation Pending / Suspended. Which is current? (Those docs are not edited until confirmed.) | NT-LIFE-07, TC_USR_028–030 |
+| Q35 | **Can a TPS user expire?** (QUESTIONS_FOR_DEV #10 — **not answered** in the 2026-11-02 reply.) | NT-LIFE-13 |
+| Q36 | **Actor vs "assigned" alert (conflict D18/D26 vs NT-SA-07/Q10):** a Super Admin who assigns **themselves** as PE/PD, or creates a project and picks themselves — do they get the "assigned" alert, or is an actor never alerted for their own action? | NT-N3-28, NT-SA-07 |
+| Q37 | **Conflict D21 vs D5:** "no emails while suspended" — does it also cover the **always-sent** mails (password reset, invitation re-send, revoke, expiry) and **non-TPS suspended users** (Plant Owner, External, Approver)? Does suspend/reactivate itself send a mail? | NT-TXN-16, NT-ROLE-10, NT-LIFE-28 |
+| Q38 | A recall with the "Notify authorised plant users" box **unticked**: is the **TPS project team (PE/PD) still copied by email**? (BR-55 says recall emails copy the team; CD master only says plant users are not notified.) Decides whether the in-app checks can run with zero emails. | §7.1, EM-1 |
+| Q39 | ~~May tests create a new project?~~ **RESOLVED 2026-11-02 (user): approved later the same day — project "SG_insure_automation_2" (2611-01, id 44) was created; see §12.9. Only one project was created, so NT-N3-24/25 (same person at creation, Engineer-only) stay not run.** | NT-N3-24/25 |
+| Q40 | Do D20–D26 apply to the **mobile** app too? Old mobile cases NTF-M-014 etc. (`user-stories/Project_Personnel_Notifications_TestCases.md`) were not touched. | mobile |
 
 ---
 
@@ -159,6 +197,25 @@ Tests that depend on an answer are tagged **Q#** in the *Auto* column and writte
 | **Email** | **Manual** (D6): for each MAN row, record recipient mailbox, subject, body, link, and whether *nothing* arrived (wait ≥ 5 min for "no email" checks). |
 | **Audit Log** | Master Audit Log for project/user/access events; **approval events live in the drawing's Approval History only** (BR-50). |
 | State restore | Preference tests restore both switches to ON in `afterEach`. |
+
+### 7.1 Email policy for this phase — fire the minimum (set 2026-11-02; user has little mailbox access)
+
+**Default: no test fires an email.** All cases for D20–D26 are **in-app (bell) checks** and need **no email**: N3 personnel alerts are in-app only, and suspend / blocked-suspend / reactivate are admin actions on the Users module. Run them as they are. Rules to keep email at the minimum:
+
+1. **Email-firing events are run only when the user says so**, one at a time, on **2609-01 only** (D12).
+2. **Recall (N12) with "Notify authorised plant users…" UNTICKED** for every in-app-only check (NT-LIFE-05/11/19 etc.): CD master BR-07 / S-21 say unticked = plant users are **not** notified ("Plant users not notified"); PE/PD bell alerts still arrive (Run 2). Whether the TPS project team is still **copied** by email on an unticked recall is **not stated** (BR-55) — see Q38.
+3. **Set Email Notifications = OFF** on every test PE/PD account except the one mailbox being verified, so an unexpected event email cannot go out. Always-sent emails (reset password, invitation, revoke, expiry — D5) ignore this switch, so **do not trigger those** (no password resets, re-invites, revokes or expiries) in this phase.
+4. **No new project is created** (user decision 2026-11-02: creation cases skipped).
+5. "No email arrived" is only a **PASS if the mailbox was actually readable** (wait ≥ 5 min). Otherwise record **NOT VERIFIABLE**, never PASS.
+
+**Minimal email set — the only manual email checks for D20–D26 (max 2 sends):**
+
+| Set | Fires | Covers | Condition |
+|---|---|---|---|
+| EM-1 | **One** N12 recall **with the tickbox ticked** on a throw-away drawing of 2609-01, PD suspended, one PE active with Email ON | NT-LIFE-05, 11, 18, NT-REC-07: suspended PD gets **no** email; active PE and plant approver get theirs | Needs a mailbox you can read for the **suspended PD** (to prove "nothing") and the PE. If not available → NOT VERIFIABLE and skip; in-app part still runs with the tickbox unticked |
+| EM-2 | ~~One project creation~~ **DROPPED 2026-11-02 (no project creation)** — originally: one project creation | NT-N3-11/24/25 side question: does a "project created" email exist (point 144 says it lists Engineer/Director) and does a same-person PE+PD get one mail, not two | Needs the PE mailbox; skip if unreadable |
+
+Not fired in this phase unless the user asks: N1, N4, N5, N6, N7, N8, N9, N10, N13 emails and every NT-TXN reset/verification mail. NT-N3-04 (no email after a personnel change) is checked **once**, on the first change only.
 
 Legend — **Auto**: `AUTO` runs today · `AUTO✗` known-gap marker (`test.fail`) · `WAIT` script written, activates when the feature ships · `FIXME` placeholder in spec · `MAN` manual (email inbox) · `E2E` needs seeded event data (manual now, script after build) · `Q#` depends on an open question · `UX review` end-user usability check (D10), judged by a person against the stated principle.
 **P**: P1 core · P2 important · P3 edge. **Type**: F functional · N negative · B boundary · I integration · S security · A API · U usability/a11y.
@@ -338,41 +395,60 @@ Each event: positive recipients per channel, every blank cell, scoping rules R1�
 | NT-N3-01 | F | P1 | Reassign the PE on 2609-01 (replace A with B) | In-app alert to the **outgoing PE (A), incoming PE (B) and the assigned PD**; no email | E2E |
 | NT-N3-02 | F | P1 | Initial assignment of PE and PD | In-app alert to the assigned PE(s) and PD | E2E |
 | NT-N3-03 | F | P1 | Remove the optional PD | In-app alert to the outgoing PD and the assigned PE(s); project still valid with PE only | E2E |
-| NT-N3-04 | N | P1 | After each change check PE/PD mailboxes | **No email** (known defect today — D1) | MAN |
+| NT-N3-04 | N | P1 | After the **first** change only, check PE/PD mailboxes | **No email** (known defect today — D1). One check, not after every change (§7.1). NOT VERIFIABLE if no mailbox access | MAN |
 | NT-N3-05 | N | P1 | Check SA bell | No N3 alert | E2E |
 | NT-N3-06 | N | P1 | TPS engineer or Super Admin **not** assigned to this project | No alert — never unrelated TPS users, never all Super Admins (D18) | E2E |
 | NT-N3-07 | F | P1 | Audit Log | Personnel change entry (who, old → new) | E2E |
-| NT-N3-08 | N | P1 | Remove the only PE / save without PE | Blocked "Project Engineer is required"; no alert | E2E |
+| NT-N3-08 | N | P1 | Remove the only PE / save without PE | Blocked "Project Engineer is required"; no alert. **D24 sharpens this to "at least one *active* PE":** if the project has one active and one suspended PE, removing the active one must also be blocked (see NT-N3-30) | E2E |
 | NT-N3-10 | B | P3 | Reassign then immediately reassign back | Two alerts, in order, none stale | E2E |
-| NT-N3-11 | F | P2 | Register a **new** project with PE (+PD) | Initial-assignment alert to the assigned PE(s) and PD (D18) | E2E |
-| NT-N3-12 | F | P2 | PE with In-App OFF | Item listed silently | E2E |
-| NT-N3-13 | F | P2 | Add a **second** PE to a project that already has one | Defined behaviour; record who is notified (open, Q6) | E2E Q6 |
+| NT-N3-11 | F | P2 | Register a **new** project with PE (+PD) — **EXECUTED 2026-11-02 on new project 2611-01 SG_insure_automation_2 (id 44): PASS, see §12.9** | **Immediately after the project is successfully created**, the selected PE(s) and the PD each get an "Assigned to Project" in-app alert (D18, **D26**); record the delay between save and the alert appearing | E2E |
+| NT-N3-12 | F | P2 | PE with Web alerts OFF | **As built (2026-10-26): the alert is not created at all, no back-fill** (D4 superseded; "listed silently" was the old rule). Client confirmation open (Q24). The other assigned person (switch ON) still gets theirs | E2E Q24 |
+| NT-N3-13 | F | P1 | Add a **second** PE to a project that already has one (nobody replaced) | **Every active assigned Engineer — the already-assigned PE and the new PE — gets one in-app alert (D25).** Whether the **PD** is also alerted is **not stated** — record it (Q25). **(pending dev — earlier build alerted only the PD; do not run until the change is deployed)** | E2E Q25 |
 | NT-N3-14 | F | P1 | Reassign the **PD** (replace X with Y) | In-app alert to the **outgoing PD, incoming PD and the assigned PE(s)** (D18) | E2E |
 | NT-N3-15 | N | P1 | Save a personnel change with an empty **Reason for change** | Blocked; nothing saved, no alert (D16) | E2E |
 | NT-N3-16 | F | P1 | Audit Log after a change | Entry with old assignment, new assignment, actor, timestamp and reason (D16) | E2E |
 | NT-N3-17 | S | P1 | Engineer, PD, Affiliate, client, external try to edit Project Personnel (UI and API) | Not offered in the UI; API rejects (401/403); nothing changes (D13, D16) | E2E |
 | NT-N3-18 | N | P1 | Open the PE and PD pickers | Only **Active** TPS Engineer / TPS Super Admin users; no Affiliates, Plant Owners, Externals, General Users; suspended users absent (D14) | E2E |
 | NT-N3-19 | N | P1 | Assign a user as PE/PD | No project access is created or changed by the assignment (D17) | E2E |
-| NT-N3-20 | N | P1 | Try to remove the last remaining PE | Blocked: at least one PE required (D15) | E2E |
-| NT-N3-21 | F | P2 | Pick the same user as PE and PD | Allowed or blocked per decision; if allowed, **one** alert per event, not two (not defined by the client — open) | E2E Q |
+| NT-N3-20 | N | P1 | Try to remove the last remaining PE | Blocked: at least one PE required (D15) — and at least one **active** PE (D24, NT-N3-30) | E2E |
+| NT-N3-21 | F | P1 | Pick the same user as PE and PD | **Allowed (D20)**; UI accepts it and the personnel API lists the user in both roles. **One** alert per event, not two (build 2026-10-22: one combined item — matches). Alert text may name both roles (optional, Q32) | E2E |
 | NT-N3-22 | N | P1 | Create Project without a PE | Blocked "Project Engineer is required"; PD optional (D13) | E2E |
-| NT-N3-23 | N | P2 | A change that does not alter the assignment (same people, new reason) | No alert (nothing was added, removed or reassigned) | E2E Q |
-| NT-LIFE-01 | F | P1 | Pick the **same** TPS user as Project Engineer **and** Project Director (VOLVO USER'S in both) | Observe: UI allows or blocks with a clear message. If allowed, personnel API lists the user in both roles | E2E Q |
-| NT-LIFE-02 | F | P1 | Same user in both roles; recall a released drawing (N12) | That user gets **one** bell item (not two), per "one alert per event" rule | E2E Q |
-| NT-LIFE-03 | F | P1 | Same user in both roles; client approves (N9) and a decision is recorded outside LiveAccess (N13) | One item each, not duplicated | E2E Q |
-| NT-LIFE-04 | F | P1 | **Suspend** the assigned Project Director; open Project Details / Edit Project | Observe: still shown as Director, shown as suspended, or removed. Picker no longer offers suspended users (D14) | E2E |
-| NT-LIFE-05 | F | P1 | Director suspended; recall a released drawing | Engineer still gets the item. Observe whether an item is created for the suspended Director (check after reactivation) and whether the recall fails or warns | E2E |
-| NT-LIFE-06 | F | P1 | **Reactivate** the suspended Director | Still assigned; sees the alerts created while suspended (or none, if the rule is "not notified while suspended") — record which | E2E |
-| NT-LIFE-07 | F | P1 | **Disable Account** for the assigned Director (the product has no Delete) | Same observations as NT-LIFE-04…06; account history retained | E2E |
-| NT-LIFE-08 | N | P1 | Suspend or disable the **only** Project Engineer | Observe: blocked with a message, or allowed leaving the project with no Engineer; project shows "Project Engineer Not Assigned"; appears on a Super Admin action list (client answer 5) | E2E |
-| NT-LIFE-09 | N | P1 | Project has no active Engineer; start a new controlled-drawing approval workflow (TPS release / release for client review) | Client rule: assignment required before the next approval workflow begins — release is blocked with a clear message | E2E |
-| NT-LIFE-10 | F | P1 | Project has no active Engineer and a drawing is already released; recall it or the client decides | Defined behaviour: Director still alerted; nobody errors; Super Admin is told (client rule open) | E2E Q |
-| NT-LIFE-11 | F | P2 | Both Engineer and Director suspended; trigger N12 | Nobody notified, no error on the recall; Audit/Approval History still written | E2E |
-| NT-LIFE-12 | N | P2 | Replace a suspended Engineer/Director with an active one | Allowed; outgoing person alerted only if the rule says suspended users are notified | E2E Q |
-| NT-LIFE-13 | F | P2 | "Expired": confirm whether a TPS user account or TPS access can expire (expiry exists for project grants of Plant Owners / Externals) | If TPS users cannot expire, record "not applicable" and the reason | E2E |
-| NT-LIFE-14 | N | P2 | Suspended assigned person tries to sign in | Login blocked; no notification is sent to them about it (silent) | E2E |
-| NT-LIFE-15 | N | P1 | A Super Admin or Engineer opens the personnel picker while a candidate is suspended / disabled | Suspended and disabled users are not offered (D14) | E2E |
+| NT-N3-23 | N | P1 | Open Edit Personnel, type only a **Reason for change**, change nobody | **No alert** to anyone and **no assignment-change audit event** (D25). **Save Personnel is preferably disabled** — record whether it is (build 2026-10-22: disabled, no alert) | E2E |
+| NT-N3-24 | F | P1 | Register a new project (**SKIPPED by user decision 2026-11-02**) and pick the **same user** as PE and PD | The user gets **one consolidated** "Assigned to Project" alert, not two (D26, D20) | E2E |
+| NT-N3-25 | F | P2 | Register a new project (**SKIPPED by user decision 2026-11-02**) with a PE and **no PD** | The PE gets the alert; no PD alert and no error (PD optional, D13) | E2E |
+| NT-N3-26 | F | P2 | Remove **one of two** Project Engineers (the other stays) | Remaining active PE alerted (D25); outgoing PE and PD per D18. Exact audience for this case beyond D18/D25 is **not stated** — record it (Q25) | E2E Q25 |
+| NT-N3-27 | N | P1 | Call the personnel API with the **same** PE/PD and a new reason (no UI) | 200/204 accepted or refused — record; **no alert and no assignment-change audit event** either way (D25) | E2E |
+| NT-N3-28 | F | P1 | **Conflict check.** A Super Admin who is *not* currently assigned edits 2609-01 personnel and assigns **themselves** as PE (no new project needed) | D18/D26 say the incoming PE gets an "assigned" alert; NT-SA-07 / Q10 say an actor gets no alert for their own action. **Record which one the build follows; do not mark PASS/FAIL until the client answers (Q36)** | E2E Q36 |
+| NT-N3-29 | F | P1 | **Conflict check.** Project with PE A + PE B + PD; replace **A with C** | D18 lists outgoing A, incoming C and the PD; D25 says **every active assigned Engineer** — so **B** also. Record all four recipients; expected per D25: A, B, C, PD (B and PD not settled for this exact case, Q25) | E2E Q25 |
+| NT-N3-30 | N | P1 | Project with one **active** PE and one **suspended** PE: in the personnel form remove the active one (keep the suspended) | D24 (project must have an active PE): expected **blocked**. The form-level message is not stated — record it (Q26). No alert, nothing saved | E2E Q26 |
+| NT-LIFE-01 | F | P1 | Pick the **same** TPS user as Project Engineer **and** Project Director (VOLVO USER'S in both) | **Allowed (D20).** UI accepts it, personnel API lists the user in both roles (build 2026-10-22: allowed) | E2E |
+| NT-LIFE-02 | F | P1 | Same user in both roles; recall a released drawing (N12) | That user gets **exactly one** bell item, not two (D20). The text **may** say they receive it as both Engineer and Director — record whether it does (Q32) | E2E |
+| NT-LIFE-03 | F | P1 | Same user in both roles; client approves (N9) and a decision is recorded outside LiveAccess (N13) | One item each, not duplicated (D20) | E2E |
+| NT-LIFE-04 | F | P1 | **Suspend** the assigned Project Director (PE stays active); open Project Details / Edit Project | **Director assignment stays visible with a "Suspended" indicator**; not removed, not shown as plain active (D21). Picker does not offer suspended users (D14). Record the indicator's wording and position (Q28) | E2E |
+| NT-LIFE-05 | F | P1 | Director suspended; recall a released drawing (**tickbox UNTICKED** to avoid plant-user emails, §7.1) | The active Engineer still gets the item. **No alert is created for the suspended Director** (D21). Recall does not fail or warn because of it. The "no email" half is checked only in EM-1 | E2E (+ MAN in EM-1) |
+| NT-LIFE-06 | F | P1 | **Reactivate** the suspended Director (events happened while suspended) | Assignment is **active again** and the Director sees **no alert from the suspended period — nothing is back-filled** (D21). New events alert them again. Build 2026-10-29: matches (F-9 fixed) | E2E |
+| NT-LIFE-07 | F | P1 | ~~**Disable Account** for the assigned Director~~ | **Not applicable (D22)** — client: only Suspend exists, no Disable, no delete. Build agrees (§12.3). Reopen only if the client or the Users module shows a Disable control (Q34) | N/A |
+| NT-LIFE-08 | N | P1 | Suspend the user who is the **only active** Project Engineer of project 2609-01 (UI: Manage Access → Profile → Suspend Account, reason entered) | **Suspension is blocked (D23).** Message names the project(s) where this user is the only active PE and tells the admin to assign another active PE first; the user stays **Active**, session still works, nothing changes on the project, **no alert**. Record the exact message (Q26). **(pending dev — not built yet)** | E2E |
+| NT-LIFE-09 | N | P1 | Project with **two** PEs, one of them suspended: try to suspend the other | **Blocked** — a suspended PE does not count as active (D21 + D23). Same message | E2E |
+| NT-LIFE-10 | N | P1 | Look for any route that leaves a project with **no active PE** (suspend, replace with nobody, change the user's Access Profile away from TPS Engineer/Super Admin, bulk action) | Every route is refused or leaves ≥1 active PE (D24). **Only suspension and the personnel form are stated by the client; the other routes are open (Q26)** — record what each does. Cases "release / recall / client decision with no active Engineer" and the "Project Engineer Not Assigned" label are **not expected to occur** (D24) — if the label ever appears, log a defect | E2E Q26 |
+| NT-LIFE-11 | F | P2 | Director suspended **and** one of two PEs suspended (other PE active); trigger N12 (**tickbox UNTICKED**, §7.1) | Only the active PE is alerted; **nobody suspended gets an item or email**; no error; Approval History/Audit still written (D21) | E2E |
+| NT-LIFE-12 | N | P2 | Replace a suspended Engineer/Director with an active person | Observe whether it is allowed (not stated, Q30). **If allowed:** the suspended outgoing person gets **no alert** (D21) and nothing on reactivation; incoming and other assigned people per D18/D25 | E2E Q30 |
+| NT-LIFE-13 | F | P2 | "Expired": confirm whether a TPS user account or TPS access can expire (expiry exists for project grants of Plant Owners / Externals) | If TPS users cannot expire, record "not applicable" and the reason. **Still unanswered by the client (Q35)** | E2E Q35 |
+| NT-LIFE-14 | N | P2 | Suspended assigned person tries to sign in | Login blocked ("User account is inactive"); no email or alert is sent to them about it (silent, D21) | E2E |
+| NT-LIFE-15 | N | P1 | A Super Admin or Engineer opens the personnel picker while a candidate is suspended | Suspended users are not offered (D14). (A "disabled" candidate cannot exist, D22) | E2E |
 | NT-LIFE-16 | S | P1 | An assigned Director / Engineer / Affiliate tries to change project personnel through the API with a no-change payload | 401/403, nothing changes (D13, D16) | E2E |
+| NT-LIFE-17 | F | P1 | Suspend one of **two** PEs (other active) and open Edit Project | The suspended PE stays listed with the **Suspended** indicator and is **not counted as active** (D21); suspension is allowed (the other PE is active) | E2E |
+| NT-LIFE-18 | N | P1 | MANUAL, **EM-1 only (one recall, §7.1)**: Director suspended, PE active with Email ON, one recall with the tickbox ticked | **No email reaches the suspended Director's mailbox** (D21); the active PE and the plant approver still get theirs. N9 and N13 are **not** fired for this (same D21 rule, covered by the in-app cases) | MAN |
+| NT-LIFE-19 | F | P2 | While the Director is suspended, trigger N12, then open project activity / Approval History / Audit Log | The recall event is **recorded** in project activity and audit history even though the suspended person got no alert (D21). Which screen is "project activity" is open (Q33) | E2E Q33 |
+| NT-LIFE-20 | N | P1 | Suspend the assigned **Project Director** when the PE is active | Allowed — the client blocks only the last active **PE** (D23); PD is optional (D13). Record the result (Q26) | E2E Q26 |
+| NT-LIFE-21 | S | P1 | Call the suspend endpoint directly (API, Super Admin token) for the only active PE | Refused with the same rule, not only in the UI (D23); user stays Active | E2E |
+| NT-LIFE-22 | N | P2 | After a **blocked** suspension (NT-LIFE-08) | No "account suspended" audit/user-activity entry, no alert for the user or the project people, user can still use the bell (D23) | E2E |
+| NT-LIFE-23 | F | P2 | Same person is PE **and** PD and is the only active PE; try to suspend | Blocked (they are the only active PE, D23) — the block applies even though they also hold the PD role | E2E |
+| NT-LIFE-24 | B | P3 | **Race:** two Super Admin sessions suspend PE-A and PE-B (the only two PEs) at the same moment | D23/D24: at most one suspension succeeds; the project is never left with no active PE. Record what happens if both go through | E2E |
+| NT-LIFE-25 | F | P2 | User is the **only** active PE of project X but **one of two** on project Y; try to suspend | Blocked; the message lists **X and not Y** (D23: "the only active PE of the following projects"). Exact wording: Q26 | E2E |
+| NT-LIFE-26 | S | P1 | Try to suspend / reactivate a TPS user as Engineer, PD, Affiliate, Client Admin, Plant Owner, External (UI where offered, API otherwise) | Refused (401/403) and nothing changes. This feature does **not** change who may suspend — record which roles can today and confirm no role gains or loses the right | E2E |
+| NT-LIFE-27 | N | P3 | A Super Admin who is the **only active PE** of a project tries to suspend **their own** account | Blocked by D23 (or by the existing self-suspend rule — record which message) | E2E |
+| NT-LIFE-28 | N | P3 | Does suspend / reactivate itself send the user an email or alert? | Observe only, on the accounts already used in NT-LIFE-04/06, **without firing anything extra** (§7.1); NOT VERIFIABLE without a readable mailbox. Interacts with Q37 | MAN Q37 |
 
 #### N4 Project access granted → AIU email
 
@@ -520,11 +596,11 @@ Each event: positive recipients per channel, every blank cell, scoping rules R1�
 | NT-REC-04 | N | P1 | Approver with vs without authority | Only with authority (R4) | MAN |
 | NT-REC-05 | N | P1 | Same organisation / same role, not on project | Nothing (R5) | E2E+MAN |
 | NT-REC-06 | N | P1 | View a drawing, edit a draft, log in, log out | No notification; Audit Log entry present where it applies (R6) | E2E |
-| NT-REC-07 | N | P2 | Deactivated/suspended recipient | No email, no in-app item (R8, Q9) | E2E+MAN |
+| NT-REC-07 | N | P1 | **Suspended** recipient (assigned PE/PD) | No email, no in-app item, nothing back-filled after reactivation (R8, D21 — client-confirmed 2026-11-02). Detail in NT-LIFE-04…06, 18. In-app part runs always; the email part only in EM-1 (§7.1) | E2E (+ MAN in EM-1) |
 | NT-REC-08 | N | P2 | User whose access is revoked | No project event reaches them afterwards | E2E+MAN |
 | NT-REC-09 | N | P2 | User whose access expired | Same | E2E+MAN |
 | NT-REC-10 | I | P2 | Access revoked **between** event and delivery | Not delivered | E2E |
-| NT-REC-11 | B | P2 | Duplicate role on one user | Max one email + one in-app per event | E2E |
+| NT-REC-11 | B | P1 | Duplicate role on one user (PE and PD) | **One** in-app alert per event, not one per role (D20, D26); max one email per event (email rule not stated by the client for this case — record) | E2E |
 | NT-REC-12 | F | P3 | Actor is also a recipient | Defined behaviour (Q10) | E2E Q10 |
 | NT-REC-13 | F | P2 | Project with PE only | PD-based rows do not error; PE still notified | E2E |
 | NT-REC-14 | N | P1 | **Blank-cell sweep**: for every event N1–N14 check every blank cell (email and in-app) | Nothing arrives anywhere outside the matrix | E2E+MAN |
@@ -574,7 +650,7 @@ Each event: positive recipients per channel, every blank cell, scoping rules R1�
 | NT-TXN-13 | S | P1 | Email body | No password, token in plain text beyond the one-time link; no internal IDs | MAN |
 | NT-TXN-14 | F | P2 | Change Password in Profile | Confirmation email (if designed) always sent | MAN Q |
 | NT-TXN-15 | F | P2 | User with In-App OFF only | Transactional emails unaffected | MAN |
-| NT-TXN-16 | N | P3 | Reset for a deactivated user | Defined behaviour (no mail or mail with notice) | MAN Q16 |
+| NT-TXN-16 | N | P3 | Reset for a **suspended** user | Conflict to resolve first: D21 says "no emails while suspended" but D5 says reset mails are always sent — **do not fire until Q37 is answered** (§7.1) | MAN Q37 |
 | NT-TXN-17 | F | P1 | Login "Continue to Verification" code (if emailed) | Arrives even with Email OFF | MAN Q16 |
 
 ### I. Email content and format (NT-MAIL)
@@ -791,7 +867,7 @@ Every flow runs on **2609-01**, uses uniquely named drawings, and takes a **snap
 | NT-E2E-03 | Super Admin by role | Invite an undeliverable address (N2); trigger a delivery failure (N14) | Alert in every Super Admin bell only | E2E needs dev |
 | NT-E2E-04 | Project Engineer | Assigned (N3) → client approves (N9) → client rejects another (N9) → recall (N12) → read one → Mark all read → log out/in | Items in order, count 3 → 2 → 0, read state persists, drawing links open the right drawing | E2E |
 | NT-E2E-05 | Project Director | Same as PE, with PD only; then PD removed (N3 outgoing) | Own items; PE's read state untouched; outgoing alert received | E2E |
-| NT-E2E-06 | Same person as PE and PD | Recall and client decision | One item per event, not two | E2E |
+| NT-E2E-06 | Same person as PE and PD | Create project (D26), recall, client decision | One item per event, not two (D20); creation gives one consolidated "assigned" alert | E2E |
 | NT-E2E-07 | Client approver (APP) | Submitted (N8 email) → portal approves → recall/reminder | Emails only; bell stays empty at every step | E2E + MAN |
 | NT-E2E-08 | Plant Owner / External with access | Client decides (N9), TPS records decision (N13) | Emails (PO; EXT on N9 only); no bell item; after revoke, nothing | E2E + MAN |
 | NT-E2E-09 | Affected user (AIU) | Grant (N4) → amend/renew (N5) → expiry warning (N6) → expiry (N7) | Emails only; bell empty throughout | E2E + MAN |
@@ -800,6 +876,26 @@ Every flow runs on **2609-01**, uses uniquely named drawings, and takes a **snap
 | NT-E2E-12 | Personnel change mid-flow | Release → change PE → client decides | New PE gets N9, old PE does not (NT-INT-03) | E2E |
 | NT-E2E-13 | Access revoked mid-flow | Revoke PO/Client → event | Revoked user receives nothing; old items open "no access" | E2E |
 | NT-E2E-14 | Time-based | N10 reminder at 3 days, N6 at 30 days, N7 at expiry on the dev clock | Once each, to the right recipients; none for N11 | E2E needs dev |
+
+### R. Role-by-role check of D20–D26 (NT-ROLE) — added 2026-11-02, in-app only, no email fired
+
+Every role is checked against the same five events on 2609-01: **N3 add second PE · N3 reassign · project creation alert (D26, only if Q39 approved) · suspension of an assigned person · recall (tickbox unticked)**. Accounts in `.env`: Super Admin, TPS Engineer, Affiliate, Client Admin, External, PO Tech; Kyle = PD, Volvo = PE.
+
+| ID | Type | P | Role and situation | Expected | Auto |
+|---|---|---|---|---|---|
+| NT-ROLE-01 | F | P1 | **Super Admin, not assigned** — performs every event above | Own bell empty for all five (NT-SA-01); may change personnel and suspend (existing right). Self-assign case is open (NT-N3-28, Q36) | E2E |
+| NT-ROLE-02 | F | P1 | **Super Admin assigned as the only active PE** | Gets the PE alerts (NT-SA-02); **cannot be suspended** (D23) — block applies to Super Admins too | E2E |
+| NT-ROLE-03 | F | P1 | **Super Admin assigned as both PE and PD** | One alert per event, not two (D20) | E2E |
+| NT-ROLE-04 | F | P1 | **TPS Engineer assigned PE (active)**, project has two PEs | Alerted when the second PE is added/removed (D25); **cannot** open or save the personnel form (403, NT-N3-17); cannot suspend others (NT-LIFE-26) | E2E |
+| NT-ROLE-05 | F | P1 | **TPS Engineer assigned PD only** | Gets PD alerts; suspending this user is allowed (NT-LIFE-20, Q26); shown "Suspended" afterwards (D21) | E2E |
+| NT-ROLE-06 | N | P1 | **TPS Engineer NOT assigned** to 2609-01 | Nothing for N3, creation, suspension of others, or recall (R3, D18) | E2E |
+| NT-ROLE-07 | N | P1 | **TPS Affiliate** (JIMMY ANDERSON) | Not offered in the PE/PD picker; setting them by API → 400 (LC-01); no alerts; cannot change personnel or suspend | E2E |
+| NT-ROLE-08 | N | P1 | **Client Admin** | No alert from any of the five; personnel and suspend APIs refused; revoked access → 403 on personnel (SEC-05) | E2E |
+| NT-ROLE-09 | N | P1 | **Plant Owner / External with project access** | No bell item from N3, creation or suspension; sees no personnel change; their own suspension blocks login only (existing rule) | E2E |
+| NT-ROLE-10 | N | P2 | **Assigned Approver (APP) who is suspended** | D21 says no emails while suspended. Applies to non-TPS users and always-sent mails? **Q37 — do not fire** | MAN Q37 |
+| NT-ROLE-11 | N | P2 | **General user / user with revoked access** | Nothing from any of the five events | E2E |
+| NT-ROLE-12 | S | P1 | **Any suspended user** | Sign-in refused ("User account is inactive"), old token 401 on bell and preferences, no alert created for them (D21, LC-*-01) | E2E |
+| NT-ROLE-13 | F | P1 | **Reactivated user (PE, then PD)** | Assignment active again; bell shows nothing from the suspended period; a new event reaches them (D21) | E2E |
 
 ### Q. Additional API and security cases (NT-API-31…, NT-SEC-25…)
 
@@ -813,7 +909,7 @@ Every flow runs on **2609-01**, uses uniquely named drawings, and takes a **snap
 | NT-API-36 | A | P2 | Find the Mark-all-read request the UI sends | Record verb/URL; unauthenticated → 401; other users' counts unchanged | AUTO |
 | NT-API-37 | A | P2 | 100 list requests in a few seconds | No 5xx; rate limit if any is clean | AUTO |
 | NT-SEC-25 | S | P1 | As each role, `POST /api/notifications` with a crafted body | Never 2xx: nobody can forge an alert for someone else | AUTO |
-| NT-SEC-26 | S | P1 | Old token after logout, after suspend/disable of the user | 401; no list returned | E2E |
+| NT-SEC-26 | S | P1 | Old token after logout, after suspend of the user ("disable" does not exist, D22) | 401; no list returned | E2E |
 | NT-SEC-27 | S | P1 | Click-through as a user with revoked access / as External | No drawing data. **Observed:** Client REVOKED passes; External still sees TPS-internal approval details (ROL-07, QUESTIONS_FOR_DEV #6) | AUTO |
 | NT-SEC-28 | S | P2 | Old items of a user whose access was revoked | List still shows them (history) but the link is denied; confirm this is intended (Q23) | E2E Q23 |
 | NT-SEC-29 | S | P2 | `GET /api/projects/{id}/personnel` as every role incl. revoked client | Observed 200 with names and e-mails for all; expected 403 without project access (open finding) | AUTO✗ |
@@ -846,6 +942,7 @@ Every flow runs on **2609-01**, uses uniquely named drawings, and takes a **snap
 | Requirement | Test IDs |
 |---|---|
 | 144-A personnel assignment, PE required, PD optional | NT-N3-02/03/08/11/13 (+ earlier file NTF-W-001…012) |
+| Client answers 2026-11-02 (D20–D26): same person in both roles, suspended assignee, last active PE, second PE, no-change save, project creation | NT-LIFE-01…28, NT-N3-11/13/21/23…30, NT-REC-07/11, NT-E2E-06, NT-ROLE-01…13 |
 | 144-B R1–R8 recipient scoping | NT-REC-01…16, NT-N*-negatives |
 | Matrix N1–N14, each channel, each blank cell | NT-N1…N14, NT-REC-14, NT-MTX-01…11 |
 | D1 red marks | NT-MTX-02/03/04, NT-N3-04, NT-N10-03, NT-N11-01/02 |
@@ -867,7 +964,7 @@ Every flow runs on **2609-01**, uses uniquely named drawings, and takes a **snap
 | End-to-end per recipient role | NT-E2E-01…14 |
 | API security additions (forging, token reuse, foreign/non-existent ids, schema) | NT-SEC-25…29, NT-API-31…37, NT-RU-08…12 |
 
-Count: **467 documented cases** — A 36 · B 14 · C 7 · D 49 (PREF 25, MUTE 24) · E 136 (incl. NT-LIFE-01…16; N10 now 12) · F 16 · G 19 · H 17 · I 12 · J 12 · K 28 · L 29 · M 6 · **N 58 (POP 12, CNT 17, RU 17, CLS 12)** · **O 14 (SA 8, CA 6)** · **P 14 (E2E)** — plus 11 matrix-contract checks (NT-MTX-01…11) that exist only as script. Section Q (7 API + 5 security rows) is counted inside K and L. Rows added 2026-10-26: 102; no duplicate ids.
+Count: **499 documented cases** (467 + 32 added 2026-11-02: NT-N3-24…30, NT-LIFE-17…28, NT-ROLE-01…13 (new section R); NT-LIFE-07 is now N/A; NT-LIFE-09/10 rewritten) — A 36 · B 14 · C 7 · D 49 (PREF 25, MUTE 24) · E 155 (incl. NT-LIFE-01…28, NT-N3-01…30; N10 now 12) · F 16 · G 19 · H 17 · I 12 · J 12 · K 28 · L 29 · M 6 · **N 58 (POP 12, CNT 17, RU 17, CLS 12)** · **O 14 (SA 8, CA 6)** · **P 14 (E2E)** · **R 13 (ROLE)** — plus 11 matrix-contract checks (NT-MTX-01…11) that exist only as script. Section Q (7 API + 5 security rows) is counted inside K and L. Rows added 2026-10-26: 102; no duplicate ids.
 
 Scripts for sections N–Q are **not written yet** (the 2026-10-26 additions are documentation only; run on the user's go-ahead).
 
@@ -988,6 +1085,8 @@ All shared accounts were put back as found: Super Admin Email **OFF** / Web ON (
 
 ### 12.3 Suspended / disabled engineers
 
+> **Re-read against the client's answers of 2026-11-02 (§2.1, D21–D24):** the two FAIL rows below (alerts created while suspended) are now **confirmed defects of the rule**, and F-9 was retested fixed on 2026-10-29. **Not yet run:** the "Suspended" indicator on the project, "suspension of the only active PE is refused" (D23 — the existing lifecycle script suspends Volvo, the only PE on 2609-01, and must be reworked first), and the second-PE alert (D25).
+
 | Case | Result |
 |---|---|
 | "Disabled" state for a TPS user | **does not exist** — TPS Users tab has Active / Invitation Pending / Suspended; Profile offers Suspend Account / Reactivate Account only |
@@ -1041,3 +1140,99 @@ Five issues came from manual testing (Lightshot screenshots). Each was compared 
 | 5 | Panel not closed on outside click or when changing module | **Not reproduced.** 12 sidebar modules, 7 outside-click spots and 3 slow-page cases all closed the panel. The tester's screenshot (12:48 PM) predates the first retest by about an hour, so a fix may have been deployed in between. Kept as an "Unconfirmed" item | **F-22** |
 
 The "F-2 and F-3 fixed" verdict in §12.4 is therefore conditional: it holds for every case retested, but one manual report disagrees. Ask the tester to repeat the steps on the current build and record browser, window size and whether the page behind was still loading.
+
+---
+
+### 12.7 Read-only verification of the client answers — 2026-11-02 (script `zz-verify-answers-readonly.spec.ts`)
+
+**Constraint set by the user:** given `.env` logins only; **no suspending, no personnel saves, no project creation, no changes to users or projects.** Result: 5 tests passed; the only non-GET request was the sign-in `POST /api/auth/login` (nothing written). The Edit Personnel form was opened and a reason typed but **never saved**; the Create Project wizard was opened and **never submitted**. Pending-dev cases (§2.1) were **not** run.
+
+| Answer / rule | Status | Evidence |
+|---|---|---|
+| 1 / D20 same user in both roles | **PARTLY VERIFIED** | Director picker offers the Engineer (PASS). Earlier run (22 Oct): same person → **one** combined bell item. Recall with one user in both roles **not re-run** (needs a personnel change). No existing project has one user in both roles |
+| 2 / D21 suspended assignee | **NOT TESTED** (needs a suspension) | "Suspended" indicator cannot be seen: the only suspended TPS user (DEMO ENGINEER) is not assigned to any project. History: alerts created for suspended users were F-9, retested **fixed** 29 Oct |
+| 3 / D22 no Disable | **VERIFIED** | TPS status filter = All / Active / Invitation Pending / Suspended; no Disabled. (Other docs still say Disabled — Q34) |
+| 4–5 / D23–D24 block suspending the only active PE | **NOT TESTED** (needs a suspension) | Last evidence 26 Oct and 29 Oct: Volvo (only PE of 2609-01) was suspended successfully → **block not built then**. **Data conflict found:** 8 projects have **no Engineer at all** today — 2603-01 … 2603-08 (legacy; D19 says out of scope, but D24 says every project must have one → Q27) |
+| 6 / D25 reason-only save | **VERIFIED (UI)** | Save Personnel is **disabled** with nothing changed **and** with only a reason typed. "No alert / no audit" not re-proven (needs a save); 22 Oct run: no alert |
+| 6 / D25 second PE alerts every active PE | **NOT TESTED — pending dev** | 22 Oct: only the Director was alerted |
+| 7 / D26 alerts at project creation | **VERIFIED later 2026-11-02 — see §12.9** | Create Project step 1 shows Project Engineer (required mark) and Project Director. Needs approval (Q39) |
+| D14 picker | **VERIFIED** | Director picker lists only TPS Engineer / TPS Super Admin; no suspended user |
+| Role isolation of personnel alerts | **VERIFIED (data)** | `ProjectPersonnelChanged` items: Kyle (PD) 36, Volvo (PE) 34; Super Admin, Affiliate, Client Admin, External, EPC, Installation **0** |
+| F-8 still visible | **OBSERVED** | Super Admin bell still holds 3 `ControlledDrawingResponseReminder` items (old, 2609-01) |
+
+**Overall status:** 3 answers verified (3, 6-UI, D14) · 1 partly (1) · 4 **cannot be proven without suspending or editing** (2, 4/5, 6-alerts, 7) — they stay pending dev and need your approval to run. New finding: 8 projects without an Engineer (2603-01…08).
+
+---
+
+### 12.8 Execution of the D20–D26 cases — 2026-11-02 (user approved changes, with revert to the active positions)
+
+Scripts: `notification-d20-d26.spec.ts` (personnel + suspension), `zz-recall-state.spec.ts` + `cd-n12-recall.spec.ts` (recall with the tickbox **unticked**, so no plant-user email), `zz-restore-volvo.spec.ts` (repair, see below). Given `.env` logins only; project 2609-01; Email Notifications set OFF for Volvo and Kyle during the run and back to ON/ON afterwards; **no email fired, no project created**.
+
+**Dev has built D23, D24 and D25** since the earlier checks (the "pending dev" labels in the case rows are now answered below).
+
+| Case | Result | Evidence |
+|---|---|---|
+| NT-N3-23/27 reason-only, same people (API) | **PASS** | PUT → 200, **no alert for anyone** |
+| NT-N3-21 / LIFE-01 / D20 same user PE+PD | **PASS** | PUT PE=Volvo PD=Volvo → 200 (allowed); Volvo got **exactly 1** alert (not 2), Kyle (outgoing PD) 1, nobody else. The single alert text names the new Director role only — "may name both roles" (Q32) not observed |
+| NT-N3-13 add a second PE | **PASS (D25 now built)** | Existing PE Volvo **1 alert**; the **Director also got 1** (answers Q25: PD is alerted) |
+| NT-N3-26 remove one of two PEs | **OBSERVE** | Remaining PE Volvo 1, Director Kyle 1 |
+| NT-N3-29 replace one PE of two (incoming Kyle is also PD) | **PASS** | Outgoing Volvo 1; Kyle **1 consolidated** alert (PE+PD) |
+| NT-N3-28 Super Admin assigns **self** as PE | **OBSERVE** | The acting Super Admin **did get an "assigned" alert** (actor is alerted; client to settle Q36) |
+| NT-N3-08/20 remove the last PE | **PASS** | 400 "At least one Project Engineer is required."; no alert, personnel unchanged |
+| NT-N3-30 remove the only **active** PE (keep suspended PE) | **PASS (D24 built)** | 400 "At least one active Project Engineer is required." |
+| NT-LIFE-20/17 suspend PD + one of two PEs (other PE active) | **PASS** | Allowed, Kyle suspended |
+| NT-ROLE-12 / LIFE-14 suspended user | **PASS** | Old session → 401; sign-in refused "User account is inactive" |
+| NT-LIFE-04/17 assignment stays | **PASS** | Personnel still lists Kyle as PE **and** PD while suspended (my first verdict "FAIL" was only the ID order PE=[K,V], not a defect) |
+| **D21 "Suspended" indicator** | **PARTLY — wording differs** | Edit Project shows **"INACTIVE"** next to the suspended person, not "Suspended" (the project overview does not list personnel, so there is no second place to check). Client wording and place → Q28 |
+| D14 pickers with a suspended assignee | **OBSERVE** | Director picker still offers Kyle (current PD); add-PE picker does not |
+| NT-LIFE-11/05 events while PD suspended | **PASS** | Active PE Volvo got the alerts; suspended Kyle unreadable |
+| NT-LIFE-12 replace suspended PD by active Volvo | **OBSERVE** | Allowed (200) |
+| NT-LIFE-09/21 suspend the only active PE (Kyle suspended) | **PASS (D23 built)** | 400 "This user is the only active Project Engineer assigned to the following projects: 2609-01 — SG_INSURE'S_AUTOMATION. Assign another active Project Engineer to each project before suspending…" — **matches the client text** |
+| NT-LIFE-08 / LIFE-23 only PE (also when same person is PD) | **PASS** | Same 400 message, user stays Active |
+| NT-LIFE-06 reactivate + resume | **PASS** | Kyle active again, assignment kept, new event reaches him; alerts raised while he was suspended **not back-filled** (his bell held only the item created before suspension) |
+| **NT-LIFE-24 race — suspend both PEs at the same moment** | **PASS (one blocked)** | One request 204, the other **400** — project is never left with no active PE |
+| NT-LIFE-26 other roles suspend/update a user | **PASS** | Engineer, Director, Affiliate, Client Admin, External, EPC → **403** each (no-change payload on the already-suspended Demo Engineer; Demo unchanged) |
+| NT-LIFE-16 / ROLE-04/07/08 other roles change personnel | **PASS** | 403 each; personnel unchanged |
+| NT-ROLE isolation | **PASS** | In every event above Affiliate, Client Admin, External and EPC bells got **0** new items |
+
+**Incident I caused (repaired, reported for the record):** the race test replayed the UI's suspend call against Volvo's user id. That call is a **full-profile update** (`PUT /api/users/{id}` carrying name, email, mobile, tier…), so it **overwrote Volvo's record (id 10787) with Kyle's name, email and mobile and suspended it**. The user's Audit tab showed it ("Full Name: VOLVO USER'S → KYLE CHAPS; Email: ashish@… → somveergurjar…"). Repaired the same day with `zz-restore-volvo.spec.ts` (name, first/last name, email from `.env`, mobile read earlier that day, Tier3 / not expert like every TPS Engineer); verified: Volvo active, name/email/mobile back, both users sign in, personnel = PE Volvo / PD Kyle, preferences ON/ON. Not verifiable from the audit: Volvo's original tier and expert flag (inferred from every other TPS Engineer being Tier3 / not expert). The spec now builds the suspend body from the target's own record, and a rule is saved in memory.
+
+**Not run:** NT-N3-11/24/25 (project creation — cannot be reverted, Q39), NT-LIFE-25 (needs another project), NT-LIFE-27 (would suspend the test Super Admin's own login), NT-LIFE-18/28 and EM-1/EM-2 (no readable mailbox — NOT VERIFIABLE), NT-LIFE-03 (N9/N13 same-user flows — heavy client flows, not run), NT-LIFE-13 (TPS expiry — no control found, Q35).
+
+**Recall runs (N12, tickbox unticked — confirmed on the dialog screenshot, so no plant-user email; two throw-away drawings 2609-01-GA86 and GA87 now sit in RECALLED state; client access granted for the flow and revoked again):**
+
+| Case | Result | Evidence |
+|---|---|---|
+| NT-LIFE-02 / D20 recall with **one person as PE and PD** | **PASS** | Volvo's unread 65 → 66 (**+1**) and his bell shows one "2609-01-GA86-R00 was recalled from client review." — one alert, not two. Kyle (active, **not assigned**) +0; Super Admin, Affiliate, Client, External +0 |
+| NT-LIFE-05 / 11 recall while the **Director is suspended** (Kyle = PD and second PE, Volvo active) | **PASS** | Volvo +1 ("GA87-R00 was recalled…"); suspended Kyle created **0** items for the recall — after reactivation his bell held **no item created since before the suspension** (no creation while suspended, no back-fill, D21). Others +0 |
+| NT-ROLE-06 unassigned TPS Engineer (Kyle in run 1) | **PASS** | Nothing for the recall |
+| NT-LIFE-19 recall recorded in project activity while PD suspended | **PASS (partly)** | Drawing shows RECALLED FROM CLIENT REVIEW / DRAWING RECALLED in Approval History; which screen the client calls "project activity" is still Q33 |
+
+**New findings from this run**
+
+| ID | Severity | Finding |
+|---|---|---|
+| F-23 | Low | **D21 indicator wording:** Edit Project shows **"INACTIVE"** next to the suspended person (and "(Inactive)" in the Director picker), not "Suspended" (screenshot `d21_indicator.png`). CORRECTION 2026-11-02: an earlier version of this row also said the project Details page shows nothing — personnel are shown only on Edit Project, the project overview never lists them, so that part was wrong. Q28 |
+| F-24 | Info | When a Super Admin assigns **themselves** as Engineer they **receive** the "assigned" alert (actor alerted) — conflicts with NT-SA-07 "actor gets none"; client to decide (Q36) |
+| F-25 | Info | The single alert for a person who is both PE and PD names only the **new** role in its first sentence (Q32 "may name both roles") |
+| T-1 | Test tooling | `cd-n12-recall.spec.ts` diff used `i.id`, but items carry `notificationId`; its "newItems" counters are unreliable — use the unread counters / bell text (this run did). Baseline step crashed on an empty snapshot and was fixed |
+
+**Final state (verified after the run):** Kyle ACTIVE and Director, Volvo ACTIVE and the only Engineer (`PE=[10787] PD=10877`), both preferences Email ON / Web ON (as found), client UAT NAMETEST access REVOKED (as found), Demo Engineer still suspended (as found), Super Admin untouched. Created and left behind: 2 recalled test drawings (GA86, GA87) and many "NTF D20-26" personnel-change entries in the audit/bells of Kyle and Volvo.
+
+### 12.9 Answer 7 executed — project creation (2026-11-02, user approved: "create project as SG_insure_automation_2")
+
+Script `notification-d26-create-project.spec.ts`. New project **2611-01 "SG_INSURE_AUTOMATION_2"** (project id 44; the name field and the saved name are upper-cased), Plant Owner ROGGER CLIFF, stage In Execution, Engineer VOLVO USER'S, Director KYLE CHAPS, no externals, **no client user access** (step 3 lists three ROGGER CLIFF client users, all NOT GRANTED; not needed for the alerts, so not granted). The final wizard button is **"Save Project"**. Email OFF for Volvo and Kyle during the run, restored to ON afterwards.
+
+| Case | Result | Evidence |
+|---|---|---|
+| NT-N3-22 Continue with no Engineer | **PASS** | Wizard stays on step 1 (no project created) |
+| NT-N3-11 create with Engineer + Director | **PASS** | 1 new project; personnel read back PE = Volvo, PD = Kyle |
+| D26 Engineer alert | **PASS** | Volvo: exactly 1 new alert, seen **2.7 s** after clicking Save Project — "You have been assigned as Project Engineer on 2611-01 — SG_INSURE_AUTOMATION_2." |
+| D26 Director alert | **PASS** | Kyle: exactly 1 new alert, seen **2.8 s** after — "You have been assigned as Project Director on 2611-01 — SG_INSURE_AUTOMATION_2." |
+| Role isolation | **PASS** | Creating Super Admin (not assigned), Affiliate, Client Admin, External, EPC: nothing |
+| NT-N3-24 / 25 | **NOT RUN** | each needs another new project (cannot be deleted); the same-person rule is covered on personnel changes (answer 1) |
+
+Left behind: project 2611-01 (no delete exists). Note a first attempt stopped at the final click (wrong button name in the script) before anything was created; no project was left by it.
+
+
+> **zz probe scripts (moved here 24 Nov 2026):** see [ZZ_SCRIPTS_MOVED.md](ZZ_SCRIPTS_MOVED.md) for what each one covers and its re-run command.

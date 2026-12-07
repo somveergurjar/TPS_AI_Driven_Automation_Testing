@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, ClientModuleHelpers } from './setup';
 
-test.describe('Client Export CSV Tests', () => {
+test.describe('Client Export CSV Tests', { tag: ['@regression', '@client'] }, () => {
   let helpers: ClientModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

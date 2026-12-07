@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, TagModuleHelpers, TestDataGenerator } from './setup';
 
-test.describe('Tag Filter Tests', () => {
+test.describe('Tag Filter Tests', { tag: ['@regression', '@tag'] }, () => {
   let helpers: TagModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -10,7 +10,7 @@ test.describe('Tag Filter Tests', () => {
     await helpers.navigateToTagModule();
   });
 
-  test('TC-03: Verify Tag Prefix filter supports partial and case-insensitive matching', async ({ page }) => {
+  test('TC-03: Verify Tag Prefix filter supports partial and case-insensitive matching', { tag: '@smoke' }, async ({ page }) => {
     const prefix = TestDataGenerator.generateUniqueTagPrefix('FILTER');
     const description = TestDataGenerator.generateUniqueTagDescription('Filter prefix');
 

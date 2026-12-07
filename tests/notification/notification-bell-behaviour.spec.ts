@@ -44,7 +44,7 @@ test.afterAll(async ({ request }) => {
   for (const r of Object.keys(S) as RoleKey[]) await S[r]!.close().catch(() => {});
 });
 
-test.describe('A. Pop-up contents', () => {
+test.describe('A. Pop-up contents', { tag: ['@regression', '@notification'] }, () => {
   test('BH-01 header, rows, timestamps and order match the API', async ({ request }) => {
     const page = S.pd!.page;
     await refreshViaSidebar(page);
@@ -76,7 +76,7 @@ test.describe('A. Pop-up contents', () => {
   });
 });
 
-test.describe('B. Counts', () => {
+test.describe('B. Counts', { tag: ['@regression', '@notification'] }, () => {
   test('BH-04 badge rule: nothing at 0, exact number up to the cap, capped form above', async ({ request }) => {
     const out: string[] = [];
     for (const r of ['superAdmin', 'pd', 'engineer'] as RoleKey[]) {
@@ -89,12 +89,13 @@ test.describe('B. Counts', () => {
     }
   });
 
-  test('BH-05 a new event raises the badge and API count by one for the recipient only', async ({ request }) => {
+  test('BH-05 a new event raises the badge and API count by one for the recipient only', { tag: '@smoke' }, async ({ request }) => {
     const before = { pd: await unread(request, 'pd'), engineer: await unread(request, 'engineer'), sa: await unread(request, 'superAdmin') };
     await fire(request, 'remove');
     const after = { pd: await unread(request, 'pd'), engineer: await unread(request, 'engineer'), sa: await unread(request, 'superAdmin') };
     rec('BH-05', after.pd === before.pd + 1 && after.engineer === before.engineer + 1 && after.sa === before.sa ? 'PASS' : 'FAIL', `PD ${before.pd}→${after.pd}, PE ${before.engineer}→${after.engineer}, Super Admin ${before.sa}→${after.sa}`);
     expect(after.pd).toBe(before.pd + 1);
+    expect(after.engineer).toBe(before.engineer + 1);
     expect(after.sa).toBe(before.sa);
     await fire(request, 'restore'); // put the Director back; creates a second event
   });
@@ -119,7 +120,7 @@ test.describe('B. Counts', () => {
   });
 });
 
-test.describe('C. Read, unread and the read API', () => {
+test.describe('C. Read, unread and the read API', { tag: ['@regression', '@notification'] }, () => {
   test('BH-07 clicking an unread alert: PUT /read 204, opens the target, count −1, the other recipient stays unread', async ({ request }) => {
     const page = S.pd!.page;
     await refreshViaSidebar(page);
@@ -175,7 +176,7 @@ test.describe('C. Read, unread and the read API', () => {
   });
 });
 
-test.describe('D. Closing the pop-up', () => {
+test.describe('D. Closing the pop-up', { tag: ['@regression', '@notification'] }, () => {
   test('BH-10 bell click toggles; Escape, outside click and navigation (known gaps); reopen is fresh', async () => {
     const page = S.engineer!.page;
     await refreshViaSidebar(page);
@@ -209,7 +210,7 @@ test.describe('D. Closing the pop-up', () => {
   });
 });
 
-test.describe('E. Mark all read (irreversible — run last, on the Director only)', () => {
+test.describe('E. Mark all read (irreversible — run last, on the Director only)', { tag: ['@regression', '@notification'] }, () => {
   test('BH-12 Mark all read clears every unread alert including those beyond the first page; alerts stay listed; the other user is untouched', async ({ request }) => {
     const page = S.pd!.page;
     await refreshViaSidebar(page);

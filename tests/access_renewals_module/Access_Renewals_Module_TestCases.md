@@ -686,3 +686,6 @@ npx playwright test tests/access_renewals_module/ --grep "TC_AR_XXX" --project=c
 ---
 
 *Document maintained by QA Automation | Last Updated: 2026-09-02 | Status: Executable — UI confirmed reachable; execute against live build and update per-case PASS/FAIL/DEFECT status.*
+
+
+> **zz probe scripts (moved here 24 Nov 2026):** see [ZZ_SCRIPTS_MOVED.md](ZZ_SCRIPTS_MOVED.md) for what each one covers and its re-run command.

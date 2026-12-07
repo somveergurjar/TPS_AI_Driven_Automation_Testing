@@ -19,7 +19,7 @@ const CRUD_USER = {
 };
 const CRUD_USER_FULL_NAME = `${CRUD_USER.firstName} ${CRUD_USER.lastName}`.toUpperCase();
 
-test.describe.serial('Plant Owner Module - Organisation & User CRUD', () => {
+test.describe.serial('Plant Owner Module - Organisation & User CRUD', { tag: ['@regression', '@plant_owner'] }, () => {
   let helper: PlantOwnerModuleHelpers;
 
   let automationProjectAvailable = false;
@@ -97,7 +97,7 @@ test.describe.serial('Plant Owner Module - Organisation & User CRUD', () => {
   });
 
   // TC_PO_008
-  test('TC_PO_008 – Verify "Save Plant Owner" Creates the Organisation Only', async ({ page }) => {
+  test('TC_PO_008 – Verify "Save Plant Owner" Creates the Organisation Only', { tag: '@smoke' }, async ({ page }) => {
     test.setTimeout(60_000);
     await helper.createPlantOwnerOrg(CRUD_ORG);
     await expect(page.locator(SELECTORS.toastSuccess).first()).toBeVisible({ timeout: TEST_CONFIG.timeouts.element }).catch(() => {});
@@ -156,7 +156,7 @@ test.describe.serial('Plant Owner Module - Organisation & User CRUD', () => {
   });
 
   // TC_PO_011
-  test('TC_PO_011 – Verify Editing an Existing Plant Owner\'s Basic Information', async ({ page }) => {
+  test('TC_PO_011 – Verify Editing an Existing Plant Owner\'s Basic Information', { tag: '@smoke' }, async ({ page }) => {
     test.setTimeout(60_000);
     await helper.openOrgByCompanyName(CRUD_ORG);
     const editBtn = page.locator(SELECTORS.orgEditButton).first();
@@ -210,7 +210,7 @@ test.describe.serial('Plant Owner Module - Organisation & User CRUD', () => {
   });
 
   // TC_PO_014
-  test('TC_PO_014 – Verify New Plant Owner User Account Defaults', async ({ page }) => {
+  test('TC_PO_014 – Verify New Plant Owner User Account Defaults', { tag: '@smoke' }, async ({ page }) => {
     test.setTimeout(60_000);
     await helper.openOrgByCompanyName(CRUD_ORG);
     await helper.openOrgUsersTab();

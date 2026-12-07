@@ -4,7 +4,7 @@
 // Client (UAT NAMETEST) and External (EPC). After every step every bell is read through the API and diffed against the previous snapshot,
 // and each step has an EXPECTED recipient set that is checked automatically (PASS / FAIL / OBSERVE).
 // The client's 2609-01 access is granted first and ALWAYS revoked at the end. Output: console "NTF3 |", $SHD/cd_suite_result.json, screenshots.
-import { test, Page, Browser } from '@playwright/test';
+import { test, expect, Page, Browser } from '@playwright/test';
 import fs from 'fs';
 import { ControlledDrawingsHelpers, SELECTORS, FIXTURES } from '../controlled_drawings_module/setup';
 import { uniqueFixtureCopy } from '../document_module/setup';
@@ -23,7 +23,7 @@ type Expect = Partial<Record<'SA' | 'PE' | 'PD' | 'AFF' | 'CLI' | 'EXT', number>
 const results: Array<Record<string, unknown>> = [];
 const T = (n: string) => `NTF ${n} ${SEED}`;
 
-test('CD notifications — functional + negative suite (in-app)', async ({ browser, request }) => {
+test('CD notifications — functional + negative suite (in-app)', { tag: ['@regression', '@notification'] }, async ({ browser, request }) => {
   test.setTimeout(3_600_000);
   const sess: Partial<Record<RoleKey, { page: Page; token: string; close: () => Promise<void> }>> = {};
   for (const r of OBS) { const s = await openRoleSession(browser as Browser, r); sess[r] = { page: s.page, token: s.token, close: () => s.context.close() }; }
@@ -166,6 +166,16 @@ test('CD notifications — functional + negative suite (in-app)', async ({ brows
     return enabled;
   };
 
+  const skipApprove = !!process.env.CD_SKIP_APPROVE, skipReject = !!process.env.CD_SKIP_REJECT;
+  /** Real assertions over the recorded verdicts. OBSERVE = rule not decided by the client (N12-02 notify cleared, N13-NEG-01/03, ROL-07): annotated only. */
+  const assertResults = (required: string[]) => {
+    for (const r of results) {
+      const v = String(r.verdict);
+      if (v.startsWith('OBSERVE')) test.info().annotations.push({ type: 'observe (client rule open)', description: `${r.id}: ${r.what}` });
+      expect.soft(v, `${r.id} ${r.what} :: ${JSON.stringify(r.got ?? r.note ?? '').slice(0, 500)}`).toMatch(/^(PASS|OBSERVE|SKIP)/);
+    }
+    for (const id of required) expect.soft(results.some(r => r.id === id), `${id} must have been recorded`).toBe(true);
+  };
   let clientGranted = false;
   try {
     prev = await snapshot();
@@ -194,6 +204,9 @@ test('CD notifications — functional + negative suite (in-app)', async ({ brows
     }
     if (!SKIP_APPROVE) try { await clientDecide(D1, 'approve'); await checkpoint('N9-01', 'Client APPROVES a released drawing → PE and PD in-app', { PE: 1, PD: 1 }); } catch (e) { record('N9-01', 'client approve', 'ERROR', String(e).slice(0, 200)); }
     if (!SKIP_REJECT) try { await clientDecide(D2, 'reject'); await checkpoint('N9-02', 'Client REJECTS with a reason → PE and PD in-app', { PE: 1, PD: 1 }); } catch (e) { record('N9-02', 'client reject', 'ERROR', String(e).slice(0, 200)); }
+
+    // CD_ONLY_N9=1: stop after the two client decisions (Point 144f check). The finally block still revokes the client.
+    if (process.env.CD_ONLY_N9) { assertResults(['G0', ...(skipApprove ? [] : ['N9-01']), ...(skipReject ? [] : ['N9-02'])]); return; }
 
     // ── negatives after a decision: no Recall / no second decision offered; nothing sent ──
     if (!SKIP_APPROVE) try {
@@ -301,4 +314,6 @@ test('CD notifications — functional + negative suite (in-app)', async ({ brows
     fs.writeFileSync(`${OUT}/cd_suite_result.json`, JSON.stringify(results, null, 2));
     for (const r of OBS) await sess[r]?.close().catch(() => {});
   }
+  assertResults(['G0', ...(skipApprove ? [] : ['N9-01', 'N12-NEG-01']), ...(skipReject ? [] : ['N9-02']), 'N13-01', 'N13-02', 'N12-NEG-02', 'RTN-01', 'BELL-PE-03', 'BELL-PD-03', 'CLEANUP']);
+  expect.soft(clientGranted, 'client access was granted for the run').toBe(true);
 });

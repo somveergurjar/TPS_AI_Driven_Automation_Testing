@@ -9,7 +9,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, ClientModuleHelpers } from './setup';
 
-test.describe('Client Filter Tests', () => {
+test.describe('Client Filter Tests', { tag: ['@regression', '@client'] }, () => {
   let helpers: ClientModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -19,7 +19,7 @@ test.describe('Client Filter Tests', () => {
   });
 
   // ── AC-02 ──────────────────────────────────────────────────────────────────
-  test('TC-CL-08: Verify Client Name filter returns matching records', async ({ page }) => {
+  test('TC-CL-08: Verify Client Name filter returns matching records', { tag: '@smoke' }, async ({ page }) => {
     const clientName = await helpers.createClient('FILTER');
 
     try {

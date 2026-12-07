@@ -6,7 +6,7 @@
  * Generate Quotation is NEVER clicked here — issuing sends an email and cannot be undone (see SQ_ALLOW_ISSUE in the master file).
  */
 import { test, expect, Page, request as pwRequest } from '@playwright/test';
-import { API, BASES, QuoteApi, SQ_PROJECT, charge, loginAndCaptureToken, openQuoteFromList, openSpareQuotes } from './helpers';
+import { API, BASES, QuoteApi, REV, SQ_PROJECT, charge, loginAndCaptureToken, openQuoteFromList, openSpareQuotes } from './helpers';
 
 let page: Page;
 let token = '';
@@ -36,6 +36,7 @@ async function adoptNewest(request: any) {
   const id = parseInt(/quote\/(\d+)/.exec(page.url())![1], 10);
   const q = (await new QuoteApi(request, token).get(id)).body;
   created.push({ id: q.sparePartQuoteId, revisionId: q.sparePartQuoteRevisionId, number: q.quoteNumber });
+  REV.set(q.sparePartQuoteId, q.sparePartQuoteRevisionId);      // F-SQ-21: GET etc. take the revision id in the path
   return q;
 }
 
@@ -53,30 +54,33 @@ async function startQuoteViaUi(basisLabel: string) {
   await page.getByRole('button', { name: 'New Quote' }).click();
   await page.locator('input[placeholder="Search projects..."]').fill(SQ_PROJECT.number);
   await page.getByText(`${SQ_PROJECT.number} — ${SQ_PROJECT.name}`, { exact: false }).last().click();
-  await page.locator('select').selectOption({ label: basisLabel });
+  await dialog().locator('select').first().selectOption({ label: basisLabel });   // 2nd select = "Tag numbers" (UI drift 23 Nov 2026)
   await page.getByRole('button', { name: 'Start Quote' }).click();
   await page.waitForURL(/spare-parts\/quote\/\d+/, { timeout: 20_000 });
   await page.waitForTimeout(1500);
 }
 
-test.describe('SQ-UI menu and list', () => {
-  test('SQ-UI-01 Spare Quotes group opens Quotations and History at the expected routes', async () => {
+test.describe('SQ-UI menu and list', { tag: ['@regression', '@spare_quotation'] }, () => {
+  test('SQ-UI-01 Spare Quotes group opens Quotations and Orders at the expected routes', async () => {
     await openSpareQuotes(page, 'Quotations');
     expect(page.url()).toMatch(/\/spare-parts\/quotations$/);
-    await openSpareQuotes(page, 'History');
-    expect(page.url()).toMatch(/\/spare-parts\/orders-history$/);
+    await openSpareQuotes(page, 'History');                       // UI drift 23 Nov 2026: "History" is now the "Orders" entry
+    expect(page.url()).toMatch(/\/spare-parts\/orders$/);        // was /spare-parts/orders-history
+    const side = await page.locator('aside, nav').first().innerText();
+    for (const m of ['Quotations', 'Pending review', 'Follow-up', 'Orders', 'Insights']) expect(side, m).toContain(m);
   });
 
   test('SQ-UI-02 Quotations list: title, count, column headings, New Quote button', async ({ request }) => {
     await openSpareQuotes(page, 'Quotations');
     const text = await body();
     expect(text).toMatch(/^Spare Part Quotations/);
-    await page.waitForTimeout(2500);
+    await expect(page.locator('main').getByText('Loading…')).toHaveCount(0, { timeout: 30_000 });   // the dev list is slow; the counter reads "0 quotes | Loading…" until it arrives
+    await page.waitForTimeout(1000);
     const shown = parseInt(/(\d+) quotes?/.exec(await body())![1], 10);
     expect(await page.locator('main tbody tr').count(), 'the "N quotes" counter must equal the rows listed').toBe(shown);
-    expect(text).toContain(shown === 1 ? '1 quote' : `${shown} quotes`);
-    const heads = (await page.locator('main th').allInnerTexts()).map(h => h.trim().toUpperCase());
-    expect(heads).toEqual(['QUOTE NUMBER', 'PROJECT', 'QUOTATION BASIS', 'STATUS', 'VALUE', 'CREATED']);
+    expect(await body()).toContain(shown === 1 ? '1 quote' : `${shown} quotes`);
+    const heads = (await page.locator('main th').allInnerTexts()).map(h => h.trim().toUpperCase()).filter(Boolean);   // last th = blank actions column
+    expect(heads).toEqual(['QUOTE NUMBER', 'PROJECT', 'QUOTATION BASIS', 'STATUS', 'VALID UNTIL', 'VALUE', 'CREATED']);   // UI drift 23 Nov 2026: VALID UNTIL column added
     await expect(page.getByRole('button', { name: 'New Quote' })).toBeVisible();
   });
 
@@ -90,7 +94,8 @@ test.describe('SQ-UI menu and list', () => {
     expect(cells[1].toUpperCase()).toBe(SQ_PROJECT.name.toUpperCase());
     expect(cells[2].toUpperCase()).toBe('CUSTOM SELECTION');
     expect(cells[3].toUpperCase()).toBe('DRAFT');
-    expect(cells[4]).toBe('EUR 250.00');
+    expect(cells[4]).toBe('—');                       // VALID UNTIL (new column 23 Nov 2026): a draft has no expiry
+    expect(cells[5]).toBe('EUR 250.00');
   });
 
   test('SQ-UI-04 list date follows the global date rule "DD MMM YYYY" (13 Aug 2026)', async ({ request }) => {
@@ -98,33 +103,41 @@ test.describe('SQ-UI menu and list', () => {
     const q = (await new QuoteApi(request, token, created).create('CustomSelection')).body;
     await openSpareQuotes(page, 'Quotations');
     const row = page.locator('main tbody tr', { hasText: q.quoteNumber }).first();
-    const created_ = (await row.locator('td').last().innerText()).trim();
+    const created_ = (await row.locator('td').nth(6).innerText()).trim();       // CREATED (the last td is now the actions column)
     expect(created_).toMatch(/^\d{1,2} [A-Z][a-z]{2} \d{4}/);
   });
 
-  test('SQ-UI-05 History page: title and empty state (no Issued quotes yet)', async ({ request }) => {
-    const issued = (await new QuoteApi(request, token).list('?status=Issued&pageSize=100')).body.items.length;
-    test.skip(issued > 0, 'Issued quotes exist — empty state does not apply');
+  test('SQ-UI-05 Orders page (was History): title "Order Confirmations", count line, column headings', async () => {
+    // UI drift 23 Nov 2026: the History page ("Orders / History", Issued quotes) became "Order Confirmations" (drafts and issued orders).
     await openSpareQuotes(page, 'History');
+    await expect(page.locator('main').getByText('Loading…')).toHaveCount(0, { timeout: 30_000 });
     const text = await body();
-    expect(text).toContain('Orders / History');
-    expect(text).toContain('0 quotes');
-    expect(text).toContain('No quotes found.');
+    expect(text).toMatch(/^Order Confirmations/);
+    expect(text).toMatch(/\d+ order confirmations?/);
+    const heads = (await page.locator('main th').allInnerTexts()).map(h => h.trim().toUpperCase().replace(/\s+/g, ' ')).filter(Boolean);
+    for (const h of ['ORDER CONFIRMATION', 'QUOTATION', 'CLIENT', 'PROJECT', 'CLIENT PO', 'PO DATE', 'STATUS', 'ISSUED', 'LINES', 'VALUE']) expect(heads.join('|'), h).toContain(h);
   });
 });
 
-test.describe('SQ-UI New Quote dialog', () => {
+test.describe('SQ-UI New Quote dialog', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-UI-10 dialog content: title, labels, nine options in the agreed order, Start disabled', async () => {
     await openSpareQuotes(page, 'Quotations');
     await page.getByRole('button', { name: 'New Quote' }).click();
     const d = dialog();
     await expect(d.getByRole('heading', { name: 'New Spare Part Quote' })).toBeVisible();
+    // UI drift 23 Nov 2026: the dialog gained "3. Quotation scope" (2 radios) and a "Tag numbers" select (TPS / Client / Both, default TPS)
     const labels = (await d.locator('label').allInnerTexts()).map(l => l.trim().toUpperCase());
-    expect(labels).toEqual(['1. SELECT PROJECT', '2. SELECT QUOTATION BASIS']);
-    const options = await d.locator('select option').allInnerTexts();
-    expect(options).toEqual(BASES.map(b => b.label));
-    const values = await d.locator('select option').evaluateAll(els => els.map(e => (e as HTMLOptionElement).value));
-    expect(values).toEqual(BASES.map(b => b.value));
+    expect(labels).toEqual(['1. SELECT PROJECT', '2. SELECT QUOTATION BASIS', '3. QUOTATION SCOPE', 'PROJECT-WIDE CONSOLIDATED', 'MULTIPLE-PROJECT / FACTORY-WIDE CONSOLIDATED', 'TAG NUMBERS']);
+    const basis = d.locator('select').first();
+    expect(await basis.locator('option').allInnerTexts()).toEqual(BASES.map(b => b.label));
+    expect(await basis.locator('option').evaluateAll(els => els.map(e => (e as HTMLOptionElement).value))).toEqual(BASES.map(b => b.value));
+    expect(await d.locator('select').count()).toBe(2);
+    const tags = d.locator('select').nth(1);
+    expect(await tags.locator('option').allInnerTexts()).toEqual(['TPS Tags', 'Client Tags', 'Both (Client + TPS)']);
+    expect(await tags.locator('option').evaluateAll(els => els.map(e => (e as HTMLOptionElement).value))).toEqual(['TPS', 'Client', 'Both']);
+    expect(await tags.inputValue()).toBe('TPS');
+    const radios = await d.locator('input[type=radio]').evaluateAll(els => els.map(e => ({ v: (e as HTMLInputElement).value, c: (e as HTMLInputElement).checked })));
+    expect(radios).toEqual([{ v: 'ProjectWide', c: true }, { v: 'MultiProject', c: false }]);
     await expect(d.getByRole('button', { name: 'Start Quote' })).toBeDisabled();
     await d.getByRole('button', { name: 'Cancel' }).click();
   });
@@ -179,14 +192,14 @@ test.describe('SQ-UI New Quote dialog', () => {
   }
 });
 
-test.describe('SQ-UI New Quote dialog — double submit', () => {
+test.describe('SQ-UI New Quote dialog — double submit', { tag: ['@regression', '@spare_quotation'] }, () => {
   test('SQ-UI-15 double-clicking Start Quote creates exactly one draft', async ({ request }) => {
     const api = new QuoteApi(request, token, created);
     await openSpareQuotes(page, 'Quotations');
     await page.getByRole('button', { name: 'New Quote' }).click();
     await page.locator('input[placeholder="Search projects..."]').fill(SQ_PROJECT.number);
     await page.getByText(`${SQ_PROJECT.number} — ${SQ_PROJECT.name}`, { exact: false }).last().click();
-    await page.locator('select').selectOption({ label: 'Custom Selection' });
+    await dialog().locator('select').first().selectOption({ label: 'Custom Selection' });
     const posts = await countCreatePosts(async () => {
       await page.getByRole('button', { name: 'Start Quote' }).dblclick();
       await page.waitForURL(/spare-parts\/quote\/\d+/, { timeout: 20_000 });
@@ -197,7 +210,7 @@ test.describe('SQ-UI New Quote dialog — double submit', () => {
   });
 });
 
-test.describe('SQ-UI builder: Custom Selection draft', () => {
+test.describe('SQ-UI builder: Custom Selection draft', { tag: ['@regression', '@spare_quotation'] }, () => {
   let q: any;
   test.beforeAll(async () => {
     const ctx = await pwRequest.newContext({ ignoreHTTPSErrors: true });
@@ -220,15 +233,20 @@ test.describe('SQ-UI builder: Custom Selection draft', () => {
     await expect(page.getByRole('button', { name: /Export PDF/i })).toHaveCount(0);
   });
 
-  test('SQ-UI-21 add-parts panel is inert until a P&ID is chosen; placeholders and filter names', async () => {
+  test('SQ-UI-21 add-parts panel: filters are live from the start (no P&ID needed), nothing to add yet; placeholders and filter names', async () => {
+    // UI drift 23 Nov 2026: the P&ID filter is now a scope filter "All Project Spare Parts"; supplier / tag / search are enabled
+    // from the start and the old hint "Select a P&ID above to see its spare parts." is gone (the empty project lists no parts).
     await openQuoteFromList(page, q.quoteNumber);
+    await expect(page.locator('main')).toContainText('0 parts listed', { timeout: 60_000 });      // wait until the (slow) parts query has answered
     await expect(page.getByRole('button', { name: 'Add Selected (0)' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Add All Filtered Parts' })).toBeDisabled();
-    await expect(page.getByPlaceholder('All Suppliers')).toBeDisabled();
-    await expect(page.getByPlaceholder('All Equipment Tags')).toBeDisabled();
-    await expect(page.getByPlaceholder('Search TPS ID, supplier part no, description...')).toBeDisabled();
-    expect(await body()).toContain('Select a P&ID above to see its spare parts.');
-    expect(await body()).toContain('No spare parts added yet.');
+    for (const ph of ['All Project Spare Parts', 'All Suppliers', 'All Equipment Tags', 'Search TPS ID, supplier part no, description, tag...'])
+      await expect(page.getByPlaceholder(ph), ph).toBeEnabled();
+    const text = await body();
+    expect(text).toContain('No spare parts match the current filters.');
+    expect(text).toContain('0 parts listed');
+    expect(text).toContain('No spare parts added yet.');
+    expect(text).not.toContain('Select a P&ID above to see its spare parts.');
   });
 
   test('SQ-UI-22 summary labels and default COO line', async () => {
@@ -239,7 +257,11 @@ test.describe('SQ-UI builder: Custom Selection draft', () => {
     expect(text).toContain('EUR 250.00');
     expect(text).not.toMatch(/Hours/i);                                   // removed 15 Oct
     expect(text).not.toMatch(/Invoice Signed by Authorities/i);           // client country is not Kuwait
-    expect(text).not.toMatch(/Minimum Order Fee/i);                       // no parts → see Q-SQ-12
+    // no parts → no fee charged (Q-SQ-12). UI drift 23 Nov 2026: a hint line "Minimum Order Fee EUR 300.00 applies below EUR 1,000.00 ..." is now always shown,
+    // so the check is on the charge itself (Final Quotation Value stays EUR 250.00), not on the words.
+    expect(text).toMatch(/Final Quotation Value \| EUR 250\.00/);
+    expect(text).toContain('Add approximately EUR 1,000 of spare parts to avoid the minimum-order fee.');
+    expect(text).not.toMatch(/Minimum Order Fee \| EUR 300\.00/);
   });
 
   test('SQ-UI-23 Override dialog: fields, validation, submit, OVERRIDDEN badge, totals', async () => {
@@ -320,7 +342,8 @@ test.describe('SQ-UI builder: Custom Selection draft', () => {
     expect(await body()).toContain('<img src=x onerror=window.__sqxss=1>');
   });
 
-  test('SQ-UI-28 Save Draft: gives feedback (observation — it sent no request and showed nothing)', async () => {
+  test('SQ-UI-28 Save Draft: gives feedback (F-SQ-12: today it sent no request and showed nothing)', async () => {
+    test.fail(true, 'F-SQ-12 Save Draft sends no request and shows no feedback (Q-SQ-28)');
     await openQuoteFromList(page, q.quoteNumber);
     const reqs: string[] = [];
     page.on('request', r => { if (r.url().includes('/api/spare-part-quotes') && r.method() !== 'GET' && r.method() !== 'OPTIONS') reqs.push(r.method() + ' ' + r.url()); });
@@ -328,6 +351,7 @@ test.describe('SQ-UI builder: Custom Selection draft', () => {
     await page.waitForTimeout(2000);
     const toast = await page.locator('[role="status"], [role="alert"], .toast, [class*="toast" i]').count();
     test.info().annotations.push({ type: 'observed', description: `Save Draft → ${reqs.length} write request(s), ${toast} toast/alert element(s)` });
+    expect(reqs.length + toast, 'Save Draft must give feedback (client doc R-28, Q-SQ-28)').toBeGreaterThan(0);
   });
 
   test('SQ-UI-29 changes persist when the user leaves and comes back (autosave)', async ({ request }) => {
@@ -376,7 +400,7 @@ test.describe('SQ-UI builder: Custom Selection draft', () => {
   });
 });
 
-test.describe('SQ-UI builder: Standard basis draft → Customize → Restore (works without parts)', () => {
+test.describe('SQ-UI builder: Standard basis draft → Customize → Restore (works without parts)', { tag: ['@regression', '@spare_quotation'] }, () => {
   const CONFIRM = 'Customising the recommended parts or quantities will change this quotation to "Custom Spare Parts Selection — Based on Two-Year Operating Spares." Continue?';
 
   test('SQ-UI-40 a fresh Two-Year Operating draft is Standard: Customize shown, parts locked, no Add panel, no Restore, no Clear', async ({ request }) => {
@@ -407,9 +431,14 @@ test.describe('SQ-UI builder: Standard basis draft → Customize → Restore (wo
     await dialog().getByRole('button', { name: 'Continue' }).click();
     await page.waitForTimeout(2000);
     const text = await body();
-    expect(text).toContain('Two-Year Operating Spares — Custom Spare Parts Selection');   // as built; document wants two lines (Q-SQ-27)
-    for (const name of ['Restore Recommended Selection', 'Clear Quote', 'Add Selected (0)', 'Add All Filtered Parts', 'Reset Filters', 'Delete Draft'])
+    expect(text).toContain('Custom Spare Parts Selection — Based on Two-Year Operating Spares');   // UI drift 23 Nov 2026: now as the confirmation promised (Q-SQ-27 closed); previously "Two-Year Operating Spares — Custom Spare Parts Selection"
+    // UI drift 23 Nov 2026: a customised PROJECT-WIDE consolidated quote keeps its lines editable in place (qty / price / discount inputs) and offers only
+    // Restore Recommended Selection + Delete Draft - no Clear Quote and no add-parts panel (Add Selected / Add All Filtered / Reset Filters) any more.
+    for (const name of ['Restore Recommended Selection', 'Delete Draft'])
       await expect(page.getByRole('button', { name }).first(), name).toBeVisible();
+    for (const name of ['Clear Quote', 'Add Selected (0)', 'Add All Filtered Parts', 'Reset Filters'])
+      await expect(page.getByRole('button', { name }), name).toHaveCount(0);
+    expect(await page.locator('main input[type=number]').count(), 'editable quantity inputs').toBeGreaterThan(0);
     await expect(page.getByRole('button', { name: /Customi[sz]e This Selection/ })).toHaveCount(0);
     const q = (await api.get(fresh.sparePartQuoteId)).body;
     expect(q.isCustomised).toBe(true);

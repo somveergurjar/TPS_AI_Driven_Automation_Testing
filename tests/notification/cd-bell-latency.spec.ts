@@ -8,7 +8,7 @@ const OUT = process.env.SHD || '.';
 const log = (k: string, v: unknown) => console.log(`NTF7 | ${k} | ${typeof v === 'string' ? v : JSON.stringify(v)}`);
 
 for (const role of ['engineer', 'pd'] as RoleKey[]) {
-  test(`bell latency ${role}`, async ({ browser, request }) => {
+  test(`bell latency ${role}`, { tag: ['@regression', '@notification'] }, async ({ browser, request }) => {
     test.setTimeout(400_000);
     const calls: Array<{ url: string; t0: number; ms?: number; status?: number }> = [];
     const s = await openRoleSession(browser, role, p => {

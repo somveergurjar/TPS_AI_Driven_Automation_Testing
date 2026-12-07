@@ -118,3 +118,5 @@ If navigation fails:
 1. Verify the Document module URL in configuration
 2. Check if the navigation menu structure has changed
 3. Update selectors in `setup.ts` if needed
+
+> **zz probe scripts (moved here 24 Nov 2026):** see [ZZ_SCRIPTS_MOVED.md](ZZ_SCRIPTS_MOVED.md) for what each one covers and its re-run command.

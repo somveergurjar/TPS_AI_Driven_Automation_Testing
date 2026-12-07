@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, TagModuleHelpers, TestDataGenerator, TEST_CONFIG } from './setup';
 
-test.describe('Tag Create, Delete and Persistence Tests', () => {
+test.describe('Tag Create, Delete and Persistence Tests', { tag: ['@regression', '@tag'] }, () => {
   let helpers: TagModuleHelpers;
   // Tracks the prefix created by the currently-running test so afterEach can
   // clean it up even if an earlier assertion throws mid-test — without this,
@@ -22,7 +22,7 @@ test.describe('Tag Create, Delete and Persistence Tests', () => {
     }
   });
 
-  test('TC-10: Verify new tag can be created and appears in the list', async ({ page }) => {
+  test('TC-10: Verify new tag can be created and appears in the list', { tag: '@smoke' }, async ({ page }) => {
     const prefix = TestDataGenerator.generateUniqueTagPrefix('CREATE');
     currentPrefix = prefix;
     const description = TestDataGenerator.generateUniqueTagDescription('Create Test');
@@ -51,7 +51,7 @@ test.describe('Tag Create, Delete and Persistence Tests', () => {
     await helpers.deleteTagByPrefix(prefix);
   });
 
-  test('TC-11: Verify tag deletion removes record and updates count', async ({ page }) => {
+  test('TC-11: Verify tag deletion removes record and updates count', { tag: '@smoke' }, async ({ page }) => {
     const prefix = TestDataGenerator.generateUniqueTagPrefix('DELETE');
     currentPrefix = prefix;
     await helpers.createTag(prefix, 'Delete test tag');

@@ -44,7 +44,7 @@ test.afterAll(async ({ request }) => {
 test.beforeEach(async ({ request }) => { await putPrefs(request, SA(), BASE); });
 
 // ───────────────────────────── FUNCTIONAL / POSITIVE ─────────────────────────────
-test.describe('A. Functional and positive', () => {
+test.describe('A. Functional and positive', { tag: ['@regression', '@notification'] }, () => {
   test('NT-PAPI-01 GET returns exactly the two booleans as JSON', async ({ request }) => {
     const r = await getPrefs(request, SA());
     expect(r.status).toBe(200);
@@ -62,7 +62,7 @@ test.describe('A. Functional and positive', () => {
     }
   });
 
-  test('NT-PAPI-03 PUT accepts all four combinations (204, empty body) and GET reflects each', async ({ request }) => {
+  test('NT-PAPI-03 PUT accepts all four combinations (204, empty body) and GET reflects each', { tag: '@smoke' }, async ({ request }) => {
     for (const [e, w] of [[true, true], [true, false], [false, true], [false, false]] as const) {
       const p = await putPrefs(request, SA(), { emailNotificationsEnabled: e, webAlertsEnabled: w });
       expect(p.status, `PUT ${e}/${w}`).toBe(204);
@@ -132,7 +132,7 @@ test.describe('A. Functional and positive', () => {
   });
 });
 
-test.describe('A2. Who actually holds the 3-day reminder items (N10 recipients, rule D1)', () => {
+test.describe('A2. Who actually holds the 3-day reminder items (N10 recipients, rule D1)', { tag: ['@regression', '@notification'] }, () => {
   test('NT-PN10-01 reminder items exist only in the lists of the assigned Engineer and Director of the drawing\'s project', async ({ request }) => {
     const out: string[] = [];
     let saItems = 0;
@@ -153,7 +153,7 @@ test.describe('A2. Who actually holds the 3-day reminder items (N10 recipients, 
 });
 
 // ───────────────────────────── NEGATIVE / VALIDATION ─────────────────────────────
-test.describe('B. Negative and validation', () => {
+test.describe('B. Negative and validation', { tag: ['@regression', '@notification'] }, () => {
   const bad: Array<[string, unknown]> = [
     ['string "true"', 'true'], ['string "false"', 'false'], ['number 1', 1], ['number 0', 0], ['number 2', 2], ['number -1', -1],
     ['null', null], ['empty string', ''], ['string "yes"', 'yes'], ['array', [true]], ['object', { a: true }], ['float 0.5', 0.5],
@@ -255,7 +255,7 @@ test.describe('B. Negative and validation', () => {
 });
 
 // ───────────────────────────── SECURITY ─────────────────────────────
-test.describe('C. Security', () => {
+test.describe('C. Security', { tag: ['@regression', '@notification'] }, () => {
   test('NT-PSEC-01 no token → 401 for GET and PUT', async ({ request }) => {
     expect((await raw(request, 'GET', PREFS_URL)).status).toBe(401);
     expect((await raw(request, 'PUT', PREFS_URL, { ct: 'application/json', body: JSON.stringify(BASE) })).status).toBe(401);
@@ -360,7 +360,7 @@ test.describe('C. Security', () => {
 });
 
 // ───────────────────────────── EDGE / CONCURRENCY ─────────────────────────────
-test.describe('D. Edge and concurrency', () => {
+test.describe('D. Edge and concurrency', { tag: ['@regression', '@notification'] }, () => {
   test('NT-PEDGE-01 twenty parallel conflicting PUTs: no 5xx, final state is exactly one of the sent pairs', async ({ request }) => {
     const A: Prefs = { emailNotificationsEnabled: true, webAlertsEnabled: false };
     const B: Prefs = { emailNotificationsEnabled: false, webAlertsEnabled: true };

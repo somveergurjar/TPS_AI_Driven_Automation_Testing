@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { EquipmentModuleHelpers, SELECTORS } from './setup';
 
-test.describe('Equipment Module - Page Load and Basic UI', () => {
+test.describe('Equipment Module - Page Load and Basic UI', { tag: ['@regression', '@equipment'] }, () => {
   let helper: EquipmentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -14,14 +14,14 @@ test.describe('Equipment Module - Page Load and Basic UI', () => {
   });
 
   // TC_EQ_LIST_001
-  test('TC_EQ_LIST_001 – Equipment page loads successfully', async ({ page }) => {
+  test('TC_EQ_LIST_001 – Equipment page loads successfully', { tag: '@smoke' }, async ({ page }) => {
     await expect(page).toHaveURL(/.*equipment.*/);
     await expect(page.locator(SELECTORS.pageHeader)).toBeVisible();
     await expect(page.locator('body')).not.toHaveClass(/error|crash/);
   });
 
   // TC_EQ_LIST_002
-  test('TC_EQ_LIST_002 – Equipment grid loads properly with rows and columns', async ({ page }) => {
+  test('TC_EQ_LIST_002 – Equipment grid loads properly with rows and columns', { tag: '@smoke' }, async ({ page }) => {
     await helper.waitForEquipmentGrid();
     await expect(page.locator(SELECTORS.equipmentTable)).toBeVisible();
     // Row count can legitimately be 0 on an empty environment, so verify the

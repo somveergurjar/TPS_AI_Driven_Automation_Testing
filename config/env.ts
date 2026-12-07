@@ -44,6 +44,42 @@ export const ENV = {
     accessibleRevision: parseInt(process.env.CLIENT2_REVISION ?? '3'), // Rev 3 by default
   },
 
+  // Every test account in one place. Missing variables resolve to '' — use hasCreds(role).
+  // Specs should read credentials from here (or call loginAs), never from process.env.
+  roles: {
+    superAdmin:   { email: process.env.USER_EMAIL         ?? '', password: process.env.USER_PASSWORD         ?? '' },
+    engineer:     { email: process.env.ENGINEER_EMAIL     ?? '', password: process.env.ENGINEER_PASSWORD     ?? '' },
+    pd:           { email: process.env.PD_EMAIL           ?? '', password: process.env.PD_PASSWORD           ?? '' },
+    clientAdmin:  { email: process.env.CLIENT_ADMIN_EMAIL ?? '', password: process.env.CLIENT_ADMIN_PASSWORD ?? '' },
+    external:     { email: process.env.EXTERNAL_EMAIL     ?? '', password: process.env.EXTERNAL_PASSWORD     ?? '' },
+    affiliate:    { email: process.env.AFFILIATE_EMAIL    ?? '', password: process.env.AFFILIATE_PASSWORD    ?? '' },
+    epc:          { email: process.env.EPC_EMAIL          ?? '', password: process.env.EPC_PASSWORD          ?? '' },
+    installation: { email: process.env.INSTALLATION_EMAIL ?? '', password: process.env.INSTALLATION_PASSWORD ?? '' },
+    workshop:     { email: process.env.WORKSHOP_EMAIL     ?? '', password: process.env.WORKSHOP_PASSWORD     ?? '' },
+    globalAgent:  { email: process.env.GLOBAL_AGENT_EMAIL ?? '', password: process.env.GLOBAL_AGENT_PASSWORD ?? '' },
+    partner:      { email: process.env.PARTNER_EMAIL      ?? '', password: process.env.PARTNER_PASSWORD      ?? '' },
+    expert:       { email: process.env.EXPERT_EMAIL       ?? '', password: process.env.EXPERT_PASSWORD       ?? '' },
+    plantOwner:   { email: process.env.PLANT_OWNER_EMAIL  ?? '', password: process.env.PLANT_OWNER_PASSWORD  ?? '' },
+  },
+
+  // Selectors of the login form (identical in every module).
+  loginSelectors: {
+    emailInput:    'input[type="email"]',
+    passwordInput: 'input[type="password"]',
+    loginButton:   'button:has-text("Continue to Verification")',
+  },
+
+  // Backend API (dev). Override with API_URL.
+  apiUrl: process.env.API_URL ?? 'https://tps-api-development-bmcjbhcma3e7ecaq.southeastasia-01.azurewebsites.net',
+
+  // The ONE project event-generating tests may create or change data on. When the designated
+  // project moves, change it here (or set TEST_PROJECT_ID / _NUMBER / _NAME in .env) — nowhere else.
+  testProject: {
+    id:     parseInt(process.env.TEST_PROJECT_ID ?? '43'),
+    number: process.env.TEST_PROJECT_NUMBER ?? '2609-01',
+    name:   process.env.TEST_PROJECT_NAME   ?? "SG_INSURE'S_AUTOMATION",
+  },
+
   timeouts: {
     navigation: parseInt(process.env.TIMEOUT_NAVIGATION ?? '30000'),
     element:    parseInt(process.env.TIMEOUT_ELEMENT    ?? '15000'),
@@ -57,5 +93,10 @@ export const ENV = {
     dashboard:    `${base}/dashboard`,
     globalSearch: `${base}/global-search`,
     client:       `${base}/client`,
+    users:        `${base}/users`,
+    plantOwners:  `${base}/plant-owners`,
+    externals:    `${base}/externals`,
+    projects:     `${base}/projects`,
+    expertCategories: `${base}/expert-categories`,
   },
 } as const;

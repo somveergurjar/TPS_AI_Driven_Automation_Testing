@@ -17,8 +17,8 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, SELECTORS } from './setup';
 
-test.describe('Controlled Drawings — Project-level Equipment Linking (Point 25)', () => {
-  test('TC_CTRLDWG_P25_001 – Equipment selected at creation on a single-system Project-level drawing persists to Linked Objects', async ({ page }) => {
+test.describe('Controlled Drawings — Project-level Equipment Linking (Point 25)', { tag: ['@regression', '@controlled_drawings'] }, () => {
+  test('TC_CTRLDWG_P25_001 – Equipment selected at creation on a single-system Project-level drawing persists to Linked Objects', { tag: '@smoke' }, async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();
     await helpers.openProjectBySearchTerm('GLOBALSEARCH_VISIBILITY');

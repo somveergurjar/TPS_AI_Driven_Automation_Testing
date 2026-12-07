@@ -105,7 +105,7 @@ async function readSelectOptionTexts(page: import('@playwright/test').Page, labe
   return allTexts.map(t => t.trim()).filter(t => t && !/^select /i.test(t));
 }
 
-test.describe('Document Module - Updation: Category to Document Type Cascade', () => {
+test.describe('Document Module - Updation: Category to Document Type Cascade', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

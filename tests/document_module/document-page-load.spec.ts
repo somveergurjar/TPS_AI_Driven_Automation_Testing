@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DocumentModuleHelpers, SELECTORS, TEST_CONFIG } from './setup';
 
-test.describe('Document Module - Page Load and Basic UI', () => {
+test.describe('Document Module - Page Load and Basic UI', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -10,7 +10,7 @@ test.describe('Document Module - Page Load and Basic UI', () => {
     await helper.navigateToDocumentModule();
   });
 
-  test('1.1. Document Page Loads Successfully', async ({ page }) => {
+  test('1.1. Document Page Loads Successfully', { tag: '@smoke' }, async ({ page }) => {
     // Verify we're on the document page
     await expect(page).toHaveURL(/.*document.*/);
 
@@ -109,7 +109,7 @@ test.describe('Document Module - Page Load and Basic UI', () => {
     await expect(newButton).not.toHaveClass(/error|broken/);
   });
 
-  test('1.7. Rows Load Correctly in Document List', async ({ page }) => {
+  test('1.7. Rows Load Correctly in Document List', { tag: '@smoke' }, async ({ page }) => {
     await helper.waitForDocumentGrid();
 
     const rows = page.locator(SELECTORS.documentTableRows);

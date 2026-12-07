@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, ClientModuleHelpers, TestDataGenerator, findRowByExactText } from './setup';
 
-test.describe('Client Edit Tests', () => {
+test.describe('Client Edit Tests', { tag: ['@regression', '@client'] }, () => {
   let helpers: ClientModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -89,7 +89,7 @@ test.describe('Client Edit Tests', () => {
   });
 
   // ── AC-10 ──────────────────────────────────────────────────────────────────
-  test('TC-CL-33: Verify updating Client Name saves successfully and reflects in listing', async ({ page }) => {
+  test('TC-CL-33: Verify updating Client Name saves successfully and reflects in listing', { tag: '@smoke' }, async ({ page }) => {
     test.setTimeout(90000);
     const originalName = await helpers.createClient('EDITUPD');
     const updatedName  = `UPDATED-${Date.now()}`;

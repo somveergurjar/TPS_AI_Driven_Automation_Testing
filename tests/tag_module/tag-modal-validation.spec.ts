@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, TagModuleHelpers } from './setup';
 
-test.describe('Tag Modal and Validation Tests', () => {
+test.describe('Tag Modal and Validation Tests', { tag: ['@regression', '@tag'] }, () => {
   let helpers: TagModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -10,7 +10,7 @@ test.describe('Tag Modal and Validation Tests', () => {
     await helpers.navigateToTagModule();
   });
 
-  test('TC-06: Verify New Tag modal opens and contains required fields', async ({ page }) => {
+  test('TC-06: Verify New Tag modal opens and contains required fields', { tag: '@smoke' }, async ({ page }) => {
     await helpers.openNewTagModal();
 
     await expect(page.locator(SELECTORS.newTagModal)).toBeVisible();

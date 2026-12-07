@@ -5,7 +5,7 @@
 // Actor = Super Admin (not assigned to the project, so it must receive nothing). Observers with a readable bell: VOLVO USER'S (PE),
 // KYLE CHAPS (PD), JIMMY ANDERSON (Affiliate, unrelated). The "other" TPS user is AUTOMATION TESTING USERS TPS ENGINEER CRUD (its bell
 // cannot be read — no working login). Final state is ALWAYS restored: PE = VOLVO USER'S, PD = KYLE CHAPS.
-import { test, Page, Browser } from '@playwright/test';
+import { test, expect, Page, Browser } from '@playwright/test';
 import fs from 'fs';
 import { ControlledDrawingsHelpers } from '../controlled_drawings_module/setup';
 import { API, RoleKey, TEST_PROJECT, authHeaders, openRoleSession, getNotifications } from './helpers';
@@ -16,7 +16,7 @@ const OTHER = /AUTOMATION TESTING USERS TPS ENGINEER CRUD/i;
 const results: Array<Record<string, unknown>> = [];
 type Item = { notificationId: number; type: string; message: string; createdAt: string };
 
-test('CD N3 personnel change alerts', async ({ browser, request }) => {
+test('CD N3 personnel change alerts', { tag: ['@regression', '@notification'] }, async ({ browser, request }) => {
   test.setTimeout(2_400_000);
   const roles: RoleKey[] = ['superAdmin', 'engineer', 'pd', 'affiliate'];
   const s: Partial<Record<RoleKey, { page: Page; token: string; close: () => Promise<void> }>> = {};
@@ -136,4 +136,13 @@ test('CD N3 personnel change alerts', async ({ browser, request }) => {
     fs.writeFileSync(`${OUT}/cd_n3_result.json`, JSON.stringify(results, null, 2));
     for (const r of roles) await s[r]?.close().catch(() => {});
   }
+  // Real assertions on every recorded verdict. OBSERVE rows are rules the client has not decided (Q25 second PE/PD, D20 wording): annotated, not asserted.
+  for (const r of results) {
+    if (r.verdict === 'OBSERVE') { test.info().annotations.push({ type: 'observe (client rule open)', description: `${r.id}: ${r.what}` }); continue; }
+    expect.soft(r.verdict, `${r.id} ${r.what} :: ${String(r.note).slice(0, 600)}`).toBe('PASS');
+  }
+  const ran = results.map(r => r.id);
+  const wanted = process.env.N3_ONLY ? process.env.N3_ONLY.split(',') : ['N3-01', 'N3-02', 'N3-03', 'N3-04', 'N3-07', 'N3-08', 'N3-09'];
+  for (const id of wanted) expect.soft(ran, `${id} must have run`).toContain(id);
+  expect.soft(ran, 'personnel must be restored').toContain('CLEANUP');
 });

@@ -4,7 +4,8 @@
 //  - Duplicate revision for the same Drawing Number: not allowed
 //  - Same title + type + category + scope + linked object: STRONGER warning
 // Runs once per role (TPS Engineer, Super Admin). Results are printed as "P148 | <role> | <case> | PASS/FAIL | detail".
-import { test, Page } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
+import { ENV } from '../../config/env';
 import { ControlledDrawingsHelpers, SELECTORS, TEST_CONFIG } from './setup';
 
 test.setTimeout(420000);
@@ -14,8 +15,11 @@ const ROLES = [
   { name: 'Super Admin', creds: TEST_CONFIG.credentials },
 ];
 
-const res = (role: string, c: string, ok: boolean | null, d: string) =>
+// Logs the verdict line AND asserts it (soft: every case is checked, one failure does not hide the rest).
+const res = (role: string, c: string, ok: boolean | null, d: string) => {
   console.log(`P148 | ${role} | ${c} | ${ok === null ? 'INFO' : ok ? 'PASS' : 'FAIL'} | ${d}`);
+  if (ok !== null) expect.soft(ok, `P148 | ${role} | ${c} | ${d}`).toBe(true);
+};
 
 async function bodyText(page: Page) { return (await page.locator('body').innerText()).replace(/\n+/g, ' | '); }
 
@@ -54,11 +58,11 @@ async function listRows(page: Page, titleFragment: string) {
 }
 
 for (const role of ROLES) {
-  test(`P148 duplicate drawing rules – ${role.name}`, async ({ page }) => {
+  test(`P148 duplicate drawing rules – ${role.name}`, { tag: ['@regression', '@controlled_drawings'] }, async ({ page }) => {
     const R = role.name;
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login(role.creds.email, role.creds.password);
-    await helpers.openProjectBySearchTerm('2609-01');
+    await helpers.openProjectBySearchTerm(ENV.testProject.number);
     await helpers.openProjectDrawingsTab();
     const seed = Date.now().toString().slice(-6);
     const T1 = `P148 ${R === 'Super Admin' ? 'SA' : 'ENG'} BASE ${seed}`;

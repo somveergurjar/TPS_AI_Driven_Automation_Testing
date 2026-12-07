@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, CONTROLLED_DRAWINGS_TEST_BED } from './setup';
 
-test.describe('Controlled Drawings — Blank Linked To when no other links (Point 2)', () => {
+test.describe('Controlled Drawings — Blank Linked To when no other links (Point 2)', { tag: ['@regression', '@controlled_drawings'] }, () => {
   test('TC_CTRLDWG_P02_001 – A system-scope drawing with no other links shows a blank "Linked To" field, not a placeholder value', async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();

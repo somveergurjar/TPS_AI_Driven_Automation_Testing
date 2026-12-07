@@ -42,7 +42,7 @@ async function openDocumentByExactName(page: import('@playwright/test').Page, he
   await page.waitForTimeout(1200);
 }
 
-test.describe('Document Module - Updation: Delete Supporting File in Edit Mode', () => {
+test.describe('Document Module - Updation: Delete Supporting File in Edit Mode', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -62,7 +62,7 @@ test.describe('Document Module - Updation: Delete Supporting File in Edit Mode',
       await helper.navigateToNewDocument();
       await page.waitForTimeout(600);
 
-      const nameInput = page.locator('input[type="text"]:not([disabled])').first();
+      const nameInput = page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first();
       await nameInput.fill(docName);
       await nativeSelectByLabel(page, 'Category').selectOption({ label: 'Technical / Process' });
       await page.waitForTimeout(300);

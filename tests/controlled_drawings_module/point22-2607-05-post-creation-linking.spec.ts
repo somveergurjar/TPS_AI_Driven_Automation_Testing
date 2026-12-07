@@ -14,7 +14,7 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, SELECTORS } from './setup';
 
-test.describe('Controlled Drawings — Post-creation System linking in 2607-05 (Point 22)', () => {
+test.describe('Controlled Drawings — Post-creation System linking in 2607-05 (Point 22)', { tag: ['@regression', '@controlled_drawings'] }, () => {
   test('TC_CTRLDWG_P22_2607-05_001 – A System can be linked to an existing drawing after creation, via Linked Systems Edit', async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();

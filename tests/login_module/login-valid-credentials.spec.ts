@@ -10,7 +10,7 @@ import { LoginLocators } from '../../locators/loginLocators';
  * Tests successful login flows for Super Admin and Client/Affiliate credentials.
  * Each test covers the happy path: valid credentials → redirect away from /login → authenticated state.
  */
-test.describe('Login Module — Valid Login Scenarios', () => {
+test.describe('Login Module — Valid Login Scenarios', { tag: ['@regression', '@login'] }, () => {
   const timeouts = {
     navigation: ENV.timeouts.navigation,
     element: ENV.timeouts.element,
@@ -28,7 +28,7 @@ test.describe('Login Module — Valid Login Scenarios', () => {
    * - Dashboard/authenticated area loads successfully
    * - No login error message appears
    */
-  test('TC_LOGIN_001 – Valid login with Super Admin credentials redirects to dashboard', async ({ page, context }) => {
+  test('TC_LOGIN_001 – Valid login with Super Admin credentials redirects to dashboard', { tag: '@smoke' }, async ({ page, context }) => {
     test.setTimeout(60_000);
 
     // Step 1: Navigate to login page
@@ -103,7 +103,7 @@ test.describe('Login Module — Valid Login Scenarios', () => {
    * - Browser session establishes successfully
    * - Subsequent navigation within app works (no re-login required)
    */
-  test('TC_LOGIN_002 – Valid login with Client/Affiliate credentials authenticates user successfully', async ({ page, context }) => {
+  test('TC_LOGIN_002 – Valid login with Client/Affiliate credentials authenticates user successfully', { tag: '@smoke' }, async ({ page, context }) => {
     test.setTimeout(60_000);
 
     // Step 1: Navigate to login page

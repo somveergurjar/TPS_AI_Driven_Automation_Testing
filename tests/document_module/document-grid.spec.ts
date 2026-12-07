@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DocumentModuleHelpers, SELECTORS } from './setup';
 
-test.describe('Document Module - Grid and Pagination', () => {
+test.describe('Document Module - Grid and Pagination', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

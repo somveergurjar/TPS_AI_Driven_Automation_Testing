@@ -1,23 +1,22 @@
 import { Page, APIRequestContext, Browser } from '@playwright/test';
-import { TEST_CONFIG, SELECTORS } from '../controlled_drawings_module/setup';
+import { ENV } from '../../config/env';
+import { performLogin } from '../support/loginFlow';
 
 /** Backend base URL (dev). Override with NOTIF_API_URL. */
-export const API =
-  process.env.NOTIF_API_URL ??
-  'https://tps-api-development-bmcjbhcma3e7ecaq.southeastasia-01.azurewebsites.net';
+export const API = process.env.NOTIF_API_URL ?? ENV.apiUrl;
 
 export type RoleKey = 'superAdmin' | 'engineer' | 'clientAdmin' | 'external' | 'affiliate' | 'epc' | 'installation' | 'pd';
 
-/** Credentials come from .env only — nothing is hardcoded. */
+/** Credentials come from .env via ENV.roles — nothing is hardcoded. */
 export const ROLE_USERS: Record<RoleKey, { email: string; password: string }> = {
-  superAdmin:  { email: process.env.USER_EMAIL ?? '',         password: process.env.USER_PASSWORD ?? '' },
-  engineer:    { email: process.env.ENGINEER_EMAIL ?? '',     password: process.env.ENGINEER_PASSWORD ?? '' },
-  clientAdmin: { email: process.env.CLIENT_ADMIN_EMAIL ?? '', password: process.env.CLIENT_ADMIN_PASSWORD ?? '' },
-  external:    { email: process.env.EXTERNAL_EMAIL ?? '',     password: process.env.EXTERNAL_PASSWORD ?? '' },
-  affiliate:   { email: process.env.AFFILIATE_EMAIL ?? '',    password: process.env.AFFILIATE_PASSWORD ?? '' },
-  epc:          { email: process.env.EPC_EMAIL ?? '',          password: process.env.EPC_PASSWORD ?? '' },
-  installation:{ email: process.env.INSTALLATION_EMAIL ?? '',  password: process.env.INSTALLATION_PASSWORD ?? '' },
-  pd:          { email: process.env.PD_EMAIL ?? '',            password: process.env.PD_PASSWORD ?? '' },
+  superAdmin:   ENV.roles.superAdmin,
+  engineer:     ENV.roles.engineer,
+  clientAdmin:  ENV.roles.clientAdmin,
+  external:     ENV.roles.external,
+  affiliate:    ENV.roles.affiliate,
+  epc:          ENV.roles.epc,
+  installation: ENV.roles.installation,
+  pd:           ENV.roles.pd,
 };
 
 export const hasCreds = (r: RoleKey) => !!ROLE_USERS[r].email && !!ROLE_USERS[r].password;
@@ -43,12 +42,7 @@ export async function loginAndCaptureToken(page: Page, email: string, password: 
       if (a && !token) token = a;
     }
   });
-  await page.context().clearCookies();
-  await page.goto(TEST_CONFIG.loginUrl, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector(SELECTORS.emailInput, { timeout: 60_000 });
-  await page.fill(SELECTORS.emailInput, email);
-  await page.fill(SELECTORS.passwordInput, password);
-  await page.click(SELECTORS.loginButton);
+  await performLogin(page, { email, password, selectorTimeout: 60_000 });
   await page.waitForURL(u => !u.href.includes('/login'), { timeout: 45_000 });
   await page.waitForTimeout(3_000);
   return token;
@@ -108,6 +102,6 @@ export const PANEL_TITLE = /^notifications$/i;
 
 /** The only project event-generating tests may touch (user decision 2026-10-22). Override with NOTIF_PROJECT_* if it moves. */
 export const TEST_PROJECT = {
-  number: process.env.NOTIF_PROJECT_NUMBER ?? '2609-01',
-  name:   process.env.NOTIF_PROJECT_NAME   ?? "SG_INSURE'S_AUTOMATION",
+  number: process.env.NOTIF_PROJECT_NUMBER ?? ENV.testProject.number,
+  name:   process.env.NOTIF_PROJECT_NAME   ?? ENV.testProject.name,
 };

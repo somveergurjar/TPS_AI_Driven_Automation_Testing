@@ -4,9 +4,10 @@
 // Reuses "Automation Testing External CRUD" and "Automation Testing Project".
 
 import { test, expect } from '@playwright/test';
-import { ExternalModuleHelpers, SELECTORS, NAMES, TEMP_PASSWORD } from './setup';
+import { ENV } from '../../config/env';
+import { ExternalModuleHelpers, TEST_CONFIG, SELECTORS, NAMES, TEMP_PASSWORD } from './setup';
 
-test.describe('External Module - Integration Test Cases', () => {
+test.describe('External Module - Integration Test Cases', { tag: ['@regression', '@external'] }, () => {
   let helper: ExternalModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -105,7 +106,7 @@ test.describe('External Module - Integration Test Cases', () => {
   // TC_EXT_044
   test('TC_EXT_044 – Verify an External Organisation Appears as an Eligible Link Option in Project Creation Step 2', async ({ page }) => {
     test.setTimeout(60_000);
-    await page.goto('https://dev.liveaccess.ai/projects', { waitUntil: 'domcontentloaded' });
+    await page.goto(TEST_CONFIG.projectsUrl, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1000);
 
     const createBtn = page.locator(SELECTORS.createProjectButton).first();
@@ -146,7 +147,7 @@ test.describe('External Module - Integration Test Cases', () => {
   // TC_EXT_045
   test('TC_EXT_045 – Verify Linked External Users Appear as Eligible in Step 3 of Project Creation', async ({ page }) => {
     test.setTimeout(60_000);
-    await page.goto('https://dev.liveaccess.ai/projects', { waitUntil: 'domcontentloaded' });
+    await page.goto(TEST_CONFIG.projectsUrl, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1000);
     const createBtn = page.locator(SELECTORS.createProjectButton).first();
     if ((await createBtn.count()) === 0) test.skip(true, 'Create Project entry point not found');
@@ -187,7 +188,7 @@ test.describe('External Module - Integration Test Cases', () => {
     await page.waitForTimeout(1000);
 
     const newPage = await context.newPage();
-    await newPage.goto('https://dev.liveaccess.ai/login', { waitUntil: 'domcontentloaded' });
+    await newPage.goto(TEST_CONFIG.loginUrl, { waitUntil: 'domcontentloaded' });
     await newPage.fill(SELECTORS.emailInput, created.email);
     await newPage.fill(SELECTORS.passwordInput, tempPassword);
     await newPage.click(SELECTORS.loginButton);
@@ -201,7 +202,7 @@ test.describe('External Module - Integration Test Cases', () => {
       return;
     }
 
-    await newPage.goto('https://dev.liveaccess.ai/global-search', { waitUntil: 'domcontentloaded' }).catch(() => {});
+    await newPage.goto(ENV.urls.globalSearch, { waitUntil: 'domcontentloaded' }).catch(() => {});
     await newPage.waitForTimeout(1500);
     const bodyText = await newPage.evaluate(() => document.body.innerText);
     expect(bodyText).not.toMatch(/T2 Master Data|T3/i);

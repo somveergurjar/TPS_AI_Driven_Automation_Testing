@@ -667,3 +667,321 @@ User decisions: **build the data myself**; **issuing on 2609-01 allowed** (clien
 Findings while seeding: the **Add Equipment** dialog needs an Item Family **and** a Tag Prefix; no master equipment had both (only 22 equipment carry a family, none a prefix) and the Equipment screen has no Tag Prefix field, so prefixes can only arrive through the bulk endpoint. Editing shared equipment E00016/E00017 was deliberately **not** done: the edit dialog warns that systems already released raise engineer-review items.
 
 Leftover QA records (safe to delete): spare parts S01035–S01039; equipment E11768/E11769 (E11766/E11767 and S01035-link experiments earlier); systems 2609-01-P21 and P22 (areas 010/020), area 030 on P12; quotes listed in section 11.
+
+---
+
+## Retest of the 28 Oct bug report (3 Nov 2026)
+
+Specs: `sq-retest-bug-report.spec.ts` (API, red test = still open), `zz-retest-ui.spec.ts`, `zz-retest-ui2.spec.ts` (UI). Environment dev, project 2609-01. Roles: Super Admin, TPS Engineer.
+
+| Id | Result | Evidence |
+|---|---|---|
+| B-01 | Fixed | Edit without reason 400; with reason 200 and audit row "Override Line Pricing"; UI shows "Price override ... REASON (REQUIRED)" dialog |
+| B-02 | **Not fixed (partly)** | -5, 150, -10, `{}` now 400; price 1e12 still **HTTP 500** (1e9 is a clean 400 "between 0 and 1,000,000") |
+| B-03 | Fixed | Standard price edit 400, line unchanged |
+| B-04 | Fixed | Summary reads "Less Discount (50.0%)" |
+| G-01 | Not verifiable as intended | Typed price on unpriced part goes to PendingTpsReview, but so does every other quote (see NEW-1) |
+| G-02 | **Not fixed** | "PRICE MISSING" badge now shows, but on every line incl. priced parts; API has no marker field |
+| G-03 | Fixed | 400 "Cannot issue a quote with no spare part lines." |
+| I-01 | Fixed | PQ1439: override/add charge/add line/customise/clear/qty/price/remove all 400 or no change; total stays 6.00 |
+| I-02 | Fixed | Second issue 400; issue and expiry dates unchanged |
+| D-01 | Fixed | qty 0, -1, 1e9 all 400 |
+| D-02 | **Not fixed** | Strategic loads S01036 and S01039 with qty 0 (needs client rule) |
+| D-03 | Fixed | unrelated P&ID, unknown P&ID, unknown part all 400 |
+| D-04 | Fixed | tags on eligible parts and on quote lines (PDF not rechecked) |
+| E-01 | Fixed (limited) | Engineer sees 27 quotes, all 2609-01, 0 customer drafts; whether he is assigned on other projects not checked |
+| E-02 | **Not fixed** | Engineer can add line (200), add charge (200), delete (204) on a Super Admin draft |
+| E-03 | Partly | "Issue Quote" and "Create Revision" now audited; Withdraw not exercised |
+| E-04 | Fixed | Engineer sees his own override row |
+| M-01 | Not tested | no mailbox access |
+| T-01/T-02 | Fixed | after deleting 2 lines the boxes are untickable only for the 3 remaining parts and Add All Filtered is enabled |
+| T-04 | **Not fixed (changed)** | Add stays enabled for 0 and -5, no message; clicking with -5 saved Freight 5.00 (sign dropped) with no toast |
+| T-05 | **Not fixed** | field still accepts 0001, 5e2, -5 |
+| T-06 | Fixed | -5, 0, 1e12 all 400 |
+| T-07 | Fixed | negative price/discount 400 |
+| T-08 | Fixed | 6 x 77.09 at 99.9%: net value 0.46, discount 462.08 |
+| T-03 | Open, needs client | fee follows after-discount value (750.00 -> fee 300.00) |
+| T-09 | Fixed | "EUR 3,000.00" |
+| T-10 | Fixed | no "—" line on the part row |
+| **NEW-1** | **New defect, High** | `masterListPricePerUnit` is null on every quote line although the master price exists (S01035 = 100.00). Every line shows PRICE MISSING and **every Generate now ends in PendingTpsReview**, so no quote can be issued (PQ1482-1484, PQ1506 are stuck Pending and cannot be deleted) |
+
+### Retest 3 Nov 2026 - verified through the frontend UI
+
+Specs: `sq-retest-bug-report-ui.spec.ts`, `-ui2.spec.ts`, `-ui3.spec.ts` (type/click in the builder, read dialogs, toasts and the saved values after a page reload; the API only creates the starting draft). Evidence PNGs are kept outside the repo.
+
+| Id | UI result | What the screen does |
+|---|---|---|
+| B-01 | Fixed | Typing a price or discount opens "Price override / Discount override ... REASON (REQUIRED)"; Save with a reason keeps it (77 x 2 -> subtotal 154.00). After Cancel the box still shows the unsaved 77 (cosmetic) |
+| B-02 / T-07 | Fixed, poor message | -5, 1,000,000,000,000, 2,000,000, discount 150 and -2: dialog stays open, red toast "Failed to update pricing." (no reason why), nothing saved after reload. 55 saves normally |
+| B-03 | **Not fixed** | Standard draft says "locked" but both boxes (price, discount) are enabled and open the override dialog; the save is refused with "Failed to update pricing." and nothing changes |
+| B-04 | Fixed | "Less Discount (50.0%) (EUR 750.00)" |
+| G-01 | Inconclusive | Engineer typed price 5 on unpriced S01038 (line then shows PRICE MISSING 5.00) and Generate -> PendingTpsReview (PQ1559). Same result for priced quotes (NEW-1) |
+| G-02 | **Not fixed** | PRICE MISSING badge appears on priced and unpriced lines alike |
+| G-03 | **Not fixed (message)** | Generate on an empty quote shows only "Failed to issue quote." (server now answers 400 with a clear text, UI does not show it) |
+| I-01 / I-02 | Fixed | Issued PQ1439 shows only Export PDF, Create Corrective Revision, Withdraw; no Override links, Add Charge, Add Spare Parts, Clear, Generate or line boxes |
+| D-01 | Fixed (UI) | Qty box cannot be emptied, ignores "-" and "."; 0 and negative cannot be entered. The picker has no quantity field. Upper limit not verified |
+| D-02 | **Not fixed** | Strategic Standard draft still lists S01036 and S01039 with QTY 0 on every P&ID |
+| D-04 | Fixed | tag (010-ABV10) shown on each line |
+| E-01 | Fixed | Engineer list: 24 rows, only 2609-01, no CLIENT drafts |
+| E-02 | **Not fixed** | Engineer on a Super Admin draft: Delete Draft, Clear Quote, Generate enabled; adding Freight 3.00 succeeded |
+| E-03 / E-04 | Fixed except Withdraw | Audit Log filtered to Spare Part Quotes shows ISSUE QUOTE, CREATE REVISION, OVERRIDE LINE PRICING, OVERRIDE CHARGE LINE for Engineer and Super Admin; Withdraw not exercised |
+| T-01 / T-02 | Fixed | after deleting 2 lines their checkboxes are enabled again and Add All Filtered is enabled |
+| T-04 | **Not fixed** | Add enabled for 0 (click does nothing, no message) and for -5 (saved as Freight EUR 5.00, sign dropped, no message) |
+| T-05 | **Not fixed** | 0001 saved as 1.00, 5e2 saved as 500.00 |
+| T-09 / T-10 | Fixed | "EUR 1,500.00"; no "—" on the part row |
+| NEW-1 | Confirmed in UI | every line shows PRICE MISSING and Generate ends in PendingTpsReview |
+
+### Retest 4 Nov 2026 (API + frontend)
+
+Specs: `sq-retest-bug-report.spec.ts` (run with `SQ_ALLOW_ISSUE=1`), `sq-retest-bug-report-ui*.spec.ts`, `zz-retest-issue-4nov.spec.ts` (issues PQ1595 and PQ1596 on 2609-01), `zz-retest-charge-withdraw-4nov.spec.ts` (withdrew PQ1596).
+
+| Id | Result | Evidence |
+|---|---|---|
+| NEW-1 | Fixed | masterListPricePerUnit reaches the line (100 / 250.5 / 45.25); a priced Engineer quote Generates to **Issued** (PQ1595) |
+| B-01, B-04, D-01, D-03, D-04, E-04, T-06, T-07, T-08, T-09, T-10 | Fixed | unchanged from 3 Nov; T-08 net value 0.46, discount 462.08; tag 030-ABV10 on eligible parts and lines |
+| B-02 | **Not fixed (partly)** | price 1e12 still HTTP 500 and in the UI only "Failed to update pricing."; -5, 2,000,000, discount 150 / -2 show a clear message ("List price must be between 0 and 1,000,000.", "Discount must be between 0 and 100.") |
+| B-03 | Fixed | Standard draft lines have no editable boxes; API 400, isCustomised false |
+| G-01 | **Not fixed (partly)** | unpriced part with typed price 5 -> PendingTpsReview (fixed); priced part with 100% discount (net 0.00) is still Issued (PQ1596) |
+| G-02 | Fixed (UI) | PRICE MISSING badge only on the unpriced line S01038; the API still has no marker field |
+| G-03 | Fixed | API 400 and the screen shows "Cannot issue a quote with no spare part lines." |
+| I-01 / I-02 | Fixed | fresh Issued PQ1595: override, add charge, add line, price, clear all 400, value 750 -> 750; second Generate 400, dates unchanged |
+| D-02 | Fixed | Strategic Standard draft: no qty 0 lines |
+| E-01 | Fixed | Engineer sees 32 quotes, all 2609-01, no customer drafts |
+| E-02 | Fixed | add line / add charge / delete on a Super Admin draft = 403; screen shows no Delete Draft, Clear Quote, Generate or Add Charge |
+| E-03 | Fixed | Audit Log lists Issue Quote, Create Revision, Withdraw Quote |
+| T-04 | **Not fixed** | Add is enabled for 0 and -5, clicking saves nothing and shows no message (the -5 -> 5.00 sign drop of 3 Nov is gone) |
+| T-05 | **Not fixed** | field still accepts 0001, 5e2, -5; Add saves nothing and shows no message; 12.50 saves |
+| T-03 | Open, needs client | unchanged |
+| M-01 | Not tested | no mailbox |
+| T-01 / T-02 | Not rerun | fixed on 3 Nov |
+
+### Retest 23 Nov 2026 (open-issues artifact + PDF layout artifact; Super Admin + TPS Engineer, 2609-01)
+
+| Id | Result | Evidence |
+|---|---|---|
+| NEW-1 | Fixed | priced quotes Issued as Super Admin (PQ1720) and Engineer (PQ1721), final 1,341.50; masterListPricePerUnit = price |
+| B-02 | Fixed (API) | 1e12 now 400 (was 500); UI keeps old value, no dialog |
+| B-03 | Fixed | no editable boxes on Standard draft, API 400 |
+| G-02 | Fixed (UI) | badge only on the unpriced line |
+| G-03 | Fixed | message "Cannot issue a quote with no spare part lines." |
+| D-02 | Fixed | CriticalStrategic / Overhaul / Commissioning have no qty 0 lines (basis `Strategic` no longer offered, API 400) |
+| E-02 | Fixed | Engineer: 403 on Super Admin draft, no Delete/Clear/Generate/Add Charge on screen |
+| T-04 / T-05 | Fixed (corrected) | inline red message under the field ("Enter an amount greater than 0." / "Enter a plain amount such as 125.50."), nothing saved; first run missed it (looked for toasts only). Evidence spec zz-evidence-t04-t05-23nov |
+| PDF #1-6, 8, 10 | Fixed | email fits, headings wrap, no stray dash (manufacturer + part no), currency once, one address, separate terms, TAG line present |
+| PDF #7 | **Not fixed** | other charges: total only |
+| PDF #9 | Partly | title PART QUOTE and footer present; client's two footer lines are worded differently |
+
+## Point 239: client tag numbers in the quotation (23 Nov 2026)
+Rules: R-239-1 setting TPS Tags / Client Tags / Both (Client + TPS); R-239-2 customer-generated quote defaults to Client; R-239-3 TPS user may select any option; R-239-4 missing client tag falls back to the TPS tag; R-239-5 search and filter by either tag number.
+Cases (spec `point239-client-tags.spec.ts`): P239-01 default TPS (positive) · 02/03 eligible-parts client vs TPS tag, no client tag (edge) · 04A/C/D/F mixed case, lowercase, special chars, unicode kept exactly (edge) · 05 120-char tag · 06 each mode persists, lines change · 07 fallback in every mode · 08 invalid values 400 (negative) · 08b wrong case accepted 200 (observation) · 09 unknown id / no token · 10 and 10b CRUD of client tag, new and existing lines follow · 11 whitespace-only = no client tag · 12 UI selector, reload persistence · 13 search box finds both tags · 14 All Equipment Tags filter · 15 Quotations list has no search (open question) · 16 label/header case · 17 PDF per mode, immutability after issue (needs SQ_ALLOW_ISSUE=1). Role probes: Client Admin default Client, read-only label, PUT 403 (zz-p239-client-admin*); External/Affiliate (zz-p239-ext); Engineer same as Super Admin (zz-p239-engineer-probe).
+Open: Q-239-1 should the customer be able to pick a mode (build shows read-only Client)? Q-239-2 should the Quotations list be searchable by tag? Q-239-3 should a TPS-created quote default to Client when the client's project has client tags?
+
+## UI drift 23 Nov 2026 (specs updated to the live behaviour; not tag-data regressions)
+Found by a TPS Engineer run and a full re-run of the module on 23 Nov 2026. Each item is a **product change** (spec updated) unless marked **defect**. Replaces, where they differ, section 4 (as-built 27 Oct) and the 9-basis assumption of section 8.
+
+| Area | Was (27 Oct) | Now (23 Nov) | Specs changed |
+|---|---|---|---|
+| Sidebar, Super Admin | Spare Quotes > Quotations / History | Quotations / Pending review / Follow-up / Orders / Insights. Engineer sees the same without **Insights** | sq-ui SQ-UI-01, sq-engineer SQ-ENG-01 |
+| Orders page | `/spare-parts/orders-history`, title "Orders / History", Issued quotes, "No quotes found." | `/spare-parts/orders`, title **Order Confirmations**, "N order confirmations - drafts and issued orders", columns ORDER CONFIRMATION / QUOTATION / CLIENT / PROJECT / CLIENT PO / PO DATE / STATUS / ISSUED / LINES / VALUE | SQ-UI-05, SQ-ENG-03 |
+| Quotations list | 6 columns, loaded instantly | 7 columns (new **VALID UNTIL**, plus a blank actions column with **Renew Quotation** on issued rows and a "CONVERTED - OC-nnnn" link on ordered quotes); the page first shows "0 quotes / Loading..." (slow dev list) | SQ-UI-02/03/04, SQ-ENG-02 |
+| New Quote dialog | 2 labels, 1 select (9 bases) | + **3. Quotation scope** radios (Project-Wide Consolidated default / Multiple-Project / Factory-Wide Consolidated) and a **Tag numbers** select (TPS Tags default / Client Tags / Both (Client + TPS)); **2 selects** so `locator('select')` is ambiguous | SQ-UI-10/14/15, SQ-ENG-04/06, SQ-CUST-02 |
+| Quotation bases | 9 (All Project, Two-Year, Consumables, Replacement, Overhaul, Critical, Strategic, Commissioning, Custom) | **6**: TwoYearOperating, ConsumableWearPart, **CriticalStrategic** (new), Overhaul, Commissioning, CustomSelection. `AllProjectSpareParts`, `Replacement`, `Critical`, `Strategic` -> API **400** "That quotation basis is no longer offered..." | helpers.ts BASES / REMOVED_BASES, SQ-API-03/03c, SQ-STD-03, SQ-ENG-17/40 |
+| Standard quote content | one group per P&ID, qty = master column | Two-Year / Consumables / Critical+Strategic are **project-wide consolidated**: one group "Project-wide", every part once with its `pidNumbers` list, `selectionScope` ProjectWide, `qtyFactorPercent` 30, `isConsolidated` true, qty = ceil(30 % x total base quantity over all P&ID occurrences), min 1 (verified for the QA parts, SQ-STD-04). **Overhaul and Commissioning stay per-P&ID** (`isConsolidated` false, no scope) - observation, client has not ruled (new Q-SQ-54) | sq-data-flows SQ-STD-01/02/04/05/07/18/19 |
+| Zero-quantity lines | loaded as qty-0 lines (D-02) | **gone** (D-02 fixed): every loaded line has qty >= 1 | SQ-STD-18 |
+| Custom label | "Two-Year Operating Spares - Custom Spare Parts Selection" | "Custom Spare Parts Selection - Based on Two-Year Operating Spares" + project-wide hint (Q-SQ-27 closed); toast "Quote is now a Custom Selection..." | SQ-UI-41 |
+| Builder, Custom draft | add-parts panel inert until a P&ID is chosen, hint "Select a P&ID above..." | filters live from the start: "All Project Spare Parts" (scope/P&ID), All Suppliers, All Equipment Tags, search "...description, tag..."; "No spare parts match the current filters. 0 parts listed"; **Tag numbers** selector on every draft; Remarks box + **Save Remarks**; hint "Minimum Order Fee EUR 300.00 applies below EUR 1,000.00" is always shown (the fee is charged only once parts exist) | SQ-UI-21/22, SQ-ENG-11 |
+| Minimum Order Fee | added at issue/recalc | added as soon as the first line is added (subtotal < 1,000) - e.g. a customer draft with one 200.00 line has 2 charge lines | SQ-ENG-21 (compares with the state before the writes) |
+| Issued quote buttons | Export PDF / Create Corrective Revision / Withdraw | Export PDF / **Create Order Confirmation** / **Renew Quotation** / Create Corrective Revision / Withdraw | SQ-ENG-60/71 |
+| Pricing Rules | 3 rules (COO, Invoice, Minimum Order Fee) | **4 rules**: + **Spare Part Sales Price = cost / divisor 0.60** (`SparePartSalesPriceDivisor`); a "QUOTATION SETTINGS" block was added | SQ-PR-01, SQ-PR-02..06 |
+| Bell text | "Quote PQnnnn (R00) needs pricing review." | "Quote PQnnnn (R00) needs TPS review: <part> - NO PRICE" | SQ-NTF-02 |
+| Eligible parts | 13 rows, 3 P&IDs | 70 rows on 12+ P&IDs (more seed data on 2609-01; QA parts S01035-39 sit on 12 P&IDs) | SQ-CUS-05, SQ-DATA-01, SQ-ENG-30 |
+| PDF | "SPARE PART QUOTATION", Email/Date, overlapping headings, no TAG, no footer | "PART QUOTE", **Contact: claus.siegaard@tps.ltd**, **Issue date**, wrapped headings "LIST PRICE/ UNIT", thousands separators, LEAD TIME column, TAG line, one address block, long **TERMS AND CONDITIONS**, footer with UEN; "FINAL QUOTATION VALUE (EXCL. FREIGHT) EUR n". Project-wide quotes print each part once with "P&ID: a, b, c" | sq-pdf |
+| Auth | JWT bearer | opaque bearer token (not 3 parts) | SQ-ENG-50 |
+| Request timeouts | default 10 s | dev calls often need 15-40 s; `QuoteApi` now passes a 60 s timeout (a 10 s timeout caused false failures on create) | helpers.ts |
+
+### Defects found FIXED by this run (markers `test.fail` removed)
+F-SQ-01 (any basis string accepted: now 400; only the lower-case enum name `customselection` is still accepted, recorded as observation), F-SQ-02 (missing / 0 / negative / unknown projectId: now 4xx), F-SQ-07 partly (negative, missing and 1e15 manual-charge amounts now refused; unknown/reserved type and 20 000-char description are still open), F-SQ-15 (unrelated / unknown P&ID or part: now 4xx), F-SQ-16 (quantity 0 / negative / 1e9 now refused), F-SQ-23 title and F-SQ-23b address, F-SQ-25 contact e-mail, F-SQ-26 heading overlap, F-SQ-27 TAG line (PDF). F-SQ-24 (footer) is **partly** fixed: UEN/registered office present, the client's "computer-generated document" sentence is worded differently - marker kept.
+
+### New observations
+- **F-SQ-28 (observation, ask the client):** an Engineer opening a **customer** draft sees the banner "Customer Draft - Read-Only" and every write is 403, **except** the Remarks box: `PUT /api/spare-part-quotes/{revisionId}/remarks` answers 200 and stores the text (printed on the PDF). Evidence zz-probe-drift3-23nov.spec.ts. Is TPS allowed to write remarks on a customer's draft?
+- **F-SQ-06 still open (cross-quote write):** the path id of a write is a REVISION id, so a draft's QUOTE id is the revision id of some other quote. `PUT /spare-part-quotes/{other revision id}/charges/{charge line of draft B}/override` succeeded once as Engineer on a customer draft (200 instead of 403) when the quote id collided with an Engineer-owned revision. sq-engineer SQ-ENG-22 therefore asserts 403 only for the draft's own revision id and notes the cross-quote case.
+- Quotations list loads every row (49 on 23 Nov, `hasMore` false). helpers `openQuoteFromList` now waits for "Loading...", and when a new draft is not in the list it opens it through the app router (`history.pushState` + `popstate`) using the revision id that `QuoteApi` recorded (NUM_REV).
+- Project picker in the New Quote dialog lists only the first ~25 matches (searching "26" ends at 2607-05, so 2609-01 is not offered until its own number is typed).
+- Q-SQ-54 Overhaul / Commissioning stay per-P&ID while the other standard bases are consolidated - intended? Q-SQ-55 does "Insights" (Super Admin) belong in the Engineer menu?
+- Q-SQ-53 (= F-SQ-28 above) may TPS edit the Remarks of a customer draft? Q-SQ-56 the customer's My Quotations list still shows TPS drafts of a project the customer has no grant on (2607-04-PQ0665/666, F-SQ-09 unchanged).
+- Customer side (Client Admin) 23 Nov: Get Quote = "Request a Quote" with 6 bases + quotation scope radios (no Tag numbers select: customer is fixed to Client tags), project box placeholder "Select a project", and a new block **"Start from an earlier order" / Reorder** (lists OC-0001, OC-0002; "Reorder creates a new draft. Prices, lead times and availability are read from Master Data today."). My Quotes: 7 columns incl. VALID UNTIL and Renew Quotation. My Orders: `/spare-parts/orders`, "Order Confirmations - N order confirmations - issued orders, read-only", 9 columns, ISSUED rows only.
+- Test-run environment note (23-24 Nov): the dev front end served a 4 MB bundle at ~180 KB/s, so `page.goto('/login')` often exceeded 30 s. Run slow days with `TIMEOUT_NAVIGATION=120000 TIMEOUT_ACTION=30000 TIMEOUT_ELEMENT=30000 npx playwright test ... --timeout=240000`.
+
+---
+
+## 16. Client-confirmed scope of the "Spare Quote improvement docs" (3 Nov 2026), added 25 Nov 2026
+
+**Sources compared.** (A) Artifact "Spare Quotes UI Concepts" = QA/product proposal of 5 additions (mockups, sample data). (B) Google Doc "Spare Quote improvement docs" = **TPS input of 3 Nov 2026** (the client's rulings). **Rule used: where A and B differ, B (the client's doc) is final.** Spec: [sq-nov-confirmed-scope.spec.ts](sq-nov-confirmed-scope.spec.ts) (IDs `SQ-NOV-<O|R|G|V|I|S><nn>`). Roles verified: Super Admin, TPS Engineer, Client Admin (External / Affiliate on the API where credentials exist). Project 2609-01 only.
+
+### 16.1 Decision register: what is final
+
+| # | Proposal in the artifact | Client ruling in the doc | Final | Cases |
+|---|---|---|---|---|
+| 1 | **Accept Quotation** button + order dialog (PO no., file, address, date) + Orders board (Received / Confirmed / Shipped / Delivered) | Not required: POs arrive by e-mail; **the issued Order Confirmation is TPS's acceptance**. Quote PDF must say "To place an order, please send your Purchase Order to claus.siegaard@tps.ltd, quoting the quotation number and revision." PO is uploaded **as a PDF for reference only**, linked to the quotation revision and the OC. OC has its own number/status; lead time + delivery terms completed before issue. DO / Commercial Invoice / Packing List, partial deliveries, multi-supplier inbound shipments: infrastructure designed now, detailed flow from Claus later | **Doc** (no Accept; OC chain) | O01-O22, O30-O37 |
+| 2 | Reminder at day 23/28, Accept / **Request extension** / Renew, outcome select (Won/Lost...) | One-month validity with expiry shown; reminder before expiry by notification; **Accept removed; Extend Validity removed**; **Renew Quotation** before or after expiry = next revision, latest master prices, recalculated, new validity, previous revision unchanged; auto-issue if all parts valid, **otherwise TPS review** (archived / unavailable). Follow-up list for all authorised TPS users; **only the assigned owner (Claus for now) records outcomes**, others read-only; owner configurable | **Doc** | R01-R22 |
+| 3 | Hint "Add about EUR X...", lead time "2 wks in stock", Reorder from earlier order **or saved list** | Hint text "Add approximately EUR X of spare parts to avoid the minimum-order fee." real time, basis = spare-parts total **after discount**; **Lead time shows TBD** (TPS cannot confirm before the supplier; confirmed at OC stage); Reorder = new draft, current prices/availability from Master Data, source = **issued OC only**, archived/unavailable parts flagged; no Accept; **saved lists deferrable** | **Doc** | G01-G15 |
+| 4 | Owner, due time, escalation, internal notes, override approval by Super Admin | **Routine review not needed**: current Master prices, quote auto-issues; review only for archived / obsolete / unavailable / no valid price; Master Spare Parts needs a **Superseded By** link; **a spare part must always have a price** | **Doc** (owner / SLA / notes / approvals dropped) | V01-V13 |
+| 5 | Tiles: quotes issued, quote-to-order, **median time to issue, EUR expired unordered**; funnel; fix-these-prices | Remove median time and expired-unordered. Show quotes issued (count + value), confirmed orders (count + value), conversion, **gross margin value + %**, top clients / suppliers / parts by confirmed order value, supplier share and customer share (value + %), filters Client / Project / Supplier / Category / Year-Month-custom range; charts (donut for share, line/bar for trend); **TPS users only (Super Admin, Engineer)**; purchases = **issued OCs**; converted = linked OC issued; margin = selling value minus spare-part cost, excluding taxes and freight | **Doc** | I01-I19 |
+
+### 16.2 What exists on dev (25 Nov 2026) and what is missing
+
+Built: VALID UNTIL + days left, Renew Quotation (list + quote), Follow-up page + API, Quotation Settings (validity, reminder days, order e-mail, owner, qty factor), Order Confirmations (draft / issue / PDF, per-line lead time, PO upload), Reorder from an issued OC, minimum-order-fee hint, lead time TBD, Superseded By, mandatory cost, Insights page + API, Pending review page. Not built: DO / Commercial Invoice / Packing List / shipments (all 404), saved lists, follow-up owner not configured (F-NOV-02), no evidence yet for the reminder scheduler (R20).
+
+### 16.3 Rules (R-NOV)
+1 no Accept / Extend anywhere (UI, API) · 2 quote PDF carries the PO instruction sentence · 3 order e-mail comes from Quotation Settings · 4 issued quote and issued OC are immutable · 5 OC only from an Issued quotation revision **after the client PO PDF is uploaded** (API: "Upload the client PO first.") · 6 OC number only when Issued · 7 validity = issue date + validityMonths · 8 reminder days list (default 7,2) · 9 outcomes are recorded by the follow-up owner only · 10 hint X = ceil((threshold - after-discount total) / (1 - discount rate)), Draft only · 11 lead time TBD on quotes, weeks per OC line · 12 reorder: Draft, issued-OC source, master prices · 13 pending review only with a reason · 14 Superseded By: not itself, must exist, no loop · 15 cost required and above zero · 16 Insights: Super Admin only on dev, values from issued OCs, margin from the cost snapshot.
+
+### 16.4 Results of the first full run (25 Nov 2026; Super Admin + Engineer + Client Admin; External / Affiliate have no credentials)
+
+112 tests: **75 passed, 31 skipped (guarded / data / fixme), 6 failed on the first run.** The 6 were test-side (stale route, collapsing menu group, regex) or known defects that had to be split out, and were fixed; the re-run of those groups gave 17 passed, 1 skipped. Known defects are marked `test.fail(true, 'F-NOV-xx')`: the case passes while the defect exists and goes red when it is fixed.
+
+| ID | Verdict | Evidence |
+|---|---|---|
+| **F-NOV-01** | NOT FIXED | 30 MB client-PO upload answers **502 Bad Gateway (HTML page)**, expected 413/400 (O20b) |
+| **F-NOV-02** | NOT FIXED (config) | `followUpOwnerUserId` = null on dev. API `PUT /follow-up/{rev}` by Super Admin = **403 "Only the follow-up owner can record outcomes."**, so nobody can record an outcome; doc says Claus is the owner (R09, R11). Owner options list = 13 TPS users only (R10 OK) |
+| **F-NOV-03** | DOC vs BUILD | Doc: Insights for "Super Admin, Engineer"; build: Engineer API 403 + no menu (I02, Q-SQ-55) |
+| **F-NOV-04** | NOT FIXED | `/spare-part-insights/filter-options` has `suppliers: []`, `categories: []`: the doc's Supplier / Category filters and the "Alfa Laval" example (I10) cannot run (I09) |
+| **F-NOV-05** | NOT FIXED | Insights `grossMargin` 0, `marginPercent` null, `linesWithoutCost` 10: OC lines have `unitCostSnapshot` null (I11) |
+| **F-NOV-06** | NOT FIXED | 100% of confirmed value in supplier "No supplier" (I12). Master PUT demands a supplier or equipment link, the seeded parts have none |
+| **F-NOV-07** | NOT FIXED | OC draft accepts PO date 1900-01-01 (O13b) |
+| F-SQ-12 | still open | Quotations list dates are 11/27/2026 (MM/DD/YYYY), also the new VALID UNTIL column; rule is DD MMM YYYY (R04b) |
+
+Passing highlights: no Accept / Extend on an Issued quote for Super Admin, Engineer, Client Admin (O01); PDF carries the PO sentence, printed in capitals (O02); issued quote and issued OC immutable (O04, O17); OC fields and PDFs for 3 roles (O05, O18); OC refused on a Draft quote, bad ids and before PO upload (O08, O09, O09b); PO upload / download / delete round trip, 4 bad file types, auth (O19-O21); OC lead-time validation, no duplicate OC, role refusals (O11-O14, O16); expiry = issue + 1 month for every issued quote, daysLeft consistent (R02, R03); follow-up role matrix and content (R06-R08, R10, R14); renew negatives (R16); hint text, real-time update, threshold flip, Draft only, customer view (G01-G04); lead time TBD in UI and PDF (G05, G06); reorder from OC-0002 creates a Draft linked to the OC, Draft OC refused, role matrix (G07-G11); Pending review menu and reasons on every quote created after 18 Nov (V01, V02); Superseded By set / self / unknown / loop / clear, cost required on create and edit, role refusals (V05-V10); Insights role matrix, tiles, breakdowns, conversion 2/15, shares add up, filters incl. unknown ids, 16 malformed inputs never 500, UI shows the headings and charts (I01, I03-I08, I13-I16); security matrix, forged tokens, error-body leaks (S01-S05).
+
+**Observations for the client (no verdict invented):** quote PDF Terms say "VALID FOR 30 CALENDAR DAYS" while the rule is one month; Insights confirmed value = spare-parts total only (OC charges such as COO EUR 250 excluded: 309,808 vs 310,308); 19 older Pending TPS Review quotes (27 Oct - 4 Nov) have no review reason; converted quotes are listed last in Follow-up; whether the client may see Draft OCs (O07 records it).
+
+### 16.5 Not executed yet (need a go-ahead or data); all registered, none dropped
+
+| Group | Cases | Why not run | How to run |
+|---|---|---|---|
+| Issuing / renewal | R17 renew, O15 issue-before-complete refusal, V03 auto-issue, V04 unpriced part to Pending review | Each leaves an undeletable Issued/Pending quote and mails the client users | `SQ_ALLOW_ISSUE=1` |
+| Settings | R12, R13 (owner records outcome + negative inputs), R22 settings validation | Temporarily changes the shared Quotation Settings (restored in afterAll) | `SQ_ALLOW_RULE_WRITES=1` |
+| Data-dependent | R18 (archived part on renew), R19 (changed master price on renew), G13 (archived part flagged on reorder), G14, V11, V12, I17, I18 | Need an own part inside an own issued quote / an OC issued with freight; OC issue is irreversible | after a go-ahead, build P_NOV fixtures |
+| Time-dependent | R20 reminders at 7 / 2 days, R21 expired quote | Needs a quote close to or past expiry (oldest expire 27 Nov 2026) | run on 27-28 Nov |
+| Not built | O30-O36 DO / Invoice / Packing List / partial shipments / inbound suppliers / PO-differs flow, G15 saved lists | Client: detailed flow from Claus later | `test.fixme` names keep them visible; O37 goes red when the endpoints appear |
+| Manual | e-mail delivery (R15 checks the bell only), PDF look of a renewed quote | no inbox | manual |
+
+### 16.6 Open questions for the client (new)
+Q-NOV-1 Insights for Engineer too (doc says yes, build says no)? · Q-NOV-2 Should Insights order value include OC charges (COO / Invoice)? · Q-NOV-3 PDF Terms "30 calendar days" vs "one month": which wording? · Q-NOV-4 May the client see Draft OCs? · Q-NOV-5 Which user account is Claus (follow-up owner)? · Q-NOV-6 PO date range / future dates allowed? · Q-NOV-7 Maximum PO upload size to show in the message (today a 502)? · Q-NOV-8 Does Reorder take the OC quantities only, or the whole quotation?
+
+### 16.7 How to run
+```bash
+SHD=<tmp> TIMEOUT_NAVIGATION=120000 TIMEOUT_ACTION=30000 TIMEOUT_ELEMENT=30000 npx playwright test tests/spare_quotation_module/sq-nov-confirmed-scope.spec.ts --project=chromium --workers=1 --reporter=list --trace=off --retries=0 --timeout=300000
+# guarded groups (user go-ahead needed):  SQ_ALLOW_ISSUE=1   and/or   SQ_ALLOW_RULE_WRITES=1
+```
+Needs `pdftotext` on PATH for the PDF cases (they skip without it). A full run takes about 15 minutes on the slow dev front end. Test data: reads PQ2253 (own issued quote from the point-239 run), attaches and removes a PO on it, creates and deletes draft quotes, draft OCs and `P_NOV_*` spare parts by exact id. `zz-probe-nov-triage.spec.ts` and `zz-explore-nov-doc-features.spec.ts` are local evidence only.
+
+### 16.8 Full run with both guards on (25 Nov 2026, SQ_ALLOW_ISSUE=1 + SQ_ALLOW_RULE_WRITES=1, user go-ahead "fully run")
+
+Result: **90 passed, 23 skipped (fixme / not built / data), 1 failed (I14, test-side menu toggle, fixed and re-run: passed).** Guarded cases that ran and passed: R17 renew, O15 incomplete OC refused, V03 auto-issue, V04 unpriced part to review, R12 / R13 owner records outcome + negative inputs (owner temporarily set, settings restored: `followUpOwnerUserId` null again).
+
+New facts from the guarded cases:
+- **R17 Renew of PQ2253** created **PQ2253 R01 in Pending TPS Review** with reason "S01345... S01350 NO PRICE": the P239 test parts have no price in master, so renewal correctly goes to TPS review (doc rule); the previous revision R00 stayed Issued and unchanged. A renewal that auto-issues needs all parts priced: covered by V03.
+- **V03** priced quote auto-issued (PQ2281, Issued, no reviewReason). **V04** unpriced part: PQ2282 Pending TPS Review, reason "S01038 ... NO PRICE".
+- Data left by the guarded run (undeletable by design): PQ2253 R01, PQ2281, PQ2282. Issuing mailed ROGGER CLIFF client users.
+- **Leftover Drafts** (not deleted: could not be removed by the suite): PQ2254 (TPS), PQ2259, PQ2262, PQ2268, PQ2271, PQ2277, PQ2280 (created by the Client Admin account, reorder / hint tests). Delete by exact id with the Client Admin session once the user agrees.
+
+### 16.9 Open issues and not-implemented list (as of 25 Nov 2026)
+
+**Open defects:** F-NOV-01 (oversize PO 502), F-NOV-02 (no follow-up owner configured: nobody can record outcomes), F-NOV-03 (Insights Engineer 403 vs doc), F-NOV-04 (Insights supplier / category filter lists empty), F-NOV-05 (gross margin 0: no cost snapshot on OC lines), F-NOV-06 (100% "No supplier"), F-NOV-07 (PO date 1900 accepted), F-SQ-12 (date format MM/DD/YYYY incl. VALID UNTIL).
+
+**Client-confirmed functionality NOT implemented:** Delivery Order, Commercial Invoice, Packing List generation; shipment entry (actual quantities, packages, dimensions, weight, country of origin, shipment date); partial deliveries / multiple shipments per OC; inbound supplier shipments with their own freight and documents; PO-differs-from-quotation revise-first control; saved lists for reorder (deferrable); configured follow-up owner (setting exists, empty); working supplier / category Insights filters and margin; Insights for Engineer (if the doc stands).
+
+**Cases still without an automated verdict (fixme, need data or time):** R18 archived part on renew, R19 changed master price on renew, R20 reminder at 7 / 2 days (needs time; oldest quotes expire 27 Nov), R21 expired quote, R22 settings validation, G13 / G14 reorder flags archived parts and refreshes availability, V11 archive impact, V12 pending-review resolution, V13 removed proposal items absent, I17 / I18 Insights after a fresh OC and freight exclusion, I19 export (not requested).
+
+### 16.10 Doc-only traceability matrix (requirements taken ONLY from the Google Doc "Spare Quote improvement docs", 3 Nov 2026; the artifact is not a source)
+
+Status words: **Verified** = a passing case proves it on dev · **Defect** = built but wrong · **Not implemented** = nothing on dev · **Not proven** = exists or is plausible, but no case has proven it yet (fixture or time needed). The artifact-only case V13 ("proposal items absent") was removed from the spec.
+
+| Doc § | Requirement stated in the doc | Status | Evidence / case |
+|---|---|---|---|
+| 1 | "Accept Quote" function not required; no Accept / online order action | Verified | O01 (Super Admin, Engineer, Client Admin), O04 |
+| 1 | Issued OC is TPS's formal acceptance; OC has own number and status | Verified | O05, O06 |
+| 1.1 | Quotation created and issued through LiveAccess by the client or TPS | Not proven | SA issue proven (V03); **client-issued quote not tested** |
+| 1.1 | Once issued, quotation is read-only | Verified | O04 |
+| 1.1 | Quote PDF says "To place an order, please send your Purchase Order to claus.siegaard@tps.ltd, quoting the quotation number and revision." | Verified (printed in CAPITALS) | O02 |
+| 1.2 | New revision when changes are required; issued revisions stay read-only | Verified (earlier suite SQ-ENG-60/71 + O04) | corrective revision exists |
+| 1.2 | If the client's PO differs, TPS must revise the quotation before generating the OC | **Not implemented** (no system control) | no case possible; process rule |
+| 1.3 | Client PO uploaded as PDF for reference; no PO line data needed; PDF linked to quotation revision and OC | Verified | O19, O20, O10 (OC shows the PO file) |
+| 1.4 | OC generated from the agreed revision, references quotation number/revision and client PO number | Verified | O05, O10 |
+| 1.4 | PO number, PO date, PO PDF recorded or linked on the OC | Verified for the issued OCs (poNumber, poDate, PO file present); the edit call itself only observed | O05, O13 (weak) |
+| 1.4 | Lead time, delivery terms and other required information complete before issuance | Verified | O15 (issue of an incomplete draft refused), missingFields on draft O10 |
+| 1.4 | Issued OC is the controlling document | Verified | O17 |
+| 1.5 | Delivery Order, Commercial Invoice, Packing List generated from issued OC + master data + shipment details | **Not implemented** | O37 (404), O30-O32 |
+| 1.5 | Shipment quantities, package count, dimensions, weight, country of origin, shipment date entered before generation | **Not implemented** | O30-O32 |
+| 1.5 | Partial deliveries and multiple shipments against one OC | **Not implemented** | O33 |
+| 1.5 | Inbound supplier shipments from different suppliers/countries plus outbound client deliveries, each with freight and shipping documents | **Not implemented** | O34 |
+| 1.5 | Infrastructure designed now to support these stages (Claus sends detail later) | **Not implemented** (no shipment API at all) | O37 |
+| 2 | Issued quotation valid one month and displays expiry date | Verified; date shown as 11/27/2026 (**Defect F-SQ-12**, global format rule) | R02, R04, R04b |
+| 2 | Client receives a reminder before expiry via notification | Not proven (bell text found for quotes inside 7 days, loose check; no scheduler evidence) | R15, R20 |
+| 2 | Accept option removed | Verified | O01 |
+| 2 | Client can select Renew Quotation before or after expiry | Before expiry verified; **after expiry not proven** (no expired quote yet; PQ0805 / PQ0002 expire 27 Nov) | R04, R17, R21 |
+| 2 | Renewal copies quotation to next revision, new one-month validity, previous revision unchanged | Revision + previous unchanged: Verified (R01 created, R00 identical). New one-month validity: **not proven** (R01 went to review, no expiry yet) | R17 |
+| 2 | Renewal retrieves latest applicable master prices and recalculates | **Not proven** (no price change fixture) | R19 |
+| 2 | Renewal auto-issues when all prices and parts are valid | **Not proven** (renewal tested only on parts without price; auto-issue proven on Generate, not on Renew) | V03, R17 |
+| 2 | Unavailable or archived part: renewal goes to TPS review | Missing price: Verified (R01 Pending TPS Review). Archived / unavailable: **not proven** | R17, R18 |
+| 2 | Extend Validity removed | Verified (no extend endpoint) | R05 |
+| 2 | Follow-up shows quotations approaching expiry with remaining validity | Verified | R07 |
+| 2 | All authorised TPS users may view the follow-up list | Verified for Super Admin and Engineer | R06, R14 |
+| 2 | Claus is the assigned person for follow-up actions and recording outcomes | **Defect F-NOV-02**: no owner set, nobody can record | R09, R11 |
+| 2 | Other TPS users read-only unless assigned | Verified (Engineer refused 403) | R08 |
+| 2 | Follow-up ownership configurable | Verified (owner set to a test user and restored) | R12, R10 |
+| 3 | Fee hint updates in real time, same basis as Pricing Rules (spare-parts total after discount) | Verified | G01, G02 |
+| 3 | Hint wording "Add approximately EUR X of spare parts to avoid the minimum-order fee." | Verified (exact text) | G01 |
+| 3 | Quotation shows TBD under Lead Time; confirmed lead time entered at OC stage | Verified (UI + PDF + OC line lead time) | G05, G06, O12 |
+| 3 | Reorder creates a new draft, does not duplicate old prices | Verified draft + link to OC | G07 |
+| 3 | Reorder refreshes current prices, lead times and availability from Master Data | **Not proven** (no price change fixture; lead time is TBD) | G08, G14 |
+| 3 | Archived / unavailable / no-longer-applicable parts from an earlier order flagged for replacement or removal | **Not proven** (API returns flaggedLines; no archived-part fixture) | G13 |
+| 3 | "Earlier order" = an issued Order Confirmation only | Verified (Draft OC refused, only issued offered) | G09, G11 |
+| 3 | No online Accept / order placement | Verified | O01 |
+| 3 | Saved lists (deferrable) | Not implemented (allowed by the doc) | G15 |
+| 4 | No routine TPS review; current Master prices auto-issue the quotation | Verified | V03 |
+| 4 | TPS review only when an item is archived, obsolete, unavailable or has no valid replacement price | No-price: Verified (V04, reason shown). Archived / obsolete / unavailable: **not proven** | V04, V11, V12 |
+| 4 | Master Spare Parts has a Superseded By link to the replacement part | Verified (doc believed it missing; it exists and validates self / loop / unknown id) | V06-V08 |
+| 4 | A spare part must always have a price | Verified (cost required on create and edit) | V09 |
+| 5 | Insights for authorised TPS users (Super Admin, Engineer) only | **Defect F-NOV-03**: Engineer refused; Client / External refused is correct | I01, I02, I16 |
+| 5 | Median time to issue and EUR expired unordered NOT shown | Verified | I03 |
+| 5 | Number and value of quotations issued | Verified | I03, I06 |
+| 5 | Number and value of confirmed orders | Verified | I03, I05 |
+| 5 | Quote-to-order conversion rate | Verified (2 of 15 = 13.3) | I06 |
+| 5 | Gross margin value and percentage | **Defect F-NOV-05** (0 / empty: no cost snapshot) | I11 |
+| 5 | Top clients, suppliers, spare parts by confirmed order value | Clients, parts: Verified. Suppliers: **Defect F-NOV-06** (all "No supplier") | I04, I12 |
+| 5 | Supplier share and customer share by value and percentage | Customer: Verified. Supplier: **Defect F-NOV-06** | I07, I12 |
+| 5 | Combined filters Client, Project, Supplier, Spare-part category, timeframe (year, month, custom range) | Client, project, timeframe: Verified (API). Supplier, category: **Defect F-NOV-04** (lists empty) | I08, I09 |
+| 5 | Worked examples (Alfa Laval for a client + project in 2026, its % of client orders and of all orders) | **Defect / cannot run**: no supplier or category data | I10 |
+| 5 | Summary figures, tables and charts (donut for supplier share, line/bar for trend) | Charts present (SVG); chart types not individually confirmed; supplier donut has no meaningful data | I14 |
+| 5 | Purchases counted from issued OCs, not quotations; converted = linked OC issued | Verified | I05, I06 |
+| 5 | Margin excludes taxes and freight | **Not proven** (margin is 0) | I11, I18 |
+
+**Count (57 doc requirement lines; rows with mixed status are counted by their first status):** about 30 Verified, 8 Defect (F-SQ-12, F-NOV-02, F-NOV-03, F-NOV-04, F-NOV-05, F-NOV-06 and two rows that depend on them), 7 Not implemented (all of §1 step 5 and the PO-differs control), 11 Not proven (renew after expiry, renew with a changed price, renew auto-issue, archived / obsolete / unavailable part on renew, issue and reorder, reminder notification, client-issued quote, new validity after renewal, Insights margin exclusions). Defects that are **not** from the doc (own QA findings): F-NOV-01 oversize PO 502, F-NOV-07 PO date 1900.
+
+### 16.11 Full-data verification (25 Nov 2026, spec [sq-nov-fulldata.spec.ts](sq-nov-fulldata.spec.ts), 46 cases, SQ_ALLOW_ISSUE=1)
+
+**Why:** the first rounds used seed parts with no supplier, no cost snapshot and no category data, so Insights looked broken. This round builds complete own master data and checks the numbers against independently computed expectations.
+
+**Fixtures (own, "P_NOV2 ... SAFE TO DELETE"):** FA cost 100 (supplier ALFA LAVAL, 2-year qty), FB cost 60 (BURKERT, consumable), FC cost 300 (ALFA LAVAL, overhaul), FD cost 90 (NO supplier on the part, supplier only on the linked equipment, critical), FE cost 24 (BURKERT, strategic). All linked to QA equipment E11768. A part becomes quotable only after a system line of its equipment exists (line added to own test system P25, rev 165, tag seq in state file). Ids in `$SHD/nov2-state.json`.
+
+**Verified with full data (all passing):** selling price = cost / 0.60 rounded to cents (8 costs 0.01 to 99,999.99); eligible parts carry the price; quote arithmetic (line value, subtotal, COO, final to the cent); line discount 10% (net, discount amount, total, final); Freight added to charges; minimum-order-fee boundary (9 x 100.00 = 900 fee, 10 x 100.00 = 1,000.00 no fee) and hint amount; fee with discount (135.00 + 300 + 250 = 685.00, hint 962); quantity edge cases; auto-issue; PDF shows every line, total, final, PO sentence; OC needs the PO, copies lines, cost snapshot per line, lead time 4 weeks, issues with OC number; OC PDF; Insights after issuing: quotations +1, quoted value delta, orders +1, confirmed value +parts total, conversion +1, **gross margin = independent sum(qty x (price - cost))** (920.01 on this order, 40.0 %), margin excludes charges and the Freight line; supplier filter ALFA LAVAL = 1,650.01 value / 660.01 margin / 40.0 %, BURKERT = 500.00 / 200.00; supplier share values add to confirmed value and percentages match; the doc's example (ALFA LAVAL for client + project + 2026, % of client orders, % of all orders); client, project, month, custom range, other year filters; top parts by value; UI figures equal API figures; **renewal after a master price change by the Client Admin** (R01 Issued, FA at 216.67, totals recalculated, new one-month validity, R00 unchanged, second renew refused "A newer revision already exists"); **archived part on renew goes to Pending TPS Review** with reason "ARCHIVED (replacement S01368)"; **reorder at today's prices** (FA 216.67 not 166.67, archived FB flagged with replacement FE, resolve swaps FB for FE at qty and price 40.00, draft then issues); **client creates and issues** a quotation itself; role cross-checks.
+
+**Role and security checks that pass:** Client Admin read 200 but every write on the issued quote and OC (remarks, charges, clear, withdraw, revision, OC edit / issue / delete / lead time) 4xx, follow-up / insights / settings / pricing rules 403, settings PUT leaves settings unchanged; Engineer reads, 403 on insights / settings / owner options / follow-up write / master spare-part cost edit; External and Affiliate refused everywhere tested; mass assignment (status, ocNumber, finalValue, issuedAt, createdBy) ignored or refused; DELETE / POST on read-only endpoints 404/405, text/plain body 400/415, 2 MB JSON body < 500, no stack traces.
+
+**Defects confirmed with full data** (marked `test.fail(true, 'F-NOV-xx')`, they go red when fixed):
+| ID | Severity | Finding |
+|---|---|---|
+| F-NOV-04b | Medium | `categories[]` of `/spare-part-insights/filter-options` stays empty although all ordered parts have category quantities (UI: "Category is required for margin and Insights"). Category filter unusable |
+| F-NOV-12 | Medium | Part FD has no supplier on the part, only on the linked equipment (ALFA LAVAL). Master accepts it ("supplier OR equipment link"), but Insights books its 150.00 under "No supplier" |
+| F-NOV-09 | Medium (security) | Client Admin list hides 13 quotes (TPS Drafts of 2607-04 and 2609-01), but `GET /api/spare-part-quotes/{revisionId}` of PQ0664 returns 200 to the Client Admin |
+| F-NOV-08 | Low | Bulk API accepts a part with every category quantity 0; only the UI form refuses it |
+| F-NOV-10 | Low | `PUT /lines/{id}/pricing` accepts list price 0.00 and discount 100 (net value 0.00); only Generate refuses: "S01366 has a net value of 0.00. Lower the discount or remove the line." |
+| F-NOV-11 | Low (API) | `sparePartsSubtotal` is already net of the line discount (1,333.34 with a 100.00 discount on 1,433.34); `discountAmount` 100 is shown again. The UI computes its own correct "before discount" 1,433.34 |
+| F-NOV-13 | Low | Master cost 1,000,000,000,000 and 10.005 (3 decimals) accepted (no upper bound, no 2-decimal rule) |
+
+**Retracted after full data (they were data gaps, not code defects):** F-NOV-04 suppliers filter empty, F-NOV-05 margin 0, F-NOV-06 100% "No supplier". With supplier, cost and category quantity on the parts they work (see proof screenshots). The old Insights lines without cost snapshot (10 lines, "10 lines without cost excluded") are historical data.
+
+**Observations (no verdict):** client-created quotations carry a 10% line discount by default (SA-created: 0%), source not visible in Pricing Rules (Q-NOV-9); Generate with an unresolved archived reorder line is not blocked, it goes to Pending TPS Review; draft lines follow master price changes live; Insights value is the spare-parts total only, the page says so.
+
+**Still not proven:** reminder notification at 7 / 2 days (needs the time window, quotes expire from 27 Nov), renew after expiry (no expired quote yet), lead time refresh on reorder (lead time is TBD by design).

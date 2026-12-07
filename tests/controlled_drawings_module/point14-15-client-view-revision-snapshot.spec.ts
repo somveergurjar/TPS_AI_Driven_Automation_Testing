@@ -25,10 +25,10 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, TEST_CONFIG } from './setup';
 
-test.describe('Controlled Drawings — Client-view historical revision snapshot (Point 14)', () => {
+test.describe('Controlled Drawings — Client-view historical revision snapshot (Point 14)', { tag: ['@regression', '@controlled_drawings'] }, () => {
   test.skip(!TEST_CONFIG.clientAdmin.email, 'CLIENT_ADMIN_EMAIL/PASSWORD not set in .env — skipping client-role test');
 
-  test('TC_CTRLDWG_P14_CLIENT_001 – Client role viewing a different revision must NOT see a blank/unavailable page', async ({ page }) => {
+  test('TC_CTRLDWG_P14_CLIENT_001 – Client role viewing a different revision must NOT see a blank/unavailable page', { tag: '@smoke' }, async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login(TEST_CONFIG.clientAdmin.email, TEST_CONFIG.clientAdmin.password);
 

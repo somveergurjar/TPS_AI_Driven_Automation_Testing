@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { EquipmentModuleHelpers, SELECTORS, TEST_CONFIG, TestDataGenerator } from './setup';
 
-test.describe('Equipment Module - Identification Tab Validation', () => {
+test.describe('Equipment Module - Identification Tab Validation', { tag: ['@regression', '@equipment'] }, () => {
   let helper: EquipmentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

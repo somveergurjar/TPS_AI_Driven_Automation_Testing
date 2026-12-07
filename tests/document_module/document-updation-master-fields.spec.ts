@@ -25,7 +25,7 @@ const EXPECTED_SCOPE_OPTIONS = ['Equipment', 'Spare Part', 'General'];
 const EXPECTED_PROVIDED_BY_OPTIONS = ['Customer', 'TPS', 'Supplier', 'Consultant', 'Contractor', 'Fabricator', 'Other'];
 const EXPECTED_VISIBILITY_OPTIONS = ['Internal Only', 'Client Access', 'Public'];
 
-test.describe('Document Module - Updation: Scope / Provided By / Visibility Options', () => {
+test.describe('Document Module - Updation: Scope / Provided By / Visibility Options', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

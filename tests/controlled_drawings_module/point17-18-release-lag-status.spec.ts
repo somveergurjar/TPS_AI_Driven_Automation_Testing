@@ -34,8 +34,8 @@ async function createAndSubmitDrawing(helpers: ControlledDrawingsHelpers, page: 
   return title;
 }
 
-test.describe('Controlled Drawings — TPS-approval release lag (Points 17 & 18)', () => {
-  test('TC_CTRLDWG_P1718_001 – Immediately after TPS approval, status does not jump to "Awaiting client response" / "Submitted to client"', async ({ page }) => {
+test.describe('Controlled Drawings — TPS-approval release lag (Points 17 & 18)', { tag: ['@regression', '@controlled_drawings'] }, () => {
+  test('TC_CTRLDWG_P1718_001 – Immediately after TPS approval, status does not jump to "Awaiting client response" / "Submitted to client"', { tag: '@smoke' }, async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();
     await helpers.openTestProject();

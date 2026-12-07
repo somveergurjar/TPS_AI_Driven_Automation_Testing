@@ -42,7 +42,7 @@ function nativeSelectByLabel(page: import('@playwright/test').Page, labelText: s
 }
 
 async function fillDocumentNameCategoryType(page: import('@playwright/test').Page, docName: string) {
-  const nameInput = page.locator('input[type="text"]:not([disabled])').first();
+  const nameInput = page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first();
   await nameInput.fill(docName);
 
   await nativeSelectByLabel(page, 'Category').selectOption({ label: 'Technical / Process' });
@@ -84,7 +84,7 @@ async function clickSaveAndConfirmSingleFilePromotion(page: import('@playwright/
   }
 }
 
-test.describe('Document Module - Updation: Single-File Promotion Requires Remarks', () => {
+test.describe('Document Module - Updation: Single-File Promotion Requires Remarks', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

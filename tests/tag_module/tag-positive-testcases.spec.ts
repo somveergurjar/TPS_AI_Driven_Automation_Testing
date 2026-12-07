@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, TagModuleHelpers, TestDataGenerator, TEST_CONFIG } from './setup';
 
-test.describe('Tag Module - Positive Test Cases', () => {
+test.describe('Tag Module - Positive Test Cases', { tag: ['@regression', '@tag'] }, () => {
   let helpers: TagModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

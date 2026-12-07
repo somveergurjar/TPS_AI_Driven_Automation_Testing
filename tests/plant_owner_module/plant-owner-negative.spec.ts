@@ -20,7 +20,7 @@ const DISABLE_FLOW_USER = {
   tempPassword: TestDataGenerator.generateTempPassword(),
 };
 
-test.describe.serial('Plant Owner Module - Negative Test Cases', () => {
+test.describe.serial('Plant Owner Module - Negative Test Cases', { tag: ['@regression', '@plant_owner'] }, () => {
   let helper: PlantOwnerModuleHelpers;
 
   test.beforeAll(async ({ browser }) => {

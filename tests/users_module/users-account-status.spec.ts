@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { UsersModuleHelpers, TEST_CONFIG, SELECTORS, TestDataGenerator } from './setup';
 
-test.describe('Users Module - Account Status & Disable Account', () => {
+test.describe('Users Module - Account Status & Disable Account', { tag: ['@regression', '@users'] }, () => {
   let helper: UsersModuleHelpers;
   const createdUserNames: string[] = [];
 

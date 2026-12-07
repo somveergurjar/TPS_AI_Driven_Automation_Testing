@@ -1,17 +1,22 @@
 // GC point 150 (related to 146): after Client Review changes No -> Yes, every status on screen must be consistent
 // through TPS release and Super Admin early release. Project 2609-01 ONLY, brand-new drawings.
 // Output lines: "P150 | <flow> | <stage> | <check> | PASS/FAIL/INFO | detail"
-import { test, Page } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
+import { ENV } from '../../config/env';
 import fs from 'fs';
 import path from 'path';
 import { ControlledDrawingsHelpers, SELECTORS, TEST_CONFIG, FIXTURES } from './setup';
+import { uniqueFixtureCopy } from '../document_module/setup';
 
 const DWG = path.resolve(__dirname, '../../test-data/primary-pid-source-file/DRAWING-SOURCE.dwg');
-const STATE = 'C:/Users/dell/AppData/Local/Temp/claude/c--Users-dell-Documents-GitHub-TPS-AI-Driven-Automation-Testing/89db0cf6-d1e1-4f04-acd2-dceb228ed94f/scratchpad/p150_state.json';
+const STATE = `${process.env.SHD || '.'}/p150_state.json`;
 test.setTimeout(900000);
 
-const out = (flow: string, stage: string, check: string, ok: boolean | null, d = '') =>
+// Logs the verdict line AND asserts it (soft: every check runs, one failure does not hide the rest).
+const out = (flow: string, stage: string, check: string, ok: boolean | null, d = '') => {
   console.log(`P150 | ${flow} | ${stage} | ${check} | ${ok === null ? 'INFO' : ok ? 'PASS' : 'FAIL'} | ${d}`);
+  if (ok !== null) expect.soft(ok, `P150 | ${flow} | ${stage} | ${check} | ${d}`).toBe(true);
+};
 
 const lines = async (page: Page) => (await page.locator('body').innerText()).split('\n').map(s => s.trim()).filter(Boolean);
 function between(ls: string[], start: string, end: RegExp, max = 12) {
@@ -32,7 +37,7 @@ async function loginAs(h: ControlledDrawingsHelpers, page: Page, email: string, 
 }
 
 async function openReview(h: ControlledDrawingsHelpers, page: Page, title: string) {
-  await h.openProjectBySearchTerm('2609-01');
+  await h.openProjectBySearchTerm(ENV.testProject.number);
   await h.openApprovalRegisterTab();
   await page.locator('th:has-text("Title") input[placeholder="Filter..."]').fill(title);
   await page.waitForTimeout(1500);
@@ -69,7 +74,7 @@ async function changeRoute(page: Page, to: 'Yes' | 'No', reason: string) {
 }
 
 async function createDrawing(h: ControlledDrawingsHelpers, page: Page, title: string) {
-  await h.openProjectBySearchTerm('2609-01');
+  await h.openProjectBySearchTerm(ENV.testProject.number);
   await h.openProjectDrawingsTab();
   await page.locator(SELECTORS.addDrawingButton).first().click();
   await page.locator(SELECTORS.drawingTitleInput).waitFor({ state: 'visible', timeout: 15000 });
@@ -81,15 +86,16 @@ async function createDrawing(h: ControlledDrawingsHelpers, page: Page, title: st
   await page.locator(SELECTORS.createDrawingButton).click();
   await page.waitForTimeout(3500);
   if (!(await page.locator('text=Overview').first().isVisible().catch(() => false))) await h.openDrawingByTitle(title);
-  await (await h.issuePdfInput()).setInputFiles(FIXTURES.issuePdf);
+  // unique bytes per run: the duplicate-content guard refuses a file already stored in the project
+  await (await h.issuePdfInput()).setInputFiles(uniqueFixtureCopy(FIXTURES.issuePdf));
   await page.waitForTimeout(800); await h.confirmPendingFileUpload(); await page.waitForTimeout(1500);
-  await page.locator('input[type="file"][accept*=".dwg"]').first().setInputFiles(DWG);
+  await page.locator('input[type="file"][accept*=".dwg"]').first().setInputFiles(uniqueFixtureCopy(DWG));
   await page.waitForTimeout(800); await h.confirmPendingFileUpload(); await page.waitForTimeout(2500);
 }
 
 /** Reads the same drawing's client status from the Drawings list and the Approval Register. */
 async function listAndRegister(h: ControlledDrawingsHelpers, page: Page, title: string) {
-  await h.openProjectBySearchTerm('2609-01');
+  await h.openProjectBySearchTerm(ENV.testProject.number);
   await h.openProjectDrawingsTab();
   const tf = page.locator('th:has-text("Title") input[placeholder="Filter..."]').first();
   await tf.fill(title);
@@ -107,7 +113,7 @@ async function listAndRegister(h: ControlledDrawingsHelpers, page: Page, title: 
 }
 
 async function overviewAndDetailsTab(h: ControlledDrawingsHelpers, page: Page, title: string, shot?: string) {
-  await h.openProjectBySearchTerm('2609-01');
+  await h.openProjectBySearchTerm(ENV.testProject.number);
   await h.openProjectDrawingsTab();
   await page.locator('th:has-text("Title") input[placeholder="Filter..."]').first().fill(title);
   await page.waitForTimeout(1500);
@@ -124,7 +130,7 @@ async function overviewAndDetailsTab(h: ControlledDrawingsHelpers, page: Page, t
 }
 
 async function setStage(h: ControlledDrawingsHelpers, page: Page, stage: 'Quotation' | 'In Execution') {
-  await h.openProjectBySearchTerm('2609-01');
+  await h.openProjectBySearchTerm(ENV.testProject.number);
   await page.getByRole('button', { name: 'Edit Project', exact: true }).click();
   await page.waitForTimeout(2000);
   await page.locator('text=1. PROJECT DETAILS').locator('xpath=following::button[1]').click();
@@ -135,7 +141,7 @@ async function setStage(h: ControlledDrawingsHelpers, page: Page, stage: 'Quotat
   console.log('P150 EDIT BUTTONS', JSON.stringify((await page.locator('button').allInnerTexts()).map(x => x.trim()).filter(Boolean).slice(-8)));
   await page.locator('button:has-text("Save Changes"), button:has-text("Save Project"), button:has-text("Save")').first().click();
   await page.waitForTimeout(3500);
-  try { await h.openProjectBySearchTerm('2609-01'); } catch { /* already on the project page */ }
+  try { await h.openProjectBySearchTerm(ENV.testProject.number); } catch { /* already on the project page */ }
   const bl = (await page.locator('body').innerText()).split('\n').map(x => x.trim()).filter(Boolean);
   const si = bl.indexOf('STAGE');
   console.log('P150 STAGE now', si >= 0 ? bl[si + 1] : 'not found');
@@ -228,6 +234,7 @@ async function runFlow(page: Page, flow: 'A-EngineerChangesRoute' | 'B-SuperAdmi
   out(F, 'S2', 'Client panel text does not say "not required"', !s.client.join(' ').match(/client approval is not required|not required for this drawing|quotation stage/i), s.client.join(' / '));
   out(F, 'N3 route locked after TPS approval', 'Change Route disabled/hidden', s.changeRouteEnabled !== true, `enabled=${s.changeRouteEnabled}`);
   out(F, 'S2', 'TPS Status shows release scheduled/approved', s.tps.join(' ').match(/RELEASE|APPROVED|SCHEDULED/i) !== null, JSON.stringify(s.tps));
+  out(F, 'S2 point146 wording', 'history has NO "TPS approval ..." / "Internal engineering approval" wording', !/tps[ ]*approv|internal engineering approval/i.test(s.history.join(' | ')), s.history.join(' | ').slice(0, 500));
   await page.screenshot({ path: shots('S2_after_tps_release') });
 
   // ---------- S3: Super Admin override -> RELEASED FOR CLIENT REVIEW ----------
@@ -252,6 +259,10 @@ async function runFlow(page: Page, flow: 'A-EngineerChangesRoute' | 'B-SuperAdmi
   const histTxt = s.history.join(' | ');
   out(F, 'S3', 'history has NO "Client approval not required" event', !/Client approval not required/i.test(histTxt), histTxt.slice(0, 500));
   out(F, 'S3', 'history route-change line says No -> Yes', /No\s*(→|->)\s*Yes/i.test(histTxt), '');
+  // Point 146 (2 Nov client answer): once client review is required, no "TPS approval" wording anywhere in the history
+  out(F, 'S3 point146 wording', 'history has NO "TPS approval ..." / "Internal engineering approval" wording', !/tps[ ]*approv|internal engineering approval/i.test(histTxt), histTxt.slice(0, 700));
+  out(F, 'S3 point146 wording', 'history says "TPS review completed"', /TPS review completed/i.test(histTxt), '');
+  out(F, 'S3 point146 wording', 'no "TPS Approval Became Effective" event', !/TPS approval became effective/i.test(histTxt), '');
   out(F, 'N3 route locked after release', 'Change Route disabled/hidden', s.changeRouteEnabled !== true, `enabled=${s.changeRouteEnabled}`);
   await page.screenshot({ path: shots('S3_review_released') });
 
@@ -277,6 +288,6 @@ async function runFlow(page: Page, flow: 'A-EngineerChangesRoute' | 'B-SuperAdmi
   fs.writeFileSync(STATE.replace('.json', `_${tag}.json`), JSON.stringify({ title }));
 }
 
-test('P150 flow A – TPS Engineer changes route, Super Admin releases', async ({ page }) => { await runFlow(page, 'A-EngineerChangesRoute'); });
-test('P150 flow C – drawing created during Quotation stage, route changed later', async ({ page }) => { await runFlow(page, 'C-CreatedInQuotationStage'); });
-test('P150 flow B – Super Admin changes route (with toggles), Super Admin releases', async ({ page }) => { await runFlow(page, 'B-SuperAdminChangesRoute'); });
+test('P150 flow A – TPS Engineer changes route, Super Admin releases', { tag: ['@regression', '@controlled_drawings'] }, async ({ page }) => { await runFlow(page, 'A-EngineerChangesRoute'); });
+test('P150 flow C – drawing created during Quotation stage, route changed later', { tag: ['@regression', '@controlled_drawings'] }, async ({ page }) => { await runFlow(page, 'C-CreatedInQuotationStage'); });
+test('P150 flow B – Super Admin changes route (with toggles), Super Admin releases', { tag: ['@regression', '@controlled_drawings'] }, async ({ page }) => { await runFlow(page, 'B-SuperAdminChangesRoute'); });

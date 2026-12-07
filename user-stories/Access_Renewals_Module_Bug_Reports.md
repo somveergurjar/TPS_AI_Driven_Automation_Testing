@@ -70,3 +70,18 @@
 ---
 
 *Document maintained by QA Automation | Last Updated: 2026-09-14*
+
+---
+
+## Retest 2026-11-02 (client round: Renew btn / Review Next Request / "monitor" label / checkbox click area)
+
+**Env:** `https://dev.liveaccess.ai`. Super Admin = SG_USER_ADMIN (bugs 2, 3, 4); External requester = ACCESS RENEWALS / EXTERNAL AMAZON, `EXTERNAL_EMAIL` (bug 1). Scripts: `tests/zz-ar-retest-bug1.spec.ts`, `-bug2`, `-bug4`, `-explore`.
+
+| # | Issue | Role | Verdict |
+|---|---|---|---|
+| 1 | Renew button looked disabled at user end | External | **Fixed** — solid indigo `bg-indigo-600`, white text, opacity 1, not `disabled`; click on Projects list opens Profile → Project Access, renew icon opens "Request Project Access Renewal" form. |
+| 2 | "Review Next Request" disappears when Pending is empty | Super Admin | **Fixed (empty state simulated)** — with GET `/api/project-access-renewals/pending` mocked to `[]` and counts.pending=0 the button stays on screen, greyed out, next to "No pending renewal requests." Not verified against a real empty queue (the one live request, 2603-05 DEMO 2, was left untouched). |
+| 3 | Remove "• monitor" label from Expiring/Expired cards, like Pending | Super Admin | **Not fixed** — cards still read "Expiring in 30 days • monitor" and "Expired • monitor"; Pending card has no suffix. |
+| 4 | Fixed-expiry checkbox toggles from outside the box | Super Admin | **Fixed** — grid probe: toggles only within the 16x16 box (±6px); 10px+ outside and the whole rest of the row (to far right) do nothing. Clicking the label text also does not toggle (consistent with "only that place"). |
+
+Side observations (not in the client list): Projects-list Renew stays enabled on 2603-05 though a request is already pending (Profile → Project Access correctly shows "Renewal Pending" there); Super Admin "Expired" tab shows a renew action icon per row, which sits oddly against BR-2 (self-service only).

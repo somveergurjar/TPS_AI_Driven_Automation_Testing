@@ -27,7 +27,7 @@ function nativeSelectByLabel(page: import('@playwright/test').Page, labelText: s
 }
 
 async function fillMandatoryFields(page: import('@playwright/test').Page, docName: string, category: string, docTypeIndex = 1) {
-  const nameInput = page.locator('input[type="text"]:not([disabled])').first();
+  const nameInput = page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first();
   await nameInput.fill(docName);
   await nativeSelectByLabel(page, 'Category').selectOption({ label: category });
   await page.waitForTimeout(300);
@@ -39,7 +39,7 @@ async function fillMandatoryFields(page: import('@playwright/test').Page, docNam
   await page.waitForTimeout(300);
 }
 
-test.describe('Document Module - Updation: Client-Reported Bug Regressions (BUG-02 to BUG-16)', () => {
+test.describe('Document Module - Updation: Client-Reported Bug Regressions (BUG-02 to BUG-16)', { tag: ['@regression', '@documents'] }, () => {
   let helper: DocumentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

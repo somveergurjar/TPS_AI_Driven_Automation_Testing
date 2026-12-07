@@ -11,7 +11,7 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, CONTROLLED_DRAWINGS_TEST_BED, SELECTORS, FIXTURES } from './setup';
 
-test.describe('Controlled Drawings — Duplicate Filename Upload Warning (Point 11)', () => {
+test.describe('Controlled Drawings — Duplicate Filename Upload Warning (Point 11)', { tag: ['@regression', '@controlled_drawings'] }, () => {
   test.beforeEach(async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();

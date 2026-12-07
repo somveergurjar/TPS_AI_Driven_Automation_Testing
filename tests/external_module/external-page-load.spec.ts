@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { ExternalModuleHelpers, SELECTORS } from './setup';
 
-test.describe('External Module - Page Load & UI Structure', () => {
+test.describe('External Module - Page Load & UI Structure', { tag: ['@regression', '@external'] }, () => {
   let helper: ExternalModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -14,7 +14,7 @@ test.describe('External Module - Page Load & UI Structure', () => {
   });
 
   // TC_EXT_001
-  test('TC_EXT_001 – Verify External Registry Page Loads Successfully', async ({ page }) => {
+  test('TC_EXT_001 – Verify External Registry Page Loads Successfully', { tag: '@smoke' }, async ({ page }) => {
     await expect(page.locator(SELECTORS.pageHeader)).toBeVisible();
     await expect(page.locator(SELECTORS.externalsTable)).toBeVisible();
     // No blank screen: at least the header row is present, no crash text.
@@ -23,7 +23,7 @@ test.describe('External Module - Page Load & UI Structure', () => {
   });
 
   // TC_EXT_002
-  test('TC_EXT_002 – Verify External Registry Grid Columns and Filters', async ({ page }) => {
+  test('TC_EXT_002 – Verify External Registry Grid Columns and Filters', { tag: '@smoke' }, async ({ page }) => {
     await expect(page.locator(SELECTORS.colOrganisation)).toBeVisible();
     await expect(page.locator(SELECTORS.colOrgRole)).toBeVisible();
     await expect(page.locator(SELECTORS.colProjects)).toBeVisible();
@@ -41,7 +41,7 @@ test.describe('External Module - Page Load & UI Structure', () => {
   });
 
   // TC_EXT_003
-  test('TC_EXT_003 – Verify "Add External" Button Opens the Registration Form', async ({ page }) => {
+  test('TC_EXT_003 – Verify "Add External" Button Opens the Registration Form', { tag: '@smoke' }, async ({ page }) => {
     await helper.openAddExternalModal();
     await expect(page.locator(SELECTORS.addExternalModalHeading)).toBeVisible();
     await expect(page.locator('label:has-text("Company Name")')).toBeVisible();
@@ -53,7 +53,7 @@ test.describe('External Module - Page Load & UI Structure', () => {
   });
 
   // TC_EXT_004
-  test('TC_EXT_004 – Verify an External Organisation\'s Own Page Shows Overview / Users / Projects / Audit Tabs', async ({ page }) => {
+  test('TC_EXT_004 – Verify an External Organisation\'s Own Page Shows Overview / Users / Projects / Audit Tabs', { tag: '@smoke' }, async ({ page }) => {
     // Open any existing organisation record (first row).
     const firstRow = page.locator(SELECTORS.externalsTableRows).first();
     await firstRow.locator('td').first().click();

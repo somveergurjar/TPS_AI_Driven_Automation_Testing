@@ -11,7 +11,7 @@
 import { test, expect } from '@playwright/test';
 import { UsersModuleHelpers, TEST_CONFIG, SELECTORS } from './setup';
 
-test.describe('Users Module - Manage Account / Manage Access', () => {
+test.describe('Users Module - Manage Account / Manage Access', { tag: ['@regression', '@users'] }, () => {
   let helper: UsersModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe('Users Module - Manage Account / Manage Access', () => {
   }
 
   // TC_USR_018
-  test('TC_USR_018 – Manage Account screen shows account context and a Save Changes action', async ({ page }) => {
+  test('TC_USR_018 – Manage Account screen shows account context and a Save Changes action', { tag: '@smoke' }, async ({ page }) => {
     await openFirstManageAccount(page);
     const bodyText = await page.locator('body').innerText();
     const hasManageAccountTitle = /manage account/i.test(bodyText);

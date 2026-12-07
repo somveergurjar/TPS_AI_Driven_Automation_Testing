@@ -8,9 +8,9 @@
 // deleted — at the end): "Automation Testing External CRUD" organisation + its users.
 
 import { test, expect } from '@playwright/test';
-import { ExternalModuleHelpers, SELECTORS, NAMES, TestDataGenerator, TEMP_PASSWORD } from './setup';
+import { ExternalModuleHelpers, TEST_CONFIG, SELECTORS, NAMES, TestDataGenerator, TEMP_PASSWORD } from './setup';
 
-test.describe('External Module - Organisation Registration (CRUD)', () => {
+test.describe('External Module - Organisation Registration (CRUD)', { tag: ['@regression', '@external'] }, () => {
   let helper: ExternalModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -49,7 +49,7 @@ test.describe('External Module - Organisation Registration (CRUD)', () => {
   });
 
   // TC_EXT_007
-  test('TC_EXT_007 – Verify Creating a New External Organisation', async ({ page }) => {
+  test('TC_EXT_007 – Verify Creating a New External Organisation', { tag: '@smoke' }, async ({ page }) => {
     await helper.navigateToExternalsModule();
     const existing = page.locator(`table tbody tr:has-text("${NAMES.crudOrg}")`).first();
     if ((await existing.count()) === 0) {
@@ -67,7 +67,7 @@ test.describe('External Module - Organisation Registration (CRUD)', () => {
   });
 
   // TC_EXT_008
-  test('TC_EXT_008 – Verify Editing an Existing External Organisation\'s Basic Details', async ({ page }) => {
+  test('TC_EXT_008 – Verify Editing an Existing External Organisation\'s Basic Details', { tag: '@smoke' }, async ({ page }) => {
     await helper.ensureExternalOrg(NAMES.crudOrg, 'Automation');
     await helper.navigateToExternalsModule();
     const row = page.locator(`table tbody tr:has-text("${NAMES.crudOrg}")`).first();
@@ -124,7 +124,7 @@ test.describe('External Module - Organisation Registration (CRUD)', () => {
   });
 });
 
-test.describe('External Module - Users: Add / Manage Account / Disable Account (CRUD)', () => {
+test.describe('External Module - Users: Add / Manage Account / Disable Account (CRUD)', { tag: ['@regression', '@external'] }, () => {
   let helper: ExternalModuleHelpers;
   let createdUserEmail = '';
   let createdUserFullNameFragment = '';
@@ -148,7 +148,7 @@ test.describe('External Module - Users: Add / Manage Account / Disable Account (
   });
 
   // TC_EXT_012
-  test('TC_EXT_012 – Verify a New External User Inherits the Organisation\'s Role, Non-Editable', async ({ page }) => {
+  test('TC_EXT_012 – Verify a New External User Inherits the Organisation\'s Role, Non-Editable', { tag: '@smoke' }, async ({ page }) => {
     const seed = `CRUD${Date.now()}`;
     const created = await helper.createExternalUser(NAMES.crudOrg, seed);
     createdUserEmail = created.email;
@@ -193,7 +193,7 @@ test.describe('External Module - Users: Add / Manage Account / Disable Account (
 
     // Log in as the newly created user using the temporary password in a fresh context.
     const newPage = await context.newPage();
-    await newPage.goto('https://dev.liveaccess.ai/login', { waitUntil: 'domcontentloaded' });
+    await newPage.goto(TEST_CONFIG.loginUrl, { waitUntil: 'domcontentloaded' });
     await newPage.fill(SELECTORS.emailInput, created.email);
     await newPage.fill(SELECTORS.passwordInput, tempPassword);
     await newPage.click(SELECTORS.loginButton);
@@ -339,7 +339,7 @@ test.describe('External Module - Users: Add / Manage Account / Disable Account (
 
     // Attempt login as the now-blocked user.
     const newPage = await context.newPage();
-    await newPage.goto('https://dev.liveaccess.ai/login', { waitUntil: 'domcontentloaded' });
+    await newPage.goto(TEST_CONFIG.loginUrl, { waitUntil: 'domcontentloaded' });
     await newPage.fill(SELECTORS.emailInput, created.email);
     await newPage.fill(SELECTORS.passwordInput, tempPassword);
     await newPage.click(SELECTORS.loginButton);
@@ -359,7 +359,7 @@ test.describe('External Module - Users: Add / Manage Account / Disable Account (
   });
 });
 
-test.describe('External Module - Project Access Grants (CRUD)', () => {
+test.describe('External Module - Project Access Grants (CRUD)', { tag: ['@regression', '@external'] }, () => {
   let helper: ExternalModuleHelpers;
 
   test.beforeEach(async ({ page }) => {

@@ -9,8 +9,8 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, CONTROLLED_DRAWINGS_TEST_BED } from './setup';
 
-test.describe('Controlled Drawings — Approval Register navigation & header label consistency (Points 20 & 21)', () => {
-  test('TC_CTRLDWG_P20_001 – Clicking REVIEW in the Approval Register lands directly on the Approval Details tab', async ({ page }) => {
+test.describe('Controlled Drawings — Approval Register navigation & header label consistency (Points 20 & 21)', { tag: ['@regression', '@controlled_drawings'] }, () => {
+  test('TC_CTRLDWG_P20_001 – Clicking REVIEW in the Approval Register lands directly on the Approval Details tab', { tag: '@smoke' }, async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();
     await helpers.openTestProject();

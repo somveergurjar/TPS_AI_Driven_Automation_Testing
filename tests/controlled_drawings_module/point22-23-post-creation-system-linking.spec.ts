@@ -14,8 +14,8 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, CONTROLLED_DRAWINGS_TEST_BED } from './setup';
 
-test.describe('Controlled Drawings — Post-creation system linking, revision-specific (Points 22 & 23)', () => {
-  test('TC_CTRLDWG_P22_23_001 – A Project-scope drawing can be linked to multiple systems, each with its own tracked Effective From/Until, and remains editable pre-approval', async ({ page }) => {
+test.describe('Controlled Drawings — Post-creation system linking, revision-specific (Points 22 & 23)', { tag: ['@regression', '@controlled_drawings'] }, () => {
+  test('TC_CTRLDWG_P22_23_001 – A Project-scope drawing can be linked to multiple systems, each with its own tracked Effective From/Until, and remains editable pre-approval', { tag: '@smoke' }, async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();
     await helpers.openTestProject();

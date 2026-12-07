@@ -4,7 +4,7 @@ Everything about notifications (bell, mute, profile preferences, matrix events N
 
 | File | Purpose |
 |---|---|
-| [NOTIFICATION_MASTER_TEST_CASES.md](NOTIFICATION_MASTER_TEST_CASES.md) | Rules, decisions, **open questions**, corrected matrix, 467 test cases (sections N–Q added 2026-10-26: pop-up contents/counts/read-unread/closing, Super Admin and Client Admin, per-role end-to-end, extra API/security), findings, coverage map. **Update this first** when a rule changes. |
+| [NOTIFICATION_MASTER_TEST_CASES.md](NOTIFICATION_MASTER_TEST_CASES.md) | Rules, decisions, **open questions**, corrected matrix, 499 test cases (32 personnel/suspension/role cases added 2026-11-02 from the client answers, D20–D26, plus the §7.1 minimum-email policy; sections N–Q added 2026-10-26: pop-up contents/counts/read-unread/closing, Super Admin and Client Admin, per-role end-to-end, extra API/security), findings, coverage map. **Update this first** when a rule changes. |
 | [matrix.ts](matrix.ts) | The notification matrix as data (recipients per channel, N11 removed, always-sent emails). |
 | [helpers.ts](helpers.ts) | Role logins from `.env`, token capture, API helpers, bell locator. |
 | [notification-matrix-contract.spec.ts](notification-matrix-contract.spec.ts) | 11 checks that the matrix data matches the client's rules. No browser/network. |
@@ -30,6 +30,10 @@ npx playwright test tests/notification/notification-api.spec.ts --project=chromi
 Use `--workers=1`: each file shares one login per role (the dev login is flaky when scripted). If `test-results` gets wiped mid-run, add `--output=<some other folder>`.
 
 Needs in `.env`: `USER_EMAIL/PASSWORD` (Super Admin). Optional for per-role and isolation tests: `ENGINEER_*`, `AFFILIATE_*`, `CLIENT_ADMIN_*`, `EXTERNAL_*`. Optional: `NOTIF_API_URL` (defaults to the dev API).
+
+## Status (2026-11-02)
+
+Client answered the 7 personnel/suspension questions (master §2.1, D20–D26). Executed 2026-11-02 — results in master §12.8 (`notification-d20-d26.spec.ts`, `zz-recall-state.spec.ts` + `cd-n12-recall.spec.ts` with `MODE`/`N12_*` switches). `notification-lifecycle.spec.ts` still suspends the only PE and will now be refused (D23) — rework before reuse. Old note: suspends Volvo, the only Engineer on 2609-01; rework it once D23 (block suspending the last active PE) is deployed.
 
 ## Status (2026-10-26)
 

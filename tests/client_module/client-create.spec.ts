@@ -9,7 +9,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, ClientModuleHelpers, TestDataGenerator, findRowByExactText } from './setup';
 
-test.describe('Client Create Tests', () => {
+test.describe('Client Create Tests', { tag: ['@regression', '@client'] }, () => {
   let helpers: ClientModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -19,7 +19,7 @@ test.describe('Client Create Tests', () => {
   });
 
   // ── AC-06 ──────────────────────────────────────────────────────────────────
-  test('TC-CL-17: Verify clicking "+ New Client" opens the Create Client form', async ({ page }) => {
+  test('TC-CL-17: Verify clicking "+ New Client" opens the Create Client form', { tag: '@smoke' }, async ({ page }) => {
     await helpers.openNewClientForm();
 
     // Client Name input must be visible
@@ -35,7 +35,7 @@ test.describe('Client Create Tests', () => {
     await expect(page.locator(SELECTORS.addressTab).first()).toBeVisible();
   });
 
-  test('TC-CL-19: Verify new client is created successfully with mandatory fields only', async ({ page }) => {
+  test('TC-CL-19: Verify new client is created successfully with mandatory fields only', { tag: '@smoke' }, async ({ page }) => {
     const clientName = TestDataGenerator.generateUniqueClientName('CREATE');
 
     await helpers.openNewClientForm();
@@ -59,7 +59,7 @@ test.describe('Client Create Tests', () => {
     await helpers.deleteClientByName(clientName);
   });
 
-  test('TC-CL-20: Verify newly created client immediately appears in the listing', async ({ page }) => {
+  test('TC-CL-20: Verify newly created client immediately appears in the listing', { tag: '@smoke' }, async ({ page }) => {
     const clientName = TestDataGenerator.generateUniqueClientName('APPEAR');
 
     await helpers.openNewClientForm();

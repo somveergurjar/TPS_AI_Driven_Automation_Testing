@@ -22,7 +22,7 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers } from './setup';
 
-test.describe('Controlled Drawings — Revision snapshot view, non-P&ID type (Points 14 & 15)', () => {
+test.describe('Controlled Drawings — Revision snapshot view, non-P&ID type (Points 14 & 15)', { tag: ['@regression', '@controlled_drawings'] }, () => {
   test('TC_CTRLDWG_P1415_002 – Opening historical R00 on an Electrical drawing shows a frozen snapshot consistently across all tabs', async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();

@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test';
 import { ControlledDrawingsHelpers, CONTROLLED_DRAWINGS_TEST_BED } from './setup';
 
-test.describe('Controlled Drawings — Supporting Files tab removed, folded into Revision History (Point 4)', () => {
+test.describe('Controlled Drawings — Supporting Files tab removed, folded into Revision History (Point 4)', { tag: ['@regression', '@controlled_drawings'] }, () => {
   test('TC_CTRLDWG_P04_001 – Drawing detail tab bar has no separate "Supporting Files" tab', async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();

@@ -9,7 +9,7 @@
 // Output: console lines "NTF |" + $SHD/cd_n12_result.json + screenshots in $SHD. Expected per client matrix (N12) and decision D18:
 //   release/override/TPS-release/create/upload  → no item for anyone (N8 is email only; routine = Audit Log only)
 //   recall                                      → PE and PD get one in-app item; Super Admin, Affiliate, Client, External get none.
-import { test, Page, Browser } from '@playwright/test';
+import { test, expect, Page, Browser } from '@playwright/test';
 import fs from 'fs';
 import { ControlledDrawingsHelpers, SELECTORS, FIXTURES } from '../controlled_drawings_module/setup';
 import { uniqueFixtureCopy } from '../document_module/setup';
@@ -18,7 +18,8 @@ import { BELL, PANEL_TITLE, RoleKey, TEST_PROJECT, openRoleSession, getNotificat
 const OUT = process.env.SHD || '.';
 const SEED = Date.now().toString().slice(-6);
 const TITLE = `NTF N12 recall ${SEED}`;
-const OBSERVERS: RoleKey[] = ['superAdmin', 'engineer', 'pd', 'affiliate', 'clientAdmin', 'epc'];
+const SKIP = (process.env.N12_SKIP || '').split(',').filter(Boolean); // observers that cannot log in (e.g. a suspended Director)
+const OBSERVERS: RoleKey[] = (['superAdmin', 'engineer', 'pd', 'affiliate', 'clientAdmin', 'epc'] as RoleKey[]).filter(r => !SKIP.includes(r));
 const NAME: Record<string, string> = { superAdmin: 'Super Admin', engineer: 'Project Engineer (VOLVO USER\'S)', pd: 'Project Director (KYLE CHAPS)', affiliate: 'Affiliate', clientAdmin: 'Client (UAT NAMETEST)', epc: 'External (EPC)' };
 const log = (k: string, v: unknown) => console.log(`NTF | ${k} | ${typeof v === 'string' ? v : JSON.stringify(v)}`);
 const ls = async (page: Page) => (await page.locator('body').innerText()).split('\n').map(x => x.trim()).filter(Boolean);
@@ -26,7 +27,7 @@ const ls = async (page: Page) => (await page.locator('body').innerText()).split(
 type Snap = Record<string, { unread: number | null; ids: unknown[]; items: unknown[] }>;
 const steps: Array<{ step: string; ok: boolean; note?: string; newItems?: Record<string, number> }> = [];
 
-test('CD notifications — N12 Recall From Client Review (in-app only)', async ({ browser, request }) => {
+test('CD notifications — N12 Recall From Client Review (in-app only)', { tag: ['@regression', '@notification'] }, async ({ browser, request }) => {
   test.setTimeout(2_400_000);
   const sess: Partial<Record<RoleKey, { page: Page; token: string; close: () => Promise<void> }>> = {};
   for (const r of OBSERVERS) {
@@ -41,13 +42,14 @@ test('CD notifications — N12 Recall From Client Review (in-app only)', async (
     for (const r of OBSERVERS) {
       const l = await getNotifications(request, sess[r]!.token, '?pageSize=50');
       const u = await getUnreadCount(request, sess[r]!.token);
-      snap[r] = { unread: u.count, ids: (l.body?.items ?? []).map(i => i.id), items: (l.body?.items ?? []).slice(0, 5) };
+      // API field is notificationId (the old i.id was undefined, which hid every new item)
+      snap[r] = { unread: u.count, ids: (l.body?.items ?? []).map(i => i.notificationId), items: (l.body?.items ?? []).slice(0, 5) };
     }
     return snap;
   };
   const diff = (a: Snap, b: Snap) => {
     const d: Record<string, number> = {};
-    for (const r of OBSERVERS) d[r] = (b[r].ids.filter(id => !a[r].ids.includes(id))).length;
+    for (const r of OBSERVERS) d[r] = (b[r].ids.filter(id => !(a[r]?.ids ?? []).includes(id))).length;
     return d;
   };
   const checkpoint = async (step: string, ok = true, note = '') => {
@@ -192,6 +194,8 @@ test('CD notifications — N12 Recall From Client Review (in-app only)', async (
       const boxes = await dlg.locator('input[type="checkbox"]').evaluateAll(els => els.map((e: any) => ({ checked: e.checked, label: (e.closest('label')?.innerText || e.parentElement?.innerText || '').slice(0, 90) })));
       log('recall dialog checkboxes (default state)', boxes);
       await dlg.locator('textarea').first().fill('NTF N12 test recall');
+      // minimum email (master §7.1): N12_UNTICK=1 clears "Notify authorised plant users" so no plant-user email is sent
+      if (process.env.N12_UNTICK === '1') await dlg.locator('input[type="checkbox"]').first().uncheck({ force: true }).catch(() => {});
       await sa.screenshot({ path: `${OUT}/n12_05_recall_dialog.png` });
       await dlg.locator('button:has-text("Confirm Recall")').first().click();
       await sa.waitForTimeout(5500);
@@ -229,7 +233,18 @@ test('CD notifications — N12 Recall From Client Review (in-app only)', async (
       log('client row after revoke', state);
       steps.push({ step: 'CLEANUP revoke client access', ok: /REVOKED/i.test(state), note: state });
     } catch (e) { log('CLEANUP FAILED — revoke client manually', String(e).slice(0, 200)); steps.push({ step: 'CLEANUP revoke client access', ok: false, note: String(e).slice(0, 200) }); }
-    fs.writeFileSync(`${OUT}/cd_n12_result.json`, JSON.stringify({ title: TITLE, steps, finalSnapshot: prev }, null, 2));
+    fs.writeFileSync(`${OUT}/cd_n12_result${process.env.N12_TAG || ''}.json`, JSON.stringify({ title: TITLE, steps, finalSnapshot: prev }, null, 2));
     for (const r of OBSERVERS) await sess[r]?.close().catch(() => {});
   }
+  // Real assertions. Matrix N12 + D18: the recall gives PE and PD one in-app item each; every routine step and every other role gets none.
+  const get = (p: string) => steps.find(x => x.step.startsWith(p));
+  for (const x of steps) {
+    if (x.step.startsWith('S0')) continue; // baseline diff is against an empty snapshot
+    expect.soft(x.ok, `${x.step} executed :: ${x.note ?? ''}`.slice(0, 400)).toBe(true);
+    if (!x.newItems) continue;
+    const want: Record<string, number> = x.step.startsWith('S5') ? { engineer: 1, pd: 1 } : {};
+    for (const r of OBSERVERS) expect.soft(x.newItems[r] ?? 0, `${x.step}: new bell items for ${NAME[r]}`).toBe(want[r] ?? 0);
+  }
+  expect.soft(get('S5'), 'recall step S5 was reached').toBeTruthy();
+  expect.soft(get('CLEANUP')?.ok, 'client access revoked again').toBe(true);
 });

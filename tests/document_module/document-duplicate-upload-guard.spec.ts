@@ -13,6 +13,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { ENV } from '../../config/env';
 import { loginWithRetry } from '../support/loginFlow';
 
 const DUP_CHECK = '/file-duplicates/check';
@@ -36,7 +37,7 @@ async function openNewDocumentForm(page: Page, docName: string) {
   await page.locator('a:has-text("Document"), button:has-text("Document")').first().click();
   await page.waitForSelector('table', { timeout: 30000 });
   await page.locator('button:has-text("New Document")').click();
-  await page.locator('input[type="text"]:not([disabled])').first().fill(docName);
+  await page.locator('input[placeholder="ENTER DOCUMENT NAME"]').first().fill(docName);
   const sel = (label: string) => page.locator(`label:has-text("${label}")`).first().locator('xpath=following-sibling::select[1]');
   await sel('Category').selectOption({ index: 1 });
   await sel('Document Type').selectOption({ index: 1 });
@@ -45,7 +46,7 @@ async function openNewDocumentForm(page: Page, docName: string) {
   await page.waitForTimeout(500);
 }
 
-test.describe.serial('Document Module: duplicate upload guard (point 199)', () => {
+test.describe.serial('Document Module: duplicate upload guard (point 199)', { tag: ['@regression', '@documents'] }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'docdup-'));
   const seedFile = uniquePdf(dir, 'DUPGUARD-SEED.pdf', 'seed');
   const seedHash = sha256(seedFile);
@@ -94,7 +95,7 @@ test.describe.serial('Document Module: duplicate upload guard (point 199)', () =
       await loginWithRetry(page, r.email!, r.password!);
       const token = await page.evaluate(() => localStorage.getItem('authToken'));
       expect(token).toBeTruthy();
-      const api = (process.env.API_URL ?? 'https://tps-api-development-bmcjbhcma3e7ecaq.southeastasia-01.azurewebsites.net') + '/api';
+      const api = (ENV.apiUrl) + '/api';
       const res = await request.post(api + DUP_CHECK, {
         headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
         data: { contentHash: seedHash, scope: 'Master' },

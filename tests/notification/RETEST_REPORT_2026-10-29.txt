@@ -1,0 +1,157 @@
+NOTIFICATION DEFECTS - RETEST REPORT
+====================================
+Date         : 29 Oct 2026
+Environment  : dev.liveaccess.ai (API: tps-api-development ... azurewebsites.net)
+Project      : 2609-01 SG_INSURE'S_AUTOMATION
+Source       : Defect report of 26 Oct 2026 (F-1 ... F-22), claude.ai/artifact/KGZBqeGHxduBEDcroQxdw6
+Accounts     : Super Admin, Engineer VOLVO USER'S, Director KYLE CHAPS, Client Admin UAT NAMETEST, External ACCESS RENEWALS
+Method       : Automated browser + API tests (Playwright, Chromium). Same steps as the original defect report.
+
+
+1. OVERALL RESULT
+-----------------
+Total defects retested : 16
+FIXED                  : 12
+PARTLY FIXED           : 1   (F-21)
+NOT FIXED              : 2   (F-8, F-4)
+NOT REPRODUCIBLE       : 1   (F-22)
+
+
+2. SUMMARY TABLE
+----------------
+ID    Sev     Defect                                                         Status
+----  ------  -------------------------------------------------------------  ----------------
+F-8   High    Super Admin receives the 3-day client-response reminder        NOT FIXED
+F-9   High    Alerts created for a suspended TPS Engineer                    FIXED
+F-10  Medium  Client Admin / External cannot save notification choice        FIXED
+F-11  Medium  Profile shows stale preferences, then overwrites newer ones    FIXED
+F-12  Medium  Bell lists only the newest 10 alerts                           FIXED
+F-1   Low     Escape does not close the bell pop-up                          FIXED
+F-13  Low     Switches show ON, dimmed, then flip to saved OFF               FIXED
+F-14  Low     Misleading wording and Cancel behaviour on Profile             FIXED
+F-15  Low     Mark-as-read returns 204 for other user's / unknown ids        FIXED
+F-16  Low     Preferences API accepts empty, unknown, oversized input        FIXED (see note)
+F-17  Low     Validation errors expose framework details                     FIXED
+F-19  Low     Preferences card does not match other Profile cards            FIXED
+F-20  Low     Switches dim and card jumps 16 px on Save                      FIXED
+F-21  Low     Bell shows "Loading..." and re-requests list on every open     PARTLY FIXED
+F-22  Unconf. Pop-up stays open after module change / outside click          NOT REPRODUCIBLE
+F-4   Info    Hardening headers missing on the API                           NOT FIXED
+
+
+3. DETAIL PER DEFECT
+--------------------
+
+F-8  Super Admin receives the 3-day reminder ................ NOT FIXED
+  Retest : Read the Super Admin's notification list (GET /api/notifications?pageSize=100).
+  Result : The same 3 reminders are still there:
+           2609-01-GA46-R00 (25 Oct), 2609-01-GA43-R00 (25 Oct), 2609-01-EL03-R00 (23 Oct).
+           Project 2609-01 personnel is unchanged: Engineer VOLVO (10787), Director KYLE (10877). Super Admin (10783) is neither.
+           Engineer and Director each still hold the same 3 (correct).
+  Limit  : A NEW 3-day reminder cannot be triggered without moving the dev clock, so it is unknown whether the
+           reminder would still be created for the Super Admin. If dev's fix only stops new reminders, the 3 old
+           alerts still need to be removed from the Super Admin's list.
+  Expected: Super Admin's bell shows no reminder alerts.
+
+F-9  Alerts for a suspended TPS Engineer .................... FIXED
+  Retest : Suspended Volvo (Project Engineer) and, separately, Kyle (Project Director). While suspended, removed and
+           re-set the Director of 2609-01. Reactivated and logged in again. (Suite: notification-lifecycle.spec.ts, 7 of 7 passed.)
+  Result : Suspended user: old session rejected (401), login blocked ("User account is inactive").
+           Alerts created for the suspended user during suspension: 0 (both Volvo and Kyle).
+           The active person still received the alerts (Kyle got 2 when Volvo was suspended; Volvo got 1 when Kyle was suspended).
+           After reactivation, alerts resume (Kyle 1 new, Volvo 2 new). Switches kept.
+           A suspended user, a TPS Affiliate and an unknown id are refused as Engineer/Director (400).
+  Note   : While Kyle was suspended, setting him back as Director was refused (400) because he is not active. This is correct.
+
+F-10 Client Admin / External cannot save preference ......... FIXED
+  Retest : Profile -> switch Web Portal Alerts -> Save Changes, for Client Admin and for External.
+  Result : Both saved (server value changed). Page shows "Notification preferences updated."
+           "Mobile number is required." no longer appears.
+
+F-11 Stale preferences, then overwritten .................... FIXED
+  Retest : Changed Email from outside the page (API), left Profile and came back, then switched only Web and saved.
+  Result : On return the page read the preferences again (GET sent) and showed the new Email value.
+           Save sent the correct values; Email set elsewhere was not overwritten.
+
+F-12 Bell lists only 10 alerts .............................. FIXED
+  Retest : Engineer Volvo (37 alerts). Opened the bell and scrolled to the bottom.
+  Result : Scrolling loaded more (10 -> 20 rows; second request GET /api/notifications?lastId=78&pageSize=10).
+           A "Load older notifications" control is present.
+
+F-1  Escape does not close the pop-up ....................... FIXED
+  Result : Pop-up closes when Escape is pressed.
+
+F-13 Switches ON, dimmed, then flip to OFF .................. FIXED
+  Retest : Saved OFF/OFF, new login, opened Profile with a frame recorder. Repeated with the preferences request delayed 4.5 s.
+  Result : No frame ever showed a switch ON. Save is disabled while loading. With the delay, no switches are shown until the values arrive.
+
+F-14 Wording and Cancel ..................................... FIXED
+  Result : Success   : "Notification preferences updated."
+           Failure   : "Your notification preferences could not be saved. Please try again." (server answer simulated as 500)
+           Cancel    : stays on /profile and resets the switch to the saved value.
+
+F-15 Mark-as-read returns 204 for other user's / unknown ids  FIXED
+  Retest : Director's token against an Engineer's alert, and ids 0, -1, 999999999, abc, empty GUID.
+  Result : All return 404. The Engineer's alert is unchanged.
+           Regression check: the owner marking an already-read alert still returns 204.
+
+F-16 Preferences API accepts bad input ...................... FIXED (with notes)
+  Result : {}                         -> 400
+           {"foo": true}              -> 400
+           only one field             -> 400
+           2 MB extra field           -> 502 (refused, but by the gateway, not a clean 400/413)
+           Capitalised names          -> 204 (still accepted; not listed as expected-to-fail in the original report)
+  Note   : Suggest dev returns 413/400 for the oversized body instead of 502.
+
+F-17 Validation errors expose framework details ............. FIXED
+  Result : 400 with one message: "Send emailNotificationsEnabled and webAlertsEnabled, each true or false, and no other fields."
+           No server type, no byte position, no trace id.
+
+F-19 Card styling ........................................... FIXED
+  Result : All three cards: border 1px rgb(226,232,240), no shadow, padding 24px.
+
+F-20 Blink on Save .......................................... FIXED
+  Retest : Frame recording on Save Changes, plus a probe with the save request delayed 1.5 s.
+  Result : Switch opacity stays 1 and colour matches the final state. No vertical jump (0 px).
+           The switch is locked for about 0.3 s with a wait cursor while "Saving..." shows.
+
+F-21 "Loading..." and re-requests on every open ............. PARTLY FIXED
+  Result : "Loading..." never appeared in 4 openings. Alerts shown after 134 - 252 ms (before: 250 - 600 ms).
+           Still 2 requests on every open (GET /api/notifications/unread-count and GET /api/notifications?pageSize=10).
+  Open   : Reuse the alerts already known and refresh in the background instead of requesting both every time.
+
+F-22 Pop-up stays open ...................................... NOT REPRODUCIBLE
+  Result : Pop-up closed for all 12 sidebar modules and all 7 outside-click spots on the current build.
+  Action : Tester to repeat once and report browser, window size, and whether the page behind was still loading.
+
+F-4  Hardening headers ...................................... NOT FIXED
+  Retest : GET /api/notifications/preferences with Origin: https://evil.example
+  Result : Cache-Control: no-store            -> added
+           Strict-Transport-Security          -> added (max-age=31536000; includeSubDomains)
+           X-Content-Type-Options: nosniff    -> added
+           Access-Control-Allow-Origin: *     -> STILL PRESENT (should be only the portal origin)
+           Not exploitable with bearer tokens today (credentials not allowed).
+
+
+4. OPEN ITEMS FOR DEV
+---------------------
+ 1. F-8  : Confirm the fix is deployed; remove the 3 old reminders from the Super Admin's list; confirm the next 3-day reminder reaches only the project's Engineer and Director.
+ 2. F-4  : Restrict Access-Control-Allow-Origin to the portal origin.
+ 3. F-21 : Remove the second request / reuse known alerts (minor).
+ 4. F-16 : Oversized body should answer 413/400, not 502 (minor).
+
+
+5. TEST STATE AFTER THE RUN
+---------------------------
+ - Volvo and Kyle were suspended during F-9 and reactivated. Both are Active.
+ - Project 2609-01 personnel restored: Engineer VOLVO USER'S, Director KYLE CHAPS.
+ - Notification switches restored on all accounts (Super Admin Email OFF / Web ON; all others ON / ON).
+ - "Mark all read" was not used. No alerts were marked read except an idempotent call on an already-read alert.
+ - Left in the project: new personnel-change alerts on Volvo's and Kyle's bells from the F-9 test.
+
+
+6. TEST FILES
+-------------
+ tests/notification/zz-retest-defects-2026-10-29.spec.ts   (F-1, F-4, F-8, F-10 - F-17, F-19 - F-22)
+ tests/notification/zz-retest-f20-dim.spec.ts              (F-20 dimming check)
+ tests/notification/notification-lifecycle.spec.ts         (F-9)

@@ -18,7 +18,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, ClientModuleHelpers, TestDataGenerator, findRowByExactText } from './setup';
 
-test.describe('Client Module – End-to-End Happy Path', () => {
+test.describe('Client Module – End-to-End Happy Path', { tag: ['@regression', '@client'] }, () => {
   let helpers: ClientModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -33,7 +33,7 @@ test.describe('Client Module – End-to-End Happy Path', () => {
    * TC-CL-E2E-01: Full lifecycle with ALL fields filled
    * Create (Active, all fields) → Filter → Edit → Update name → Delete
    */
-  test('TC-CL-E2E-01: Full lifecycle – Create (all fields) → Filter → Edit → Delete', async ({ page }) => {
+  test('TC-CL-E2E-01: Full lifecycle – Create (all fields) → Filter → Edit → Delete', { tag: '@smoke' }, async ({ page }) => {
     test.setTimeout(120000);
     const clientName    = TestDataGenerator.generateUniqueClientName('E2E');
     const updatedSuffix = `-UPDATED-${Date.now()}`;

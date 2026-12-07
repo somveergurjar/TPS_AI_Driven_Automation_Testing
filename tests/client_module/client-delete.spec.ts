@@ -9,7 +9,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, ClientModuleHelpers, findRowByExactText } from './setup';
 
-test.describe('Client Delete Tests', () => {
+test.describe('Client Delete Tests', { tag: ['@regression', '@client'] }, () => {
   let helpers: ClientModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -67,7 +67,7 @@ test.describe('Client Delete Tests', () => {
     }
   });
 
-  test('TC-CL-39: Verify confirming deletion (Yes) removes the client from the listing', async ({ page }) => {
+  test('TC-CL-39: Verify confirming deletion (Yes) removes the client from the listing', { tag: '@smoke' }, async ({ page }) => {
     const clientName = await helpers.createClient('DELCONFIRM');
 
     await helpers.applyFilter(SELECTORS.clientNameFilter, clientName);

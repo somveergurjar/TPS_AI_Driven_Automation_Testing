@@ -79,7 +79,7 @@ test.afterEach(async ({ request }) => {
 });
 
 // ───────────────────────────── FUNCTIONAL / POSITIVE ─────────────────────────────
-test.describe('A. Functional and positive', () => {
+test.describe('A. Functional and positive', { tag: ['@regression', '@notification'] }, () => {
   test('NT-PREF-01 section sits below Change Password with title and sub-text', async () => {
     const cp = await page.getByText('Change Password', { exact: true }).first().boundingBox();
     const np = await page.getByText('Notification Preferences', { exact: true }).boundingBox();
@@ -128,7 +128,7 @@ test.describe('A. Functional and positive', () => {
     expect(((await page.locator(`#${labelId}`).innerText()) || '').length).toBeGreaterThan(3);
   });
 
-  test('NT-PREF-07 Email toggle + Save persists; Web unchanged', async ({ request }) => {
+  test('NT-PREF-07 Email toggle + Save persists; Web unchanged', { tag: '@smoke' }, async ({ request }) => {
     const target = !orig.emailNotificationsEnabled;
     await setUi(EMAIL_SW, target);
     const r = await saveAndWait();
@@ -242,7 +242,7 @@ test.describe('A. Functional and positive', () => {
 });
 
 // ───────────────────────────── NEGATIVE / EDGE ─────────────────────────────
-test.describe('B. Negative and edge', () => {
+test.describe('B. Negative and edge', { tag: ['@regression', '@notification'] }, () => {
   test('NT-PREF-17 Save with no change: no error, state unchanged (and what is sent)', async ({ request }) => {
     const enabled = await save().isEnabled();
     const r = await saveAndWait();
@@ -355,7 +355,7 @@ test.describe('B. Negative and edge', () => {
 });
 
 // ───────────────────────────── EVERY ROLE ─────────────────────────────
-test.describe('C. Every role has the same working section', () => {
+test.describe('C. Every role has the same working section', { tag: ['@regression', '@notification'] }, () => {
   const roles: RoleKey[] = ['engineer', 'pd', 'clientAdmin', 'external', 'affiliate'];
   for (const role of roles) {
     test(`NT-PREF-27 ${role}: section present; Web toggle + Save persists; state restored`, async ({ browser, request }) => {

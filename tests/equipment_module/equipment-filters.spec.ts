@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { EquipmentModuleHelpers, SELECTORS, TEST_CONFIG, findRowByExactText } from './setup';
 
-test.describe('Equipment Module - Search and Filters', () => {
+test.describe('Equipment Module - Search and Filters', { tag: ['@regression', '@equipment'] }, () => {
   let helper: EquipmentModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -18,7 +18,7 @@ test.describe('Equipment Module - Search and Filters', () => {
   // Uses its own freshly-created equipment rather than "whatever is currently
   // row 1" — under parallel workers, other tests concurrently create/delete
   // equipment, so a shared-row assumption is a real race condition.
-  test('TC_EQ_FILTER_001 – Filter by TPS ID shows only matching records', async ({ page }) => {
+  test('TC_EQ_FILTER_001 – Filter by TPS ID shows only matching records', { tag: '@smoke' }, async ({ page }) => {
     const { tpsId } = await helper.createEquipmentForTest(`FILTER1-${Date.now()}`);
     expect(tpsId, 'TPS ID value empty after equipment creation').toBeTruthy();
 

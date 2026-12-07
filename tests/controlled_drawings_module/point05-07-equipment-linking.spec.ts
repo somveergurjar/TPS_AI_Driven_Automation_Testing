@@ -12,7 +12,7 @@ import { ControlledDrawingsHelpers, CONTROLLED_DRAWINGS_TEST_BED, SELECTORS } fr
 const EQUIPMENT_TAG_A = 'S-1-TAG 111';
 const EQUIPMENT_TAG_B = 'S-2-TAG 111';
 
-test.describe('Controlled Drawings — Equipment Linking (Points 5 & 7)', () => {
+test.describe('Controlled Drawings — Equipment Linking (Points 5 & 7)', { tag: ['@regression', '@controlled_drawings'] }, () => {
   test.beforeEach(async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     await helpers.login();
@@ -21,7 +21,7 @@ test.describe('Controlled Drawings — Equipment Linking (Points 5 & 7)', () => 
     await helpers.openSystemDrawingsTab(systemNumber, revisionLabel);
   });
 
-  test('TC_CTRLDWG_P07_001 – More than one equipment tag can be linked to a single system drawing at creation time', async ({ page }) => {
+  test('TC_CTRLDWG_P07_001 – More than one equipment tag can be linked to a single system drawing at creation time', { tag: '@smoke' }, async ({ page }) => {
     const title = `AUTOMATION MULTI EQUIP TEST ${Date.now()}`;
 
     await page.locator(SELECTORS.addDrawingButton).first().click();
@@ -53,7 +53,7 @@ test.describe('Controlled Drawings — Equipment Linking (Points 5 & 7)', () => 
     expect(linkedToText).toContain(EQUIPMENT_TAG_B);
   });
 
-  test('TC_CTRLDWG_P05_001 – Equipment links can be managed after the drawing has been created, via a "Linked Objects" tab with an Edit control', async ({ page }) => {
+  test('TC_CTRLDWG_P05_001 – Equipment links can be managed after the drawing has been created, via a "Linked Objects" tab with an Edit control', { tag: '@smoke' }, async ({ page }) => {
     const helpers = new ControlledDrawingsHelpers(page);
     const title = await helpers.createIsolatedTestDrawing('AUTOMATION POST-CREATE EQUIP LINK TEST');
     await helpers.openDrawingByTitle(title);

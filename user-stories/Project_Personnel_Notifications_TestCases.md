@@ -1,5 +1,7 @@
 # Project Personnel & Notifications — Client Rule (Point 144) + Test Cases
 
+> **Update 2026-11-02:** the web section is superseded by `tests/notification/NOTIFICATION_MASTER_TEST_CASES.md`. Client answers D20–D26 settle NTF-W-006 (same user as PE and PD is **allowed**, one alert), NTF-W-007 (suspended users are shown with a "Suspended" indicator and are not selectable) and NTF-W-079 (no email/alert while suspended, nothing back-filled). Mobile cases below are unchanged — whether D20–D26 apply to mobile is open (master Q40).
+
 Source: Client PDF point 144 (LA Staging general comments) + Notification Matrix screenshot.
 Scope: Web portal and Mobile app are tested **separately** (Sections 5 and 6).
 

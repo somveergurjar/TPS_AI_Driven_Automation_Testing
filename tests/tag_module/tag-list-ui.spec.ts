@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SELECTORS, TagModuleHelpers } from './setup';
 
-test.describe('Tag List UI Tests', () => {
+test.describe('Tag List UI Tests', { tag: ['@regression', '@tag'] }, () => {
   let helpers: TagModuleHelpers;
 
   test.beforeEach(async ({ page }) => {
@@ -10,7 +10,7 @@ test.describe('Tag List UI Tests', () => {
     await helpers.navigateToTagModule();
   });
 
-  test('TC-01: Verify Tag List UI and column presence', async ({ page }) => {
+  test('TC-01: Verify Tag List UI and column presence', { tag: '@smoke' }, async ({ page }) => {
     // Verify header and page title
     await expect(page.locator(SELECTORS.pageHeader)).toBeVisible();
 

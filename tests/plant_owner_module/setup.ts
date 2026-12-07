@@ -1,5 +1,6 @@
 import { expect, Page, Locator } from '@playwright/test';
 import { ENV } from '../../config/env';
+import { loginAndSettle } from '../support/loginFlow';
 
 // ---------------------------------------------------------------------------
 // Live verification notes (2026-08-26, Super Admin, dev.liveaccess.ai):
@@ -155,21 +156,7 @@ export class PlantOwnerModuleHelpers {
   constructor(private page: Page) {}
 
   async login() {
-    await this.page.context().clearCookies();
-    await this.page.goto(TEST_CONFIG.loginUrl, { waitUntil: 'domcontentloaded', timeout: TEST_CONFIG.timeouts.navigation });
-    await this.page.evaluate(() => {
-      window.localStorage.clear();
-      window.sessionStorage.clear();
-    });
-    await this.page.waitForSelector(SELECTORS.emailInput, { timeout: TEST_CONFIG.timeouts.navigation });
-    await this.page.fill(SELECTORS.emailInput, TEST_CONFIG.credentials.email);
-    await this.page.fill(SELECTORS.passwordInput, TEST_CONFIG.credentials.password);
-    await this.page.click(SELECTORS.loginButton);
-    await this.page.waitForURL(url => !url.href.includes('/login'), {
-      timeout: TEST_CONFIG.timeouts.navigation,
-      waitUntil: 'domcontentloaded',
-    }).catch(() => {});
-    await this.page.waitForLoadState('domcontentloaded', { timeout: TEST_CONFIG.timeouts.navigation });
+    await loginAndSettle(this.page, TEST_CONFIG.credentials.email, TEST_CONFIG.credentials.password);
   }
 
   async navigateToPlantOwners() {
