@@ -31,7 +31,7 @@ env:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: Playwright browser deps need a supported Ubuntu
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
