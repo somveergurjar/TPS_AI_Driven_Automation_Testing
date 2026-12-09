@@ -1,0 +1,97 @@
+name: TPS E2E Tests
+
+# Push / PR      -> @smoke tests
+# Nightly (00:00 IST = 18:30 UTC) -> full suite
+# Manual         -> any grep filter (Actions tab -> Run workflow)
+#
+# Needs one repository secret: TPS_ENV_FILE = full content of your local .env
+
+on:
+  push:
+    branches: [main, dev_branch]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '30 18 * * *'
+  workflow_dispatch:
+    inputs:
+      grep:
+        description: 'Test filter (e.g. @smoke, @regression, @controlled_drawings). Empty = all'
+        required: false
+        default: '@smoke'
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: 'true'
+  HEADLESS: 'true'
+  WORKERS: '2'
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Write .env from secret
+        env:
+          TPS_ENV_FILE: ${{ secrets.TPS_ENV_FILE }}
+        run: |
+          if [ -z "$TPS_ENV_FILE" ]; then echo "::error::Secret TPS_ENV_FILE is missing"; exit 1; fi
+          printf '%s\n' "$TPS_ENV_FILE" > .env
+
+      - name: Pick test filter
+        id: filter
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then GREP=""
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then GREP="${{ inputs.grep }}"
+          else GREP="@smoke"; fi
+          echo "grep=$GREP" >> "$GITHUB_OUTPUT"
+          echo "Filter: ${GREP:-<all tests>}"
+
+      - name: Run tests
+        run: |
+          if [ -n "${{ steps.filter.outputs.grep }}" ]; then
+            npx playwright test --project=chromium --grep "${{ steps.filter.outputs.grep }}"
+          else
+            npx playwright test --project=chromium
+          fi
+
+      - name: Remove .env
+        if: always()
+        run: rm -f .env
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.run_id }}
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ github.run_id }}
+          path: allure-results/
+          retention-days: 14
+
+      - name: Upload failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ github.run_id }}
+          path: test-results/
+          retention-days: 7
