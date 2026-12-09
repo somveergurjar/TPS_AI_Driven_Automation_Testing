@@ -1,6 +1,6 @@
 # Ticket Management — Master Rules, Open Questions and Test Cases (Web)
 
-Last updated: 2026-11-27 · Scope: **Web portal** · Environment: dev (`https://dev.liveaccess.ai`), API `tps-api-development-…azurewebsites.net` · Test project: **2609-01** (`ENV.testProject`)
+Last updated: 2026-12-07 (★ rows from staging) · Scope: **Web portal** · Environment: dev (`https://dev.liveaccess.ai`), API `tps-api-development-…azurewebsites.net` · Test project: **2609-01** (`ENV.testProject`)
 
 Single place for ticket rules, decisions, open questions, test cases and results. Change it **first** when a rule changes, then update the scripts (see [README.md](README.md)).
 
@@ -13,6 +13,7 @@ Single place for ticket rules, decisions, open questions, test cases and results
 | S1 | "TPS Ticket Management: Flow & Scope for Confirmation" PDF (Akash Kathiriya, 14 Oct 2026) | Scope, roles, 7 prototype screens, ticket fields, discussion rules, notification rules. Local copy: `user-stories/ticket-management/TPS_Ticket_Management_Flow_and_Scope.md` |
 | S2 | Reviewer/dev comment threads on S1 (Claus Siegaard 14 Oct, Ju Lin 15 Oct, Akash replies) | Saved filter, project stage on ticket, re-open, attachment view mode, tables in comments, Azure Blob, platform notifications + mute, T0001, read receipts, email-thread (deferred) |
 | S3 | Client comments pasted 27 Nov 2026 (the "latest client comments") | Draggable discussion/sidebar layout remembered per user; only **In progress / Closed** + **automatic Awaiting Response**; **Internal only** checkbox (default checked), External tickets visible to client, internal notes inside external ticket, no internal→external switch; **reopen**; platform web notifications inside the ticket system (info only); **TPS sees all tickets, others only when assigned**; future: topic before title |
+| S5 | Staging exploratory run + QA manual list, 07 Dec 2026, project 2612-01 (Plant Owner, Super Admin) | 61 findings: `Ticket_Management_Issues.md` (workspace root) and artifact https://claude.ai/artifact/FJiusK1n9te9k6wJuuQ3ir |
 | S4 | Live dev build, probed 27 Nov 2026 (bundle + API) | Real endpoints, 3 statuses, 7 categories, 15-minute edit window, `isInternal`, `isInternalNote`, `waitingOn`, `statusIsClosed`, `isAwaitingResponse` |
 
 ## 2. Rules the tests assert (confirmed unless marked)
@@ -46,7 +47,7 @@ Single place for ticket rules, decisions, open questions, test cases and results
 |---|---|---|
 | Q1 | What exactly triggers **Awaiting Response**? Assigned and assignee has not commented for N hours? On assignment immediately? What clears it (any comment by assignee, or by anyone)? | R5 cannot be asserted without it |
 | Q2 | S1 says access follows the project; S3 says non-TPS see a ticket **only if assigned**. Which wins for an **External ticket** on a project the client user belongs to but is not assigned to? Can the client user see the other external tickets of their project? | Drives the whole role matrix |
-| Q3 | Who can **close** and who can **reopen**: assignee only, creator, any TPS user, client? | Permission tests |
+| Q3 | Who can **close** and who can **reopen**: assignee only, creator, any TPS user, client? Staging 07 Dec: Plant Owner (reporter) sees Reactivate but no Close; Super Admin sees both; Ticket Settings text says Closed is "set by the assignee or a Super Admin". | Permission tests (TKT-STA-13) |
 | Q4 | Are internal notes (R8) approved? Who can post them (all TPS users?) and can the client ever learn a note exists (count, "N hidden")? | Leak test |
 | Q5 | After a ticket's **assignee is reassigned to a client user**, does an Internal ticket stay invisible to them? (Internal tickets must not be assignable to clients.) | Leak test |
 | Q6 | Client creates a ticket on a project at **Quotation stage**: allowed? | R14 |
@@ -64,9 +65,12 @@ Single place for ticket rules, decisions, open questions, test cases and results
 | Project Director | `pd` | Same as Engineer (confirm) |
 | Client Admin | `clientAdmin` | External tickets only, no Internal option, only where allowed (Client Admin account sees 2607-04 not 2609-01, see memory) |
 | External user / Affiliate / EPC / Installation / Workshop / Global Agent / Partner / Expert | `external`, `affiliate`, `epc`, … | External tickets only when assigned (R12) |
+| Plant Owner (client side, reporter) | staging account, no `ENV.roles` key yet | Create, comment, reactivate own External tickets; no Close (staging); no Tickets menu |
 | Anonymous | none | 401 on every endpoint |
 
 ## 5. Test cases
+
+Rows marked **★** were added on 07 Dec 2026 from the staging exploratory run and the QA manual list (S5). Scripted in `ticket-gaps2-api.spec.ts` and `ticket-gaps2-ui.spec.ts`; manual only: TKT-LAY-08, TKT-AUD-12, TKT-OQ-03, TKT-OQ-06 (decision rows).
 
 Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative, E edge, API, SEC, UI, PERF, AUD · **A** automation: `api` = `ticket-api.spec.ts`, `ui` = `ticket-ui.spec.ts`, `man` = manual, `def` = not testable yet.
 
@@ -88,6 +92,10 @@ Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative,
 | TKT-NAV-12 | 2 | UI | SA | All Tickets page (cross-project) | Shows only tickets the user may see (prototype not yet shared) | def |
 | TKT-NAV-13 | 3 | UI | any | Header back arrow from detail | Returns to the list, filters kept | man |
 | TKT-NAV-14 | 2 | E | SA | Direct URL `/projects/<id>/tickets/<code>` of a non-existing code | Not-found state, no crash | ui |
+| TKT-NAV-15 ★ | 2 | UI | any | Page header on ticket list and detail | A page name ("Tickets", code with hyphens), not the raw route "Projects/26/Tickets/2612 01 T001" | ui |
+| TKT-NAV-16 ★ | 3 | UI | any | Sidebar while on `/projects/<id>/tickets/…` | Projects (or Tickets) shown as the active item | ui |
+| TKT-NAV-17 ★ | 2 | UI | Plant Owner | How a Plant Owner reaches tickets | Tickets menu entry or Dashboard My Tickets, not only the small icon on the project row | ui |
+| TKT-NAV-18 ★ | 2 | UI | any | Browser tab title count "(N) TPS Live Access" | N equals the bell unread count, or no count | ui |
 
 ### 5.2 Ticket ID (ID)
 
@@ -131,6 +139,9 @@ Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative,
 | TKT-CRE-23 | 3 | UI | Attachment upload fails after create | Message "TKT created, but its files could not be attached" and ticket exists | man |
 | TKT-CRE-24 | 1 | SEC | Create without token / expired token | 401 | api |
 | TKT-CRE-25 | 2 | SEC | Mass assignment: send `reporterUserId`, `createdAt`, `statusIsClosed`, `isAwaitingResponse` | Ignored | api |
+| TKT-CRE-26 ★ | 1 | F | Plant Owner creates a ticket: default assignees | Per R3 (creator / project TPS owner); not every TPS user pre-selected (stg: 12 of 13 ticked) | ui |
+| TKT-CRE-27 ★ | 3 | UI | Client / reporter in the assignee picker | Not offered as assignee, or labelled "Reporter"; the reporter can still be @mentioned | ui |
+| TKT-CRE-28 ★ | 3 | UI | Letter case in the Create pop-up | Title, buttons and placeholders follow one rule (stg: "CREATE NEW TICKET" vs "Create Ticket"; "DESCRIBE THE ISSUE…" vs sentence-case Title placeholder) | ui |
 
 ### 5.4 Internal / External (INT)
 
@@ -172,6 +183,11 @@ Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative,
 | TKT-VIS-08 | 2 | SEC | Revoked project access: previously visible ticket | Disappears immediately | man |
 | TKT-VIS-09 | 2 | SEC | Sequential-ID guessing: codes T0001..T0050 as a client | Internal ones answer the same as non-existing (no oracle: 404 not 403) | api |
 | TKT-VIS-10 | 2 | F | Dashboard counters per role | Count only tickets the role may see | api |
+| TKT-VIS-11 ★ | 1 | SEC | Client suspended during an open ticket: their session and API | Signed out at once; old token 401 for read and post; login "User account is inactive" | api |
+| TKT-VIS-12 ★ | 1 | UI | Super Admin opens that client's ticket | Clear "Suspended" marker on reporter / assignee / avatar; no online dot; warning in the composer | ui |
+| TKT-VIS-13 ★ | 2 | F | Pickers while suspended | Not in @mention list; + Assignee shows them as Suspended and not selectable; saving other assignee changes still works | api+ui |
+| TKT-VIS-14 ★ | 2 | F | Messages sent while suspended, then reactivate | Delivered: notifications appear after reactivation (or a decision recorded) | api |
+| TKT-VIS-15 ★ | 1 | F | Reactivate the client | Login works; same tickets and project access as before | api |
 
 ### 5.6 List, search, filters, views (LST)
 
@@ -193,6 +209,12 @@ Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative,
 | TKT-LST-14 | 2 | E | Pagination boundary (pageSize 0, -1, 10 000, non-number) | 400 or clamped, no 500 | api |
 | TKT-LST-15 | 2 | UI | Long title / long names / narrow window 768 / 390 px | No overlap, no horizontal scroll | ui |
 | TKT-LST-16 | 3 | UI | Date format follows the global rule (`dd/mm/yyyy` per client) | Consistent | ui |
+| TKT-LST-17 ★ | 2 | F | Status chip counts | Each chip equals the rows shown after clicking it; chips don't overlap or the overlap is explained; one chip per status incl. In Progress | ui |
+| TKT-LST-18 ★ | 2 | UI | Filter pop-up: click outside, press Esc | Closes, chosen filters kept (stg: only Done closes it) | ui |
+| TKT-LST-19 ★ | 3 | UI | List search clear (×) control | × present; clearing restores the full list (the in-ticket search has one) | ui |
+| TKT-LST-20 ★ | 1 | F | Assignee filter on a ticket with several assignees | Every ticket where the user is one of the assignees (stg: 1 of 2 for SUPER ADMIN) | ui |
+| TKT-LST-21 ★ | 3 | UI | Status filtered by chip vs by Status dropdown | Same result; one place or both kept in sync | ui |
+| TKT-LST-22 ★ | 3 | UI | List preview line sender name | Full name or "You", not first word only ("SUPER: …") | ui |
 
 ### 5.7 Detail and edit (DET)
 
@@ -209,6 +231,10 @@ Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative,
 | TKT-DET-09 | 2 | N | PATCH unknown ticket code | 404 | api |
 | TKT-DET-10 | 3 | F | Linked Tickets tab | Present (relations, if any) | ui |
 | TKT-DET-11 | 3 | F | Ticket code in other case (`2609-01-t0001`) | 404 or case-insensitive, consistent | api |
+| TKT-DET-12 ★ | 1 | F | Description edited by the other party (client edits, TPS views) | Activity line visible in the conversation, assignees notified, previous text viewable (stg: only in API activity) | ui |
+| TKT-DET-13 ★ | 2 | F | Edit title in the UI as a permitted role | Edit option present, saved, activity row (extends DET-02/F-TKT-05) | ui |
+| TKT-DET-14 ★ | 2 | UI | Details panel at 1366 / 1600 / 1920 | Opens beside the conversation; title and messages not covered | ui |
+| TKT-DET-15 ★ | 2 | UI | Priority and due date in list, header and Details | Visible (API returns `priority`, `dueDate`) | ui |
 
 ### 5.8 Status workflow (STA)
 
@@ -226,6 +252,11 @@ Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative,
 | TKT-STA-10 | 2 | F | Comment on a closed ticket | Allowed or blocked per Q3; consistent between UI and API | api |
 | TKT-STA-11 | 2 | AUD | Every status change writes an activity row with actor + time + old → new | Present | api |
 | TKT-STA-12 | 3 | E | Close and reopen 10 times | Log has 20 rows, order correct | api |
+| TKT-STA-13 ★ | 1 | SEC | Close / Reactivate role matrix: SA, Engineer, assignee, reporter (client, Plant Owner), unassigned member | Matches Q3; UI button and API result agree (stg: Plant Owner can Reactivate but has no Close) | api+ui |
+| TKT-STA-14 ★ | 2 | F | Status after Reactivate | Equals what the dialog says (stg: dialog says In Progress, result Awaiting Response when the client reactivates) | ui |
+| TKT-STA-15 ★ | 2 | F | Close asks for a reason / resolution | Stored in activity, like the Reactivate reason (decision) | ui |
+| TKT-STA-16 ★ | 1 | UI | Composer on a closed ticket | Locked with "Reactivate to reply", or the reply reopens the ticket; UI and API agree (STA-10) | ui |
+| TKT-STA-17 ★ | 2 | F | Close a ticket with open questions | Warning shows the right count ("1 question is still open. Close anyway?") | ui |
 
 ### 5.9 Assignment (ASG)
 
@@ -239,6 +270,7 @@ Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative,
 | TKT-ASG-06 | 2 | F | Dashboard: ticket moves from my "assigned" list to the new assignee's | Counts update | api |
 | TKT-ASG-07 | 2 | E | Assignee later suspended or removed from the project | Ticket stays; shows suspended indicator; no notifications to them | man |
 | TKT-ASG-08 | 2 | UI | Assignee dropdown lists project members only, "Me" tag on self | As prototype | ui |
+| TKT-ASG-09 ★ | 2 | F | Remove assignees | Removed users notified (or decision recorded); activity names them | api |
 
 ### 5.10 Discussion (CMT)
 
@@ -267,6 +299,18 @@ Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative,
 | TKT-CMT-21 | 3 | PERF | Ticket with 300 comments | Opens < 3 s, scroll to latest | api |
 | TKT-CMT-22 | 2 | E | Two users post at the same second | Both kept, order stable | api |
 | TKT-CMT-23 | 3 | F | Comment text colour/format toolbar from screenshot (colours, bold, list, code) | Round-trips | ui |
+| TKT-CMT-24 ★ | 1 | F | Edit-window countdown "You can edit or delete this for N more min" | N = 15 − age in minutes; ticks down without reload; at 0 the note and the Edit/Delete icons disappear without reload; server refuses edit/delete after 15 min (API) | ui+man |
+| TKT-CMT-25 ★ | 1 | F | Edited comment seen by the other party | "(edited)" label for every viewer; `editedAt` set; optional view of the original | api+ui |
+| TKT-CMT-26 ★ | 2 | UI | Delete message / Remove attachment confirmation | App modal like Close Ticket, not the browser `confirm()` | ui |
+| TKT-CMT-27 ★ | 2 | UI | Message time | Date + time + timezone (at least on hover); day dividers beyond "Today" | ui |
+| TKT-CMT-28 ★ | 2 | F | In-ticket search: 1 character, digits, highlight, next/previous, × | 1-character / digit search works, or the hint says "characters"; × clears | ui |
+| TKT-CMT-29 ★ | 2 | PERF | Reaction latency for the reactor and live for the other party | < 1 s own view; < 3 s other user without reload (stg own view 0.45 s) | ui |
+| TKT-CMT-30 ★ | 3 | UI | Hover reaction bar | Does not cover the next message's sender name | ui |
+| TKT-CMT-31 ★ | 3 | E | Message with trailing blank lines / only line breaks | Trimmed; no empty area; breaks-only rejected | ui |
+| TKT-CMT-32 ★ | 2 | SEC | Toolbar Image button | Uploads a file; no browser prompt for an external image URL | ui |
+| TKT-CMT-33 ★ | 2 | F | Send with attachment, 10 times | Never stuck on "Uploading…"; message appears without refresh | ui |
+| TKT-CMT-34 ★ | 3 | UI | Sender avatar beside the first message | Fully visible, not clipped | ui |
+| TKT-CMT-35 ★ | 3 | UI | Activity lines letter case | One case rule ("SOMVEER GURJAR assigned …" mixes case) | ui |
 
 ### 5.11 Attachments (ATT)
 
@@ -287,6 +331,13 @@ Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative,
 | TKT-ATT-13 | 2 | PERF | 25 MB file upload time | Reported | api |
 | TKT-ATT-14 | 3 | UI | Drag-and-drop and browse; remove before create | As prototype | ui |
 | TKT-ATT-15 | 3 | def | Request Super Admin to file the document under Project/Master Documents with remarks (S2 🔍) | Not built | def |
+| TKT-ATT-16 ★ | 2 | F | 11 files selected at once | 10-file limit (front-end constant) applied with a message | ui |
+| TKT-ATT-17 ★ | 2 | F | STEP / STP file | Accepted (drawing module needs it for GA/3D), or the type list documented | api |
+| TKT-ATT-18 ★ | 2 | UI | Click the name of a DXF / DWG / ZIP | Download or "no preview", never a blank tab | ui |
+| TKT-ATT-19 ★ | 2 | UI | PDF preview of a 20+ MB drawing | Zoom / fit width; loading indicator (stg: ~10 s, no indicator) | ui |
+| TKT-ATT-20 ★ | 3 | UI | Files tab and composer chips | Names on image tiles, tooltips on icons, original file-name case | ui |
+| TKT-ATT-21 ★ | 3 | UI | 9+ files in the composer | Conversation stays readable (file list scrolls) | ui |
+| TKT-ATT-22 ★ | 3 | E | Re-attach a file already on the ticket | Duplicate warning or version (UI side of ATT-08) | ui |
 
 ### 5.12 Ticket Settings (SET)
 
@@ -321,6 +372,12 @@ Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative,
 | TKT-NOT-10 | 2 | man | Email after 2 h unread mention | Mail received once; none if read within 2 h | man |
 | TKT-NOT-11 | 3 | E | Many notifications (100+): paging `lastId` | Pages without duplicates | api |
 | TKT-NOT-12 | 3 | PERF | Bell opens < 2 s | Measured | ui |
+| TKT-NOT-13 ★ | 1 | F | Open a ticket that has unread notifications | Its notifications become read; bell drops | api+ui |
+| TKT-NOT-14 ★ | 1 | F | Counters agree: `notifications/unread-count`, `tickets/unread-total`, list unread badges, tab title | Equal (stg: unread-total always 0) | api |
+| TKT-NOT-15 ★ | 2 | F | Click one entry, then refetch the list | Badge −1 and the item stays `isRead=true` | api |
+| TKT-NOT-16 ★ | 3 | UI | Entry date and full history | Date shown with time; "View all" page beyond "Load older" | ui |
+| TKT-NOT-17 ★ | 2 | F | Event matrix: reply, reply on closed, mention, assign, unassign, close, reopen, description edit, attachment, category change, Awaiting Response | Each sends / does not send per decision; record the table | api |
+| TKT-NOT-18 ★ | 2 | E | 10 reloads in a minute | `tickets/unread-total` never 429; counters keep updating | api |
 
 ### 5.14 Layout (LAY)
 
@@ -330,6 +387,10 @@ Legend: **P** priority 1 high … 3 low · **T** type: F functional, N negative,
 | TKT-LAY-02 | 2 | UI | Drag the divider; min/max respected | Resizes | ui |
 | TKT-LAY-03 | 2 | UI | Layout remembered per user after reload and re-login; other user unaffected | Persisted | ui |
 | TKT-LAY-04 | 3 | UI | Small windows (1024, 768) | No overlap | ui |
+| TKT-LAY-06 ★ | 2 | UI | Letter case of the ticket title across list, header, Close/Reactivate dialogs, Details, notifications | One rule (stg: ALL CAPS vs sentence case) | ui |
+| TKT-LAY-07 ★ | 3 | UI | Status names: chip "Open" vs badge/filter "In Progress"; user names ("Engineer User") | One name per status, one case for names | ui |
+| TKT-LAY-08 ★ | 3 | UI | Ticket Settings help text | Matches the real flow (start status, per client vs all projects) | man |
+| TKT-LAY-09 ★ | 2 | UI | Ticket page at 1280 / 1024 / 768 / 390 with a long title | No overlap, chips wrap cleanly, no horizontal scroll | ui |
 
 ### 5.15 Audit log (AUD)
 
@@ -346,6 +407,9 @@ Check Admin → **Audit Log** (Super Admin) and the ticket's own Activity Log af
 | TKT-AUD-07 | 1 | Client user cannot see internal activity rows | Absent | api |
 | TKT-AUD-08 | 2 | Failed (403) attempts | Not logged as changes; no partial write | api |
 | TKT-AUD-09 | 2 | Activity time/zone and format | Consistent with global date rule | ui |
+| TKT-AUD-10 ★ | 1 | Central Audit Log on **every environment** (dev, staging) has a Tickets module with create / status / assignee / comment / attachment events | Present (stg 07 Dec: 0 ticket entries of 88, no Tickets module) | ui |
+| TKT-AUD-11 ★ | 2 | Attachment download / preview | Logged with user, file, time | ui |
+| TKT-AUD-12 ★ | 3 | Login entries | IP / device / session per platform policy | man |
 
 ### 5.16 API and security (SEC) — whole surface
 
@@ -375,6 +439,20 @@ Check Admin → **Audit Log** (Super Admin) and the ticket's own Activity Log af
 | TKT-PERF-04 | 2 | Create ticket latency p95 over 10 creates | < 3 s | api |
 | TKT-PERF-05 | 3 | UI: Tickets page time to first row | < 4 s | ui |
 | TKT-PERF-06 | 3 | Bell unread-count polling interval (observed requests/min) | Not excessive | ui |
+
+### 5.20 Open questions marker (OQ) ★
+
+Seen on staging 07 Dec 2026: an @mention creates an "open question" (header "1 OPEN QUESTION · 1 FOR YOU", list "?1", API `openQuestionsForMe` / `openQuestionsTotal`). Not in S1; confirm the rules with dev.
+
+| ID | P | T | Case | Expected | A |
+|---|---|---|---|---|---|
+| TKT-OQ-01 | 1 | F | @mention a user in a message | Open question for that user; header, list and API counters +1 | api+ui |
+| TKT-OQ-02 | 1 | F | Mentioned user replies | Question closes; counters drop for both sides | api |
+| TKT-OQ-03 | 2 | F | Question without @ ("what is the price of SV-230 ?") | Per decision: tracked (e.g. "Mark as question") or not; record | man |
+| TKT-OQ-04 | 2 | F | One message mentions 2 users | One open question per mentioned user | api |
+| TKT-OQ-05 | 1 | SEC | Mention inside an internal note | Never counted or shown to client users | api |
+| TKT-OQ-06 | 2 | F | Close / reactivate a ticket with open questions | Close warns with the count; state after reactivate per rule | ui |
+| TKT-OQ-07 | 3 | E | Mentioned user's message is deleted / mention edited out | Counter updates accordingly | api |
 
 ### 5.18 Deferred / not testable yet
 
