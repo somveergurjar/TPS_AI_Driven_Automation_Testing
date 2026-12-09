@@ -1,6 +1,6 @@
 name: TPS E2E Tests
 
-# Push / PR      -> @smoke tests
+# Push to main / PR into main -> @smoke tests
 # Nightly (00:00 IST = 18:30 UTC) -> full suite
 # Manual         -> any grep filter (Actions tab -> Run workflow)
 #
@@ -8,7 +8,7 @@ name: TPS E2E Tests
 
 on:
   push:
-    branches: [main, dev_branch]
+    branches: [main]
   pull_request:
     branches: [main]
   schedule:
