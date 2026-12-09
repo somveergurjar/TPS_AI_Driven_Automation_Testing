@@ -75,7 +75,8 @@ export async function loginWithRetry(page: Page, email: string, password: string
       await page.locator('input[type="email"]').waitFor({ state: 'visible', timeout: 60000 });
       await page.fill('input[type="email"]', email);
       await page.fill('input[type="password"]', password);
-      await page.click('button:has-text("Continue to Verification")');
+      // dev shows "Continue to Verification"; staging has a plain submit button
+      await page.locator('button:has-text("Continue to Verification"), form button[type="submit"]').first().click();
       await page.waitForURL(u => !u.href.includes('/login'), { timeout: 60000 });
       await page.waitForTimeout(3000);
       return;

@@ -97,3 +97,4 @@ Kept per house rule (CLAUDE.md). They are gitignored (.gitignore: zz-*.spec.ts),
 | zz-stage-read-r2.spec.ts | no header comment | `SHD=<tmp> npx playwright test tests/controlled_drawings_module/zz-stage-read-r2.spec.ts --project=chromium --workers=1` |
 
 - zz-project-story-explore.spec.ts (3 Dec 2026): read-only exploration of project list, create wizard, edit tabs, Add System and New Revision pop-ups, role views on 2609-01 / 2611-01.
+| zz-pid-check-discover.spec.ts | P&ID vs Equipment check: read-only discovery of the check UI and API calls on the test project's Systems (ROLE env picks the role, default superAdmin). | `SHD=<tmp> ROLE=superAdmin npx playwright test tests/controlled_drawings_module/zz-pid-check-discover.spec.ts --project=chromium --workers=1 --retries=0` |
