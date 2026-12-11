@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route Configurator demo</title>
+<meta name="claude:search" content="A clickable mock-up of a Route Configurator screen for a Super Admin, styled like a clean white admin web app with a left sidebar and tabs. Admins keep one ordered list of rules that pick a route template, plus route templates, locations and a route-duration table, and switch the configuration on when ready. Open client questions are shown as pending notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the shipped TPS admin app — calm, functional, uppercase data.
+   IDEA: the client document (Section 5, the Route-Duration Table notes and the 18 Nov answers) as a working admin screen.
+   PICTURE: the working screen itself — rules, templates, locations and durations tables, the New Rule dialog.
+   COLOUR and TYPE: TPS white, slate ink, primary blue #2563eb, green toggles; Inter.
+   LAYOUT: left sidebar 240px, top bar, one white card with a tab strip. */
+:root{color-scheme:light dark;--bg:light-dark(#f8fafc,#0b1120);--card:light-dark(#fff,#111827);--ink:light-dark(#0f172a,#e5e7eb);--mut:light-dark(#64748b,#94a3b8);--line:light-dark(#e2e8f0,#1f2937);--head:light-dark(#f8fafc,#0f172a);--pri:#2563eb;--pri2:light-dark(#eff6ff,#172554);--priT:light-dark(#1d4ed8,#93c5fd);--ok:#22c55e;--warn:light-dark(#fff7ed,#3b2410);--warnT:light-dark(#9a3412,#fdba74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{background:var(--card);border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:2px}
+.logo{font-weight:800;font-size:20px;padding:0 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}.logo span{color:#f97316}
+.sec{font-size:11px;color:var(--mut);font-weight:600;padding:10px 12px 4px}
+.nav{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:8px}
+.nav i{width:16px;height:16px;border:1.6px solid currentColor;border-radius:4px;opacity:.7}
+.nav.on{background:var(--pri2);color:var(--priT);font-weight:500}
+.user{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-radius:8px;background:var(--head)}
+.av{width:32px;height:32px;border-radius:50%;background:var(--pri2);color:var(--priT);display:grid;place-items:center;font-size:12px;font-weight:600}
+.top{height:54px;border-bottom:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px}
+.search{flex:0 1 440px;margin:auto;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--mut)}
+main{padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hd{padding:16px 16px 10px}.hd h1{margin:0;font-size:19px}.hd p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 16px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;cursor:pointer;color:var(--mut);white-space:nowrap;font-size:14.5px;min-height:44px}
+.tab b{font-weight:400;font-size:12px;margin-left:4px}.tab.on{color:var(--pri);border-color:var(--pri)}
+.pane{padding:16px}
+.info{border:1px solid light-dark(#bfdbfe,#1e3a8a);background:var(--pri2);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:13px}
+.info h3{margin:0 0 4px;font-size:13px;color:var(--priT)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;color:var(--mut);font-size:13px}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:500;cursor:pointer;min-height:40px}
+.btn.g{background:none;color:var(--ink);border:1px solid var(--line)}.btn.sm{min-height:32px;padding:4px 10px;font-size:12.5px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:var(--head);text-align:left;font-size:11.5px;letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);text-transform:uppercase;vertical-align:top}
+tr:last-child td{border-bottom:0}td.n{text-transform:none}
+.sub{color:var(--mut);font-size:11.5px;text-transform:none}
+.pill{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11px;background:var(--pri2);color:var(--priT);white-space:nowrap;text-transform:uppercase}
+.pill.x{background:light-dark(#fee2e2,#450a0a);color:light-dark(#991b1b,#fca5a5)}.pill.y{background:light-dark(#dcfce7,#052e16);color:light-dark(#166534,#86efac)}.pill.z{background:var(--head);color:var(--mut);border:1px solid var(--line)}
+.tg{width:30px;height:17px;border-radius:9px;background:light-dark(#cbd5e1,#374151);border:0;position:relative;cursor:pointer;padding:0}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .15s}
+.tg.on{background:var(--ok)}.tg.on::after{left:15px}
+.ic{background:none;border:0;cursor:pointer;color:var(--mut);padding:4px 7px;border-radius:4px}.ic:hover{background:var(--head);color:var(--ink)}.ic:disabled{opacity:.25;cursor:default}
+.lv{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.lv .k{width:26px;height:26px;border-radius:50%;background:var(--pri2);color:var(--priT);display:grid;place-items:center;font-weight:600;font-size:12px;flex:none}
+.lv .t{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;text-transform:uppercase}
+input,select{width:100%;border:1px solid var(--line);border-radius:7px;padding:8px 10px;background:var(--card);min-height:40px;font-size:14px}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;text-transform:none}.chk input{width:auto;min-height:0}
+.split{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px}
+.box{border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}.box h4{margin:0 0 10px;font-size:13px}
+.route{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:14px;border-radius:8px;background:var(--head);margin-bottom:12px}
+.stop{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-weight:600;font-size:12.5px;text-transform:uppercase}
+.arr{color:var(--mut)}
+.lose{color:var(--mut);text-decoration:line-through}
+.warn{background:var(--warn);color:var(--warnT);border-radius:8px;padding:8px 12px;font-size:12.5px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.modal{position:fixed;inset:0;background:rgb(15 23 42/.45);display:none;place-items:center;padding:16px;z-index:9}.modal.on{display:grid}
+.dlg{background:var(--card);border-radius:12px;width:min(900px,100%);max-height:92vh;overflow:auto;padding:20px}
+.dlg h2{margin:0 0 14px;font-size:18px}.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.cnd{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--head)}
+.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.note{font-size:11.5px;color:var(--mut);margin-top:6px}
+.go{background:none;border:0;color:var(--pri);cursor:pointer;padding:0;font-size:12.5px;text-decoration:underline}
+.ok{color:#16a34a;font-weight:700}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{display:none}.split{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:12px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-size:10.5px;color:var(--mut)}.stack td:empty{display:none}.row{flex-wrap:wrap}}
+.pend{border:1px dashed light-dark(#f59e0b,#b45309);background:var(--warn);color:var(--warnT);border-radius:8px;padding:10px 14px;margin-top:14px;font-size:12.5px}
+.pend b{display:block;margin-bottom:4px}.pend ul{margin:0;padding-left:18px}
+.src{font-size:11px;color:var(--mut);text-transform:none}
+.cfg{display:flex;align-items:center;gap:10px;font-size:13px;margin-left:auto}
+.hdrow{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.tw td.n{white-space:nowrap}
+.off{background:light-dark(#f1f5f9,#1e293b);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo">TPS <span>•—•</span></div>
+  <div class="nav"><i></i>Dashboard</div><div class="nav"><i></i>Global Search</div>
+  <div class="sec">MASTER DATA</div>
+  <div class="nav"><i></i>Equipment</div><div class="nav"><i></i>Spare Part</div><div class="nav"><i></i>Document</div><div class="nav"><i></i>Tag</div><div class="nav"><i></i>Pricing Rules</div>
+  <div class="nav on"><i></i>Route Configurator</div><div class="nav"><i></i>Expert Categories</div>
+  <div class="sec">MANAGEMENT</div>
+  <div class="nav"><i></i>Plant Owners</div><div class="nav"><i></i>Externals</div><div class="nav"><i></i>Projects</div>
+  <div class="user"><div class="av">SA</div><div><div style="font-weight:600;font-size:13px">SUPER ADMIN</div><div class="sub">Super Admin</div></div></div>
+</aside>
+<div>
+  <div class="top"><div class="search">Ask anything ..</div></div>
+  <main>
+    <div class="card">
+      <div class="hd hdrow"><div><h1>Route Configurator</h1><p>Route rules, route templates, locations and the Route-Duration Table (Super Admin only)</p></div>
+        <div class="cfg" id="cfg"></div></div>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="pane" id="pane"></div>
+    </div>
+    <p class="sub" style="text-align:right">Demo built from "Purchase Guidance &amp; Delivery Planning": Section 5, the Route-Duration Table notes and the client answers of 18 Nov. Grey "src" labels show the source. Sample values are marked; changes stay in this page.</p>
+  </main>
+</div>
+</div>
+<div class="modal" id="modal"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const src=t=>`<div class="src">src: ${esc(t)}</div>`;
+const pend=items=>`<div class="pend"><b>Pending client confirmation</b><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+
+/* Conditions: Section 5 list + the two the examples use; "not limited to" → Add field */
+const FIELDS={system:'System or skid type',supplier:'Supplier',manufacturer:'Manufacturer',region:'Supplier region',itemClass:'Item class',family:'Item family',skid:'Skid/Module assignment',fab:'Fabrication location',fat:'FAT requirement',projLoc:'Project location',consol:'Consolidation required'};
+const OPTS={system:['Hot Water System','Valve Matrix','CIP System'],supplier:['Alfa Laval','GEA','Local Supplier'],manufacturer:['Alfa Laval','GEA','Danfoss'],region:['Europe','Asia','North America'],itemClass:['Mechanical','Electrical','Instrument'],family:['Control Top','Pump','Valve'],skid:['Skid A','Skid B'],fab:['TPS Workshop','Client Site'],fat:['Yes','No'],projLoc:['Denmark','Norway','UK'],consol:['Yes','No']};
+/* Outcomes: Q15 "first matching rule selects a complete Route Template"; Section 6 shows the RC fabrication location on the Skid/Module */
+const OUT={tpl:'Route template',fab:'Default fabrication location'};
+
+const PREC=[
+ ['Equipment manual override','A route specifically selected for one equipment item always wins.'],
+ ['Skid/Module manual override','Applies to equipment within that Skid/Module unless an equipment override exists.'],
+ ['Route Configurator rule','One ordered list of rules. The first matching rule selects a complete Route Template. Only the conditions are configurable.'],
+ ['Project default','Used when no rule matches. Default to site.']];
+
+/* Locations used by template legs (p.7 legs need Ship From / Ship To; Q14 durations by country) */
+let locations=[
+ {name:'Supplier',type:'Origin',country:'From equipment Ship From',src:'Master Equipment Ship From, overridable per project (Q14, 30 Nov #1)'},
+ {name:'Denmark Consolidation Location',type:'Consolidation',country:'Denmark',src:'Section 5 example, p.7'},
+ {name:'TPS Workshop',type:'Workshop',country:'',src:'Section 5, p.4 diagram'},
+ {name:'Project Site',type:'Destination',country:'From Project Details',src:'Project Details delivery site (Plant Owner sites, 30 Nov #2)'}];
+
+/* The four templates named in the p.4 diagram. Modes per Q14: to Workshop = Air, to client = Sea. */
+let templates=[
+ {name:'Direct to Site',code:'DIRECT_TO_SITE',legs:[['Supplier','Project Site','Sea']],active:true},
+ {name:'Via Workshop',code:'VIA_WORKSHOP',legs:[['Supplier','TPS Workshop','Air'],['TPS Workshop','Project Site','Sea']],active:true},
+ {name:'Via Denmark and Workshop',code:'VIA_DENMARK_WORKSHOP',legs:[['Supplier','Denmark Consolidation Location','?'],['Denmark Consolidation Location','TPS Workshop','Air'],['TPS Workshop','Project Site','Sea']],active:true},
+ {name:'Via Denmark, Bypass Workshop',code:'VIA_DENMARK_BYPASS',legs:[['Supplier','Denmark Consolidation Location','?'],['Denmark Consolidation Location','Project Site','Sea']],active:true}];
+
+/* Route-Duration Table: origin country/region + destination country/region + mode → one combined duration (p.6, Q14). Sample rows. */
+let durations=[
+ {from:'Sweden',to:'Denmark',mode:'Road',wk:1,active:true},
+ {from:'Denmark',to:'Norway',mode:'Sea',wk:3,active:true},
+ {from:'Sweden',to:'Norway',mode:'Sea',wk:4,active:true}];
+const MODES=['Sea','Air','Road','Courier'];
+
+/* One ordered list: the six example rules from Section 5 */
+let seq=1;const R=(name,cond,out,active=true)=>({id:seq++,name,cond,out,active});
+let rules=[
+ R('Control Top by Alfa Laval',{family:['Control Top'],manufacturer:['Alfa Laval']},{tpl:'VIA_DENMARK_BYPASS'}),
+ R('Europe consolidation via Denmark',{region:['Europe'],consol:['Yes']},{tpl:'VIA_DENMARK_WORKSHOP'}),
+ R('Hot Water System in Workshop',{system:['Hot Water System']},{fab:'TPS Workshop'}),
+ R('Valve Matrix in Workshop',{system:['Valve Matrix']},{fab:'TPS Workshop'}),
+ R('Workshop-built goes to Workshop',{fab:['TPS Workshop']},{tpl:'VIA_WORKSHOP'}),
+ R('Client-site-built goes to Project Site',{fab:['Client Site']},{tpl:'DIRECT_TO_SITE'})];
+
+let live=false,tab='rules';
+const tplBy=c=>templates.find(t=>t.code===c);
+const condTxt=c=>Object.keys(c).length?Object.entries(c).map(([k,v])=>`${esc(FIELDS[k])} = ${v.map(esc).join(' / ')}`).join('<br>AND '):'ALWAYS (NO CONDITIONS)';
+const outTxt=o=>Object.entries(o).map(([k,v])=>`${esc(OUT[k])}: ${esc(k==='tpl'?tplBy(v)?.name||v:v)}`).join('<br>');
+const legTxt=t=>t.legs.map(l=>`${esc(l[0])} → (${l[2]==='?'?'MODE ?':esc(l[2])}) ${esc(l[1])}`).join('<br>');
+const tog=(on,act,lab='Active')=>`<button class="tg${on?' on':''}" data-act="${act}" aria-pressed="${on}" aria-label="${lab}"></button>`;
+const offNote=()=>live?'':`<div class="off"><b>Configuration not active.</b> At launch this has no confirmed business data, so users enter routes and one combined route duration manually on the equipment (by Skid/Module in Areas, or per equipment line). Super Admin fills these tabs and switches the configuration on later, without code changes.${src('p.4 note; p.6 Ju Lin; Q7; Q13')}</div>`;
+
+const TABS=[['rules','Rules',()=>rules.length],['templates','Route Templates',()=>templates.length],['locations','Locations',()=>locations.length],['durations','Route Durations',()=>durations.length]];
+function draw(){
+  $('#cfg').innerHTML=`<span>${live?'<b style="color:#16a34a">Configuration active</b>':'<b>Configuration inactive</b>'}</span>${tog(live,'live','Configuration active')}`;
+  $('#tabs').innerHTML=TABS.map(([id,n,c])=>`<button class="tab${tab===id?' on':''}" role="tab" aria-selected="${tab===id}" data-tab="${id}">${n}<b>${c()}</b></button>`).join('');
+  $('#pane').innerHTML=offNote()+V[tab]();
+}
+const V={
+rules:()=>`<div class="info"><h3>How a route is chosen (fixed order)</h3><ol style="margin:6px 0;padding-left:22px">${PREC.map(p=>`<li><b>${esc(p[0])}</b> — ${esc(p[1])}</li>`).join('')}</ol>The order above is fixed and cannot be changed. Rules are checked from top to bottom.${src('Q15 answer, 18 Nov (replaces the 7-level list in Section 5)')}</div>
+<details class="box"><summary style="cursor:pointer;font-weight:600;font-size:13px">Condition fields (${Object.keys(FIELDS).length})</summary><div class="chips" style="margin:10px 0">${Object.keys(FIELDS).map(k=>`<span class="pill z">${esc(FIELDS[k])}</span>`).join('')}</div>
+<div class="row"><input id="nf_name" placeholder="New field" aria-label="New field name"><input id="nf_vals" placeholder="Values, comma separated" aria-label="Values"><button class="btn sm" data-act="addfield">Add field</button></div>${src('Section 5: conditions "may include, but are not limited to"')}</details>
+<div class="bar"><span>One ordered list. The first matching active rule wins.</span><button class="btn" data-act="new">+ New Rule</button></div>
+<div class="tw"><table class="stack"><thead><tr><th>#</th><th>Name</th><th>Conditions (all must match)</th><th>Outcome</th><th>Active</th><th>Actions</th></tr></thead><tbody>${rules.map((r,i)=>`<tr><td class="n">${i+1} <button class="ic" data-act="up:${r.id}" ${i?'':'disabled'} aria-label="Move up">↑</button><button class="ic" data-act="dn:${r.id}" ${i<rules.length-1?'':'disabled'} aria-label="Move down">↓</button></td><td>${esc(r.name)}</td><td>${condTxt(r.cond)}</td><td>${outTxt(r.out)}</td><td>${tog(r.active,'act:'+r.id)}</td><td class="n"><button class="ic" data-act="ed:${r.id}" aria-label="Edit">✎</button><button class="ic" data-act="del:${r.id}" aria-label="Delete">🗑</button></td></tr>`).join('')}</tbody></table></div>
+${pend(['Item-family exception (e.g. Control Tops): Q15 has no exception level, but Section 6 says a Skid/Module override must keep it. Which wins?','Rule order: can Super Admin move rules up/down, or is the order fixed? (Q15 says priorities are not configurable.)','Outcomes: Q15 says a rule picks a Route Template; Section 6 needs the Fabrication Location. Should Ship From or lead time also be outcomes? (Q14: Ship From from Master Equipment; Q18: lead time from Master Equipment; Q17: procurement allowance removed.)','Rule "Europe consolidation via Denmark": the example says "route via Denmark" — Via Denmark and Workshop, or Bypass Workshop?','Supplier region / Consolidation required: are these new fields, or worked out from country?','Client said on 30 Nov: "Route configurator and route template — will get back on this."'])}`,
+
+templates:()=>`<div class="info"><h3>Route Template</h3>A complete route. A rule outcome selects a whole template, not only Ship From and Ship To. Ship To follows the template: Direct to Site → Project Site, Via Workshop → TPS Workshop.${src('Section 5; p.4 diagram (four templates); Q14')}</div>
+<div class="bar"><span>Transport mode per leg: anything to the Workshop by air, anything to the client by sea (except spare parts).</span><button class="btn" data-act="tplform">+ New Template</button></div>
+<div id="tplform"></div>
+<div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Code</th><th>Legs</th><th>Ship To</th><th>Used by rules</th><th>Active</th></tr></thead><tbody>${templates.map((t,i)=>`<tr><td>${esc(t.name)}</td><td class="n"><code>${esc(t.code)}</code></td><td>${legTxt(t)}</td><td>${esc(t.legs.some(l=>l[1]==='TPS Workshop')?'TPS Workshop':t.legs.at(-1)[1])}</td><td>${rules.filter(r=>r.out.tpl===t.code).map(r=>esc(r.name)).join('<br>')||'–'}</td><td>${tog(t.active,'tact:'+i)}</td></tr>`).join('')}</tbody></table></div>
+${pend(['Transport mode for Supplier → Denmark Consolidation (Q14 covers only legs to the Workshop and to the client).','For Via Denmark and Workshop, Ship To is shown as TPS Workshop (Q14: Via Workshop → TPS Workshop). Confirm.'])}`,
+
+locations:()=>`<div class="info"><h3>Locations</h3>The places a template leg starts or ends at. Country is used to look up the leg's duration in the Route-Duration Table.${src('p.7 route legs (Ship From / Ship To locations); Q14 duration by country/region')}</div>
+<div class="box"><h4>Add location</h4><div class="grid"><div><label for="l_n">Name</label><input id="l_n"></div><div><label for="l_t">Type</label><select id="l_t"><option>Workshop</option><option>Consolidation</option><option>Other</option></select></div><div><label for="l_c">Country</label><input id="l_c"></div></div><p><button class="btn sm" data-act="addloc">Add</button></p></div>
+<div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Type</th><th>Country</th><th>Where it comes from</th></tr></thead><tbody>${locations.map(l=>`<tr><td>${esc(l.name)}</td><td><span class="pill${['Origin','Destination'].includes(l.type)?' z':''}">${esc(l.type)}</span></td><td>${esc(l.country)||'<span class="sub">to be entered</span>'}</td><td class="n">${esc(l.src||'Added by Super Admin')}</td></tr>`).join('')}</tbody></table></div>
+${pend(['The document does not name a Locations tab; it is implied by the route legs. Confirm the client wants a location list here, and the types.','TPS Workshop country is not given in the document.'])}`,
+
+durations:()=>`<div class="info"><h3>Route-Duration Table</h3>One combined duration per leg, covering shipping, inland transport, customs, handling and contingency. Found by origin country/region, destination country/region and transport mode. Every leg of the selected template is looked up here, then the backward milestone calculation uses them.${src('p.3–4 diagram; p.6 Ju Lin 16 Nov; Q14')}</div>
+<div class="box"><h4>Add duration</h4><div class="grid"><div><label for="d_f">Origin country/region</label><input id="d_f"></div><div><label for="d_t">Destination country/region</label><input id="d_t"></div><div><label for="d_m">Transport mode</label><select id="d_m">${MODES.map(m=>`<option>${m}</option>`).join('')}</select></div><div><label for="d_w">Combined duration (weeks)</label><input id="d_w" type="number" min="1"></div></div><div id="d_err"></div><p><button class="btn sm" data-act="adddur">Add</button></p></div>
+<div class="tw"><table class="stack"><thead><tr><th>Origin</th><th>Destination</th><th>Mode</th><th>Combined duration</th><th>Active</th><th>Actions</th></tr></thead><tbody>${durations.map((d,i)=>`<tr><td>${esc(d.from)}</td><td>${esc(d.to)}</td><td>${esc(d.mode)}</td><td class="n">${d.wk} wk</td><td>${tog(d.active,'dact:'+i)}</td><td class="n"><button class="ic" data-act="ddel:${i}" aria-label="Delete">🗑</button></td></tr>`).join('')}</tbody></table></div>
+<p class="note">Sample rows. The client will supply the real durations (Q34).</p>
+${pend(['Is the duration in calendar weeks? (Q4 says all durations are now calendar weeks.)','What happens when a leg has no matching row: user enters it manually, or the item shows Missing Information?'])}`};
+
+/* ---------- rule dialog ---------- */
+let edit=null;
+function openRule(r){edit=r?JSON.parse(JSON.stringify(r)):{id:0,name:'',cond:{system:[]},out:{},active:false};dlg();$('#modal').classList.add('on');$('#r_name').focus()}
+function dlg(){
+  const e=edit,s=(k,list)=>`<div><label for="o_${k}">${OUT[k]}</label><select id="o_${k}" data-out="${k}"><option value="">— None —</option>${list.map(([v,n])=>`<option value="${esc(v)}"${(e.out[k]??'')===v?' selected':''}>${esc(n)}</option>`).join('')}</select></div>`;
+  $('#dlg').innerHTML=`<h2>${e.id?'Edit':'New'} Rule</h2>
+<div><label for="r_name">Name</label><input id="r_name" value="${esc(e.name)}" placeholder="e.g. Control Top by Alfa Laval"></div>
+<p><label class="chk"><input type="checkbox" id="r_act" ${e.active?'checked':''}> Active</label></p>
+<div class="bar" style="margin:14px 0 6px"><b style="color:var(--ink);font-size:12px">CONDITIONS (ALL MUST MATCH)</b><button class="btn g sm" data-act="addc">+ Add condition</button></div>
+<div class="cnd">${Object.entries(e.cond).map(([k,v])=>`<div class="row"><select data-ck="${k}" style="flex:1" aria-label="Field">${Object.keys(FIELDS).map(f=>`<option value="${f}"${f===k?' selected':''}${f!==k&&e.cond[f]?' disabled':''}>${esc(FIELDS[f])}</option>`).join('')}</select><span class="sub">IS ANY OF</span><select multiple data-cv="${k}" style="flex:2;min-height:76px" aria-label="Values">${OPTS[k].map(x=>`<option${v.includes(x)?' selected':''}>${esc(x)}</option>`).join('')}</select><button class="ic" data-act="rmc:${k}" aria-label="Remove condition">🗑</button></div>`).join('')||'<span class="sub">No conditions: the rule always matches.</span>'}</div>
+<p class="note">Ctrl/⌘-click to pick several values; several values match any of them.</p>
+<b style="font-size:12px;display:block;margin:14px 0 8px">OUTCOME (AT LEAST ONE)</b>
+<div class="grid">${s('tpl',templates.filter(t=>t.active).map(t=>[t.code,t.name]))}${s('fab',OPTS.fab.map(x=>[x,x]))}</div>
+${src('Q15: the first matching rule selects a complete Route Template · Section 6: Skid/Module shows the RC Fabrication Location')}
+<div id="err"></div>
+<div class="foot"><button class="btn g" data-act="close">Cancel</button><button class="btn" data-act="save">Save</button></div>`;
+}
+function readDlg(){
+  edit.name=$('#r_name').value.trim();edit.active=$('#r_act').checked;
+  document.querySelectorAll('[data-cv]').forEach(s=>edit.cond[s.dataset.cv]=[...s.selectedOptions].map(o=>o.value));
+  document.querySelectorAll('[data-out]').forEach(s=>{if(s.value==='')delete edit.out[s.dataset.out];else edit.out[s.dataset.out]=s.value});
+}
+const close=()=>$('#modal').classList.remove('on');
+const val=id=>$(id).value.trim();
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-tab],[data-act]');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;draw();return}
+  const [a,id]=t.dataset.act.split(':');const r=rules.find(x=>x.id==id);
+  if(a==='live')live=!live;
+  else if(a==='act')r.active=!r.active;
+  else if(a==='up'||a==='dn'){const i=rules.indexOf(r),j=a==='up'?i-1:i+1;[rules[i],rules[j]]=[rules[j],rules[i]]}
+  else if(a==='del')rules=rules.filter(x=>x!==r);
+  else if(a==='new'){openRule();return}
+  else if(a==='ed'){openRule(r);return}
+  else if(a==='tact')templates[+id].active=!templates[+id].active;
+  else if(a==='dact')durations[+id].active=!durations[+id].active;
+  else if(a==='ddel')durations.splice(+id,1);
+  else if(a==='addfield'){const n=val('#nf_name'),v=val('#nf_vals').split(',').map(x=>x.trim()).filter(Boolean);if(!n||!v.length)return;const k='f'+Date.now();FIELDS[k]=n;OPTS[k]=v}
+  else if(a==='addloc'){const n=val('#l_n');if(!n)return;locations.push({name:n,type:$('#l_t').value,country:val('#l_c'),src:''})}
+  else if(a==='adddur'){const d={from:val('#d_f'),to:val('#d_t'),mode:$('#d_m').value,wk:+$('#d_w').value,active:true};
+    const msg=!d.from||!d.to?'Origin and destination are required.':!(d.wk>0)?'Duration must be a positive number of weeks.':durations.some(x=>x.from.toLowerCase()===d.from.toLowerCase()&&x.to.toLowerCase()===d.to.toLowerCase()&&x.mode===d.mode)?'This origin, destination and mode already exist.':'';
+    if(msg){$('#d_err').innerHTML=`<div class="warn">${msg}</div>`;return}durations.push(d)}
+  else if(a==='tplform'){$('#tplform').innerHTML=`<div class="box"><h4>New template</h4><div class="grid"><div><label for="nt_name">Name</label><input id="nt_name"></div><div><label for="nt_stops">Stops in order</label><select id="nt_stops" multiple style="min-height:96px">${locations.map(l=>`<option>${esc(l.name)}</option>`).join('')}</select></div></div><p class="note">Ctrl/⌘-click to pick stops, in list order. Modes follow Q14.</p><button class="btn sm" data-act="addtpl">Add template</button></div>`;return}
+  else if(a==='addtpl'){const n=val('#nt_name'),st=[...$('#nt_stops').selectedOptions].map(o=>o.value);if(!n||st.length<2)return;
+    const legs=st.slice(1).map((to,i)=>[st[i],to,to==='TPS Workshop'?'Air':to==='Project Site'?'Sea':'?']);
+    templates.push({name:n,code:n.toUpperCase().replace(/[^A-Z0-9]+/g,'_'),legs,active:true})}
+  else if(a==='close'){close();return}
+  else if(a==='addc'){readDlg();const f=Object.keys(FIELDS).find(k=>!edit.cond[k]);if(f)edit.cond[f]=[];dlg();return}
+  else if(a==='rmc'){readDlg();delete edit.cond[id];dlg();return}
+  else if(a==='save'){readDlg();
+    for(const k in edit.cond)if(!edit.cond[k].length)delete edit.cond[k];
+    const msg=!edit.name?'Name is required.':!Object.keys(edit.out).length?'Pick at least one outcome.':rules.some(x=>x.id!==edit.id&&x.name.toLowerCase()===edit.name.toLowerCase())?'A rule with this name already exists.':'';
+    if(msg){$('#err').innerHTML=`<div class="warn">${msg}</div>`;return}
+    if(edit.id)rules=rules.map(x=>x.id===edit.id?edit:x);else{edit.id=seq++;rules.push(edit)}
+    close();tab='rules';
+  }
+  draw();
+});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.ck){readDlg();delete edit.cond[t.dataset.ck];edit.cond[t.value]=[];dlg()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
+$('#modal').addEventListener('click',ev=>{if(ev.target.id==='modal')close()});
+draw();
+}
+</script>
+</body>
+</html>

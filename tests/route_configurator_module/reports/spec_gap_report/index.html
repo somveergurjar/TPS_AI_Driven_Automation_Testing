@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route Configurator vs Client Spec: Gap Report</title>
+<meta name="claude:search" content="A requirements traceability report for the Route Configurator module of a project management web app, checked against section 5 of the client document: conditions, outcomes, example rules, precedence and rule priority. Overall completion percentage, a score per section, and one evidence card per requirement with the document text, what the app does, how it was verified, and an annotated screenshot.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a requirements traceability report for the product owner and developers
+   IDEA client spec section 5, line by line: what the document asks, what the app does, proof
+   PICTURE completion % on a yellow slab, a score per spec section, one evidence card per requirement
+   COLOUR white, ink #101418, yellow #ffd84a, red #e0262b for circles and Missing, green for Implemented
+   TYPE Manrope 800 + Manrope
+   LAYOUT slab + section scores; per section the document quote, then cards: text beside screenshot */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#4d5761,#a7b0ba);--line:light-dark(#dde2e7,#2a323b);--panel:light-dark(#f5f7f9,#171d24);--y:#ffd84a;--red:#e0262b;--amb:light-dark(#9a5b00,#ffb547);--blue:light-dark(#1d4ed8,#8fb3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800}
+p{margin:0 0 10px;max-width:72ch}
+.meta{color:var(--mute);font-size:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lead{font-size:18px}
+.slab{background:var(--y);color:#101418;padding:22px 24px;border-radius:4px}
+.big{font-size:clamp(56px,8vw,84px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.rows{margin-top:14px;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.bar{height:16px;background:rgba(16,20,24,.12);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:#101418}
+.bar i.h{background:var(--red)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.nav{border-block:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
+.nav .wrap{display:flex;flex-wrap:wrap;gap:6px 14px}
+.nav a{color:var(--ink);text-decoration:none;white-space:nowrap}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td a{color:var(--blue);font-weight:700;text-decoration:none;white-space:nowrap}
+.sev{display:inline-block;padding:1px 8px;border-radius:3px;font-size:13px;font-weight:700;white-space:nowrap}
+.Medium{background:var(--y);color:#101418}.Low{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.st{font-size:13px;font-weight:700;white-space:nowrap}
+.card{border-top:3px solid var(--ink);padding-top:18px;margin-top:40px}
+.card header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:8px}
+.id{font-weight:800;font-size:15px;color:var(--mute);white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,36px);align-items:start}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 14px;margin:0}
+dt{font-weight:700;color:var(--mute);font-size:14px;padding-top:2px}
+dd{margin:0}
+ol,ul{margin:0;padding-left:20px}
+li{margin-bottom:3px}
+code{overflow-wrap:anywhere;font-size:.92em}
+.shots{display:grid;gap:16px}
+figure{margin:0}
+.frame{position:relative;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#fff}
+.frame img{display:block;width:100%;height:auto}
+.frame svg{position:absolute;inset:0;width:100%;height:100%}
+.frame ellipse{fill:none;stroke:var(--red);stroke-width:5}
+figcaption{font-size:14px;margin-top:6px;color:var(--mute)}
+figcaption b{color:var(--red)}
+.note{background:var(--panel);border-left:4px solid var(--amb);padding:12px 16px;margin-top:12px;border-radius:2px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px;font-weight:700}dl{grid-template-columns:minmax(0,1fr)}}
+
+.Impl{background:light-dark(#dff3e5,#14301e);color:light-dark(#0f5c2b,#8fe0a8)}.Part{background:var(--y);color:#101418}.Miss{background:var(--red);color:#fff}
+blockquote{margin:14px 0 6px;padding:12px 16px;border-left:4px solid var(--ink);background:var(--panel);max-width:80ch;white-space:pre-line;font-size:15px}
+blockquote b{display:block;font-size:12px;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
+.sec{border-top:1px solid var(--line)}
+.sechead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline}
+.pct{font-size:28px;font-weight:800}
+.card h3{font-size:19px;margin:0;font-weight:800}
+.q li{margin-bottom:8px}
+.method{font-size:14px;color:var(--mute)}</style></head><body>
+<section class="band"><div class="wrap top">
+  <div>
+    <h1>Route Configurator meets 60% of the client spec: 7 items missing, 10 partly met</h1>
+    <p class="lead">Each of the 30 requirements in section 5 was checked in the app. The rule engine, route templates, most conditions and the equipment override work, and rule results reach Purchase Guidance. Missing: Supplier region and Consolidation required conditions; Ship To, Transit duration and Procurement allowance outcomes; the Europe → Denmark example; and the System default level. Two matching rules never combine.</p>
+    <p class="meta">MASTER DATA → Route Configurator and Purchase Guidance (project 2609-01), Super Admin, dev.liveaccess.ai, 09 Dec 2026. Example rules were filled in and cancelled, never saved; the equipment override was set on our own test item and cleared. Dropdowns were opened as lists only for the screenshots.</p>
+  </div>
+  <div class="slab">
+    <div class="big">60%</div><div style="font-weight:700">of section 5 implemented</div>
+    <div class="rows">
+      <div class="row"><span>Implemented</span><div class="bar"><i style="width:43%"></i></div><b>13</b></div>
+      <div class="row"><span>Partial</span><div class="bar"><i style="width:33%"></i></div><b>10</b></div>
+      <div class="row"><span>Missing</span><div class="bar"><i class="h" style="width:23%"></i></div><b>7</b></div>
+    </div>
+  </div>
+</div></section>
+<nav class="nav band" style="padding-block:12px"><div class="wrap"><a href="#score">Score by section</a><a href="#cond">Conditions</a><a href="#out">Outcomes</a><a href="#ex">Example rules</a><a href="#prec">Precedence</a><a href="#prio">Rule priority</a><a href="#questions">Questions</a></div></nav>
+<section class="band" id="score"><div class="wrap">
+  <h2>Score by section</h2>
+  <p class="method">Score = Implemented counts 1, Partial 0.5, Missing 0, divided by the number of requirements.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Section</th><th>Requirements</th><th>Implemented</th><th>Partial</th><th>Missing</th><th>Complete</th></tr></thead>
+  <tbody><tr><td><a href="#cond">Conditions</a></td><td>9</td><td>6</td><td>1</td><td>2</td><td><b>72%</b></td></tr><tr><td><a href="#out">Outcomes</a></td><td>7</td><td>3</td><td>1</td><td>3</td><td><b>50%</b></td></tr><tr><td><a href="#ex">Example rules</a></td><td>6</td><td>2</td><td>3</td><td>1</td><td><b>58%</b></td></tr><tr><td><a href="#prec">Precedence</a></td><td>7</td><td>2</td><td>4</td><td>1</td><td><b>57%</b></td></tr><tr><td><a href="#prio">Rule priority</a></td><td>1</td><td>0</td><td>1</td><td>0</td><td><b>50%</b></td></tr><tr><td><b>Total</b></td><td><b>30</b></td><td><b>13</b></td><td><b>10</b></td><td><b>7</b></td><td><b>60%</b></td></tr></tbody></table></div>
+</div></section>
+
+<section class="band sec" id="cond"><div class="wrap">
+  <div class="sechead"><h2>Conditions</h2><span class="pct">72%</span><span class="meta">6 implemented · 1 partial · 2 missing</span></div>
+  <blockquote><b>CLIENT DOCUMENT, SECTION 5</b>Conditions may include, but are not limited to:
+System or skid type · Supplier or manufacturer · Item class or family · Skid/Module assignment · Fabrication location · FAT requirement · Project location</blockquote>
+  <article class="card" id="c1">
+    <header><span class="id">C1</span><h3>System or skid type</h3><span class="sev Part">Partial</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>System or skid type</dd><dt>In the app</dt><dd>Condition fields "System (P&amp;ID title)", "Skid/Module" and "Equipment type". There is no System-type list; a system type such as "Hot Water System" can only be matched as text in the P&amp;ID title.</dd><dt>Verified by</dt><dd>Read the 13 condition fields in New Rule → Add condition (list opened for the screenshot) and the configuration API.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_cond_list.png" alt="System (P&amp;ID title), Skid/Module, Equipment type: the cl"><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="307" rx="110" ry="11"/><ellipse cx="421" cy="343" rx="110" ry="11"/><ellipse cx="421" cy="433" rx="110" ry="11"/></svg></div><figcaption><b>Circled:</b> System (P&amp;ID title), Skid/Module, Equipment type: the closest fields to "system or skid type".</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="c2">
+    <header><span class="id">C2</span><h3>Supplier or manufacturer</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Supplier or manufacturer</dd><dt>In the app</dt><dd>"Supplier" and "Manufacturer" fields, operators is / is not / contains, several values per condition.</dd><dt>Verified by</dt><dd>Condition list and API (keys supplier, manufacturer).</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_cond_list.png" alt="Supplier and Manufacturer."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="370" rx="110" ry="22"/></svg></div><figcaption><b>Circled:</b> Supplier and Manufacturer.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="c3">
+    <header><span class="id">C3</span><h3>Item class or family</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Item class or family</dd><dt>In the app</dt><dd>"Item class code" and "Item family code".</dd><dt>Verified by</dt><dd>Condition list and API.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_cond_list.png" alt="Item class code and Item family code."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="406" rx="110" ry="22"/></svg></div><figcaption><b>Circled:</b> Item class code and Item family code.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="c4">
+    <header><span class="id">C4</span><h3>Skid/Module assignment</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Skid/Module assignment</dd><dt>In the app</dt><dd>"Skid/Module" field.</dd><dt>Verified by</dt><dd>Condition list and API.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_cond_list.png" alt="Skid/Module."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="343" rx="110" ry="11"/></svg></div><figcaption><b>Circled:</b> Skid/Module.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="c5">
+    <header><span class="id">C5</span><h3>Fabrication location</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Fabrication location</dd><dt>In the app</dt><dd>"Fabrication location (Skid/Module override)", values shown as checkboxes WORKSHOP / CLIENTSITE. Small inconsistency: the outcome dropdown calls the same values "TPS Workshop" / "Client Site".</dd><dt>Verified by</dt><dd>Condition list; example rule E5 filled in (not saved).</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_cond_list.png" alt="Fabrication location (Skid/Module override)."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="505" rx="110" ry="11"/></svg></div><figcaption><b>Circled:</b> Fabrication location (Skid/Module override).</figcaption></figure><figure><div class="frame"><img src="img/g_ex_e5.png" alt="condition values shown as raw "CLIENTSITE" / "WORKSHOP"."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="855" cy="415" rx="110" ry="20"/></svg></div><figcaption><b>Circled:</b> condition values shown as raw "CLIENTSITE" / "WORKSHOP".</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="c6">
+    <header><span class="id">C6</span><h3>FAT requirement</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>FAT requirement</dd><dt>In the app</dt><dd>"FAT required" with Yes / No.</dd><dt>Verified by</dt><dd>Condition list and API (options Yes, No).</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_cond_list.png" alt="FAT required."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="487" rx="110" ry="11"/></svg></div><figcaption><b>Circled:</b> FAT required.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="c7">
+    <header><span class="id">C7</span><h3>Project location</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Project location</dd><dt>In the app</dt><dd>"Project site country" (country level only).</dd><dt>Verified by</dt><dd>Condition list and API.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_cond_list.png" alt="Project site country."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="523" rx="110" ry="11"/></svg></div><figcaption><b>Circled:</b> Project site country.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="c8">
+    <header><span class="id">C8</span><h3>Supplier region (used in example rule 3)</h3><span class="sev Miss">Missing</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Supplier region (used in example rule 3)</dd><dt>In the app</dt><dd>No region field. Only "Country of origin" and "Ship From country", so Europe would have to be typed as a list of countries.</dd><dt>Verified by</dt><dd>Condition list and API: no region key.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_cond_list.png" alt="all 13 condition fields: none is a supplier region."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="415" rx="125" ry="140"/></svg></div><figcaption><b>Circled:</b> all 13 condition fields: none is a supplier region.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="c9">
+    <header><span class="id">C9</span><h3>Consolidation required (used in example rule 3)</h3><span class="sev Miss">Missing</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Consolidation required (used in example rule 3)</dd><dt>In the app</dt><dd>No such field.</dd><dt>Verified by</dt><dd>Condition list and API: no consolidation key.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_cond_list.png" alt="all 13 condition fields: none is "Consolidation required"."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="415" rx="125" ry="140"/></svg></div><figcaption><b>Circled:</b> all 13 condition fields: none is "Consolidation required".</figcaption></figure></div></div>
+  </article>
+</div></section>
+<section class="band sec" id="out"><div class="wrap">
+  <div class="sechead"><h2>Outcomes</h2><span class="pct">50%</span><span class="meta">3 implemented · 1 partial · 3 missing</span></div>
+  <blockquote><b>CLIENT DOCUMENT, SECTION 5</b>Outcomes may include:
+Default Fabrication Location · Ship From · Ship To · Typical lead time · Transit duration · Procurement allowance
+
+The Route Configurator should allow an outcome to select a complete Route Template, not only individual Ship From and Ship To values.</blockquote>
+  <article class="card" id="o1">
+    <header><span class="id">O1</span><h3>Default Fabrication Location</h3><span class="sev Part">Partial</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Default Fabrication Location</dd><dt>In the app</dt><dd>"Fabrication location" outcome, but only two fixed values: TPS Workshop and Client Site. Workshops added in the Locations tab are not offered.</dd><dt>Verified by</dt><dd>New Rule outcomes (list opened for the screenshot); API fabricationLocations = Workshop, ClientSite.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_outcome_lists.png" alt="Fabrication location offers only — None — / TPS Workshop / C"><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="1049" cy="511" rx="250" ry="42"/></svg></div><figcaption><b>Circled:</b> Fabrication location offers only — None — / TPS Workshop / Client Site.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="o2">
+    <header><span class="id">O2</span><h3>Ship From</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Ship From</dd><dt>In the app</dt><dd>"Ship From" outcome (free text, see bug BC-RC-006).</dd><dt>Verified by</dt><dd>New Rule outcomes; example E6 filled with DENMARK.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_outcome_lists.png" alt="Ship From outcome."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="551" cy="636" rx="250" ry="24"/></svg></div><figcaption><b>Circled:</b> Ship From outcome.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="o3">
+    <header><span class="id">O3</span><h3>Ship To</h3><span class="sev Miss">Missing</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Ship To</dd><dt>In the app</dt><dd>No Ship To outcome. Ship To can only come from the last leg of a route template.</dd><dt>Verified by</dt><dd>New Rule outcomes: Route template, Fabrication location, Ship From, Typical lead time only.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_outcome_lists.png" alt="the four outcomes; no Ship To."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="800" cy="543" rx="500" ry="120"/></svg></div><figcaption><b>Circled:</b> the four outcomes; no Ship To.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="o4">
+    <header><span class="id">O4</span><h3>Typical lead time</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Typical lead time</dd><dt>In the app</dt><dd>"Typical lead time (weeks)". Verified downstream: every item on 2609-01 shows 10 WK with a "Rule" badge from rule "Test1".</dd><dt>Verified by</dt><dd>New Rule outcomes; Purchase Guidance view of 2609-01.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_outcome_lists.png" alt="Typical lead time outcome."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="1049" cy="636" rx="250" ry="24"/></svg></div><figcaption><b>Circled:</b> Typical lead time outcome.</figcaption></figure><figure><div class="frame"><img src="img/g_pg_route_hover.png" alt="Purchase Guidance: LEAD TIME 10 WK, badge "Rule"."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="760" cy="600" rx="62" ry="175"/></svg></div><figcaption><b>Circled:</b> Purchase Guidance: LEAD TIME 10 WK, badge "Rule".</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="o5">
+    <header><span class="id">O5</span><h3>Transit duration</h3><span class="sev Miss">Missing</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Transit duration</dd><dt>In the app</dt><dd>Not a rule outcome. Transit time comes per leg from the Route Durations table (origin → destination → mode).</dd><dt>Verified by</dt><dd>New Rule outcomes; Route Durations tab.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_outcome_lists.png" alt="no transit duration among the outcomes."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="800" cy="543" rx="500" ry="120"/></svg></div><figcaption><b>Circled:</b> no transit duration among the outcomes.</figcaption></figure><figure><div class="frame"><img src="img/g_durations.png" alt="durations live in a separate table, not in rules."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="920" cy="275" rx="650" ry="40"/></svg></div><figcaption><b>Circled:</b> durations live in a separate table, not in rules.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="o6">
+    <header><span class="id">O6</span><h3>Procurement allowance</h3><span class="sev Miss">Missing</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Procurement allowance</dd><dt>In the app</dt><dd>Not in rules, not in the Route Configurator, not in Purchase Guidance item data.</dd><dt>Verified by</dt><dd>New Rule outcomes; configuration API; Purchase Guidance API fields.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_outcome_lists.png" alt="no procurement allowance outcome."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="800" cy="543" rx="500" ry="120"/></svg></div><figcaption><b>Circled:</b> no procurement allowance outcome.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="o7">
+    <header><span class="id">O7</span><h3>Outcome can select a complete Route Template</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Outcome can select a complete Route Template</dd><dt>In the app</dt><dd>"Route template" outcome lists the active templates. Verified downstream: Purchase Guidance shows the template's route.</dd><dt>Verified by</dt><dd>New Rule outcomes; Purchase Guidance API (route.templateName).</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_outcome_lists.png" alt="Route template outcome with the four templates."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="551" cy="529" rx="250" ry="60"/></svg></div><figcaption><b>Circled:</b> Route template outcome with the four templates.</figcaption></figure></div></div>
+  </article>
+</div></section>
+<section class="band sec" id="ex"><div class="wrap">
+  <div class="sechead"><h2>Example rules</h2><span class="pct">58%</span><span class="meta">2 implemented · 3 partial · 1 missing</span></div>
+  <blockquote><b>CLIENT DOCUMENT, SECTION 5</b>Example rules:
+System Type = Hot Water System → Fabrication Location = TPS Workshop
+System Type = Valve Matrix → Fabrication Location = TPS Workshop
+Supplier Region = Europe + Consolidation Required = Yes → Route via Denmark Consolidation Location
+Fabrication Location = TPS Workshop → Final Destination = TPS Workshop
+Fabrication Location = Client Site → Final Destination = Project Site
+Item Family = Control Top + Manufacturer = Alfa Laval → Ship From = Denmark, Ship To = Project Site and bypass TPS Workshop</blockquote>
+  <article class="card" id="e1">
+    <header><span class="id">E1</span><h3>Hot Water System → TPS Workshop</h3><span class="sev Part">Partial</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Hot Water System → TPS Workshop</dd><dt>In the app</dt><dd>Can be written only as "System (P&amp;ID title) contains HOT WATER" → Fabrication TPS Workshop. Works only if the P&amp;ID title contains those words.</dd><dt>Verified by</dt><dd>Filled in New Rule, cancelled (not saved).</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_ex_e1.png" alt="P&amp;ID title text match used in place of a System type."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="414" rx="110" ry="22"/><ellipse cx="1049" cy="542" rx="250" ry="24"/></svg></div><figcaption><b>Circled:</b> P&amp;ID title text match used in place of a System type.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="e2">
+    <header><span class="id">E2</span><h3>Valve Matrix → TPS Workshop</h3><span class="sev Part">Partial</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Valve Matrix → TPS Workshop</dd><dt>In the app</dt><dd>Same as E1, with "contains VALVE MATRIX".</dd><dt>Verified by</dt><dd>Same method as E1.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_ex_e1.png" alt="same text-match workaround."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="414" rx="110" ry="22"/></svg></div><figcaption><b>Circled:</b> same text-match workaround.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="e3">
+    <header><span class="id">E3</span><h3>Europe + Consolidation required → via Denmark</h3><span class="sev Miss">Missing</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Europe + Consolidation required → via Denmark</dd><dt>In the app</dt><dd>Cannot be written: Supplier region and Consolidation required do not exist (C8, C9). The template "Via Denmark and Workshop" exists.</dd><dt>Verified by</dt><dd>Condition list.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_cond_list.png" alt="no region or consolidation condition to build this rule."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="415" rx="125" ry="140"/></svg></div><figcaption><b>Circled:</b> no region or consolidation condition to build this rule.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="e4">
+    <header><span class="id">E4</span><h3>Fabrication TPS Workshop → Final Destination TPS Workshop</h3><span class="sev Part">Partial</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Fabrication TPS Workshop → Final Destination TPS Workshop</dd><dt>In the app</dt><dd>No "Final destination" outcome and no standard template that ends at the Workshop (all four end at Project Site). Needs a custom template.</dd><dt>Verified by</dt><dd>Route Templates tab.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/gap_templates.png" alt="every standard template's last leg is Project Site."><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="935" cy="370" rx="235" ry="100"/></svg></div><figcaption><b>Circled:</b> every standard template's last leg is Project Site.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="e5">
+    <header><span class="id">E5</span><h3>Fabrication Client Site → Final Destination Project Site</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Fabrication Client Site → Final Destination Project Site</dd><dt>In the app</dt><dd>Condition Fabrication location = ClientSite → Route template "Direct to Site".</dd><dt>Verified by</dt><dd>Filled in New Rule, cancelled.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_ex_e5.png" alt="condition and Direct to Site outcome."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="421" cy="415" rx="110" ry="22"/><ellipse cx="551" cy="541" rx="250" ry="24"/></svg></div><figcaption><b>Circled:</b> condition and Direct to Site outcome.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="e6">
+    <header><span class="id">E6</span><h3>Control Top + Alfa Laval → Ship From Denmark, Ship To Site, bypass Workshop</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Control Top + Alfa Laval → Ship From Denmark, Ship To Site, bypass Workshop</dd><dt>In the app</dt><dd>Item family code = CONTROL TOP and Manufacturer = ALFA LAVAL → template "Via Denmark, bypass Workshop", Ship From DENMARK, Exception ticked.</dd><dt>Verified by</dt><dd>Filled in New Rule, cancelled.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_ex_e6.png" alt="both conditions, the bypass template and Ship From DENMARK."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="780" cy="415" rx="485" ry="72"/><ellipse cx="551" cy="586" rx="250" ry="24"/><ellipse cx="551" cy="656" rx="250" ry="24"/></svg></div><figcaption><b>Circled:</b> both conditions, the bypass template and Ship From DENMARK.</figcaption></figure></div></div>
+  </article>
+</div></section>
+<section class="band sec" id="prec"><div class="wrap">
+  <div class="sechead"><h2>Precedence</h2><span class="pct">57%</span><span class="meta">2 implemented · 4 partial · 1 missing</span></div>
+  <blockquote><b>CLIENT DOCUMENT, SECTION 5</b>Recommended precedence:
+1 Individual equipment manual override
+2 Item-family routing exception
+3 Project Skid/Module fabrication override
+4 System or skid-type default
+5 Supplier/manufacturer rule
+6 Project default
+7 System default</blockquote>
+  <article class="card" id="p1">
+    <header><span class="id">P1</span><h3>Individual equipment manual override</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Individual equipment manual override</dd><dt>In the app</dt><dd>"Planned Shipment Route" dialog per item in Purchase Guidance (+ Add route). Verified: on own test item QPG2-ABV001 the source changed from "Route Configurator rule: Test1" to "Equipment route (User Override)"; cleared afterwards, back to the rule.</dd><dt>Verified by</dt><dd>Saved and cleared a route on our own fixture item; read the Purchase Guidance API before and after.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/g_pg_addroute_dialog.png" alt="the per-item route dialog."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="660" cy="458" rx="315" ry="22"/></svg></div><figcaption><b>Circled:</b> the per-item route dialog.</figcaption></figure><figure><div class="frame"><img src="img/g_override_saved.png" alt="ROUTE SOURCE = EQUIPMENT ROUTE (USER OVERRIDE) beats the rul"><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="920" cy="305" rx="125" ry="20"/></svg></div><figcaption><b>Circled:</b> ROUTE SOURCE = EQUIPMENT ROUTE (USER OVERRIDE) beats the rule.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="p2">
+    <header><span class="id">P2</span><h3>Item-family routing exception</h3><span class="sev Part">Partial</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Item-family routing exception</dd><dt>In the app</dt><dd>"Exception" checkbox on any rule ("applies even over Skid/Module overrides"). Not limited to item-family rules.</dd><dt>Verified by</dt><dd>Rules tab precedence text; New Rule checkbox.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/gap_rules_tab.png" alt="level 2: exception rules."><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="560" cy="255" rx="300" ry="12"/></svg></div><figcaption><b>Circled:</b> level 2: exception rules.</figcaption></figure><figure><div class="frame"><img src="img/g_ex_e6.png" alt="Exception can be ticked on any rule."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="600" cy="293" rx="200" ry="16"/></svg></div><figcaption><b>Circled:</b> Exception can be ticked on any rule.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="p3">
+    <header><span class="id">P3</span><h3>Project Skid/Module fabrication override</h3><span class="sev Impl">Implemented</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Project Skid/Module fabrication override</dd><dt>In the app</dt><dd>Level 3 "Skid/Module override (set per project on the Skid/Module)". API /projects/{id}/skid-routes returns rule result and override per Skid/Module (no overrides set on 2609-01).</dd><dt>Verified by</dt><dd>Rules tab text; skid-routes API (200).</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/gap_rules_tab.png" alt="level 3: Skid/Module override."><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="560" cy="273" rx="300" ry="12"/></svg></div><figcaption><b>Circled:</b> level 3: Skid/Module override.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="p4">
+    <header><span class="id">P4</span><h3>System or skid-type default</h3><span class="sev Part">Partial</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>System or skid-type default</dd><dt>In the app</dt><dd>No separate level: merged with supplier/manufacturer rules into one list, "first active matching rule, top to bottom".</dd><dt>Verified by</dt><dd>Rules tab text.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/gap_rules_tab.png" alt="level 4: one combined rule list."><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="560" cy="291" rx="300" ry="12"/></svg></div><figcaption><b>Circled:</b> level 4: one combined rule list.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="p5">
+    <header><span class="id">P5</span><h3>Supplier/manufacturer rule</h3><span class="sev Part">Partial</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Supplier/manufacturer rule</dd><dt>In the app</dt><dd>Same merged list as P4; the order is set by hand with the up/down arrows.</dd><dt>Verified by</dt><dd>Rules tab text.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/gap_rules_tab.png" alt="supplier rules share level 4 with system-type rules."><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="560" cy="291" rx="300" ry="12"/></svg></div><figcaption><b>Circled:</b> supplier rules share level 4 with system-type rules.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="p6">
+    <header><span class="id">P6</span><h3>Project default</h3><span class="sev Part">Partial</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Project default</dd><dt>In the app</dt><dd>Shown as fixed text "Project default (Direct to Site)"; no screen to change it per project was found.</dd><dt>Verified by</dt><dd>Rules tab text.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/gap_rules_tab.png" alt="level 5: fixed project default."><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="560" cy="309" rx="300" ry="12"/></svg></div><figcaption><b>Circled:</b> level 5: fixed project default.</figcaption></figure></div></div>
+  </article>
+  <article class="card" id="p7">
+    <header><span class="id">P7</span><h3>System default</h3><span class="sev Miss">Missing</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>System default</dd><dt>In the app</dt><dd>Not in the precedence list and not configurable. (Data shows fabrication source "System" = Client Site in skid-routes.)</dd><dt>Verified by</dt><dd>Rules tab text; skid-routes API.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/gap_rules_tab.png" alt="5 levels shown; no system default."><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="840" cy="276" rx="585" ry="88"/></svg></div><figcaption><b>Circled:</b> 5 levels shown; no system default.</figcaption></figure></div></div>
+  </article>
+</div></section>
+<section class="band sec" id="prio"><div class="wrap">
+  <div class="sechead"><h2>Rule priority</h2><span class="pct">50%</span><span class="meta">0 implemented · 1 partial · 0 missing</span></div>
+  <blockquote><b>CLIENT DOCUMENT, SECTION 5</b>Rule priorities should be configurable where two rules set the same outcome.</blockquote>
+  <article class="card" id="r1">
+    <header><span class="id">R1</span><h3>Configurable priority when two rules set the same outcome</h3><span class="sev Part">Partial</span></header>
+    <div class="cols"><div><dl><dt>Document</dt><dd>Configurable priority when two rules set the same outcome</dd><dt>In the app</dt><dd>Up/down arrows set a priority per rule, but the first matching rule wins as a whole. Verified: rule 1 "Test1" sets only lead time, rule 2 "test1" sets route Via Workshop; all 503 items show "Route Configurator rule: Test1" and none gets Via Workshop.</dd><dt>Verified by</dt><dd>Rules tab; Purchase Guidance view and API for 2609-01.</dd></dl></div><div class="shots"><figure><div class="frame"><img src="img/gap_rules_tab.png" alt="two active rules with different outcomes."><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="700" cy="486" rx="440" ry="42"/></svg></div><figcaption><b>Circled:</b> two active rules with different outcomes.</figcaption></figure><figure><div class="frame"><img src="img/g_pg_route_hover.png" alt="every item takes rule Test1; rule 2 never applies."><svg viewBox="0 0 1600 1000" preserveAspectRatio="none"><ellipse cx="948" cy="600" rx="118" ry="175"/></svg></div><figcaption><b>Circled:</b> every item takes rule Test1; rule 2 never applies.</figcaption></figure></div></div>
+  </article>
+</div></section>
+<section class="band sec" id="questions"><div class="wrap"><h2>Questions for the client / developer</h2><ol class="q"><li>Is "System (P&amp;ID title)" meant to be the "System type" (Hot Water System, Valve Matrix), or should there be a separate system/skid-type list?</li><li>Should "Supplier region" (Europe, …) and "Consolidation required" be added as conditions, or is listing countries under Country of origin acceptable?</li><li>Are Ship To, Transit duration and Procurement allowance needed as rule outcomes, or do the route template and the Route Durations table cover Ship To and transit by design?</li><li>When two rules match, should their outcomes combine (rule 1 lead time + rule 2 route)? Today only the first matching rule applies.</li><li>Should "Exception" be limited to item-family rules, as level 2 of the spec says?</li><li>What is the "System default" (level 7), and where should the "Project default" be configured? The app shows it fixed as "Direct to Site".</li><li>Should Fabrication location offer all Workshop locations from the Locations tab, not only TPS Workshop / Client Site?</li><li>Should a standard template ending at the TPS Workshop exist for "Final Destination = TPS Workshop"?</li></ol></div></section>
+<footer class="band"><div class="wrap">UI and validation defects are tracked separately in the Route Configurator Bug Report (BC-RC-002..023). Probes: <code>tests/route_configurator_module/zz-rc-overlap-probe.spec.ts</code> ("spec coverage", "spec downstream", "gap evidence", "equipment override precedence").</div></footer>
+<script>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}</script>
+</body></html>

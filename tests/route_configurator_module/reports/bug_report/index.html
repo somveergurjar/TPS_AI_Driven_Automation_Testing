@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route Configurator Bug Report</title>
+<meta name="claude:search" content="A bug report for the Route Configurator module (Rules, Route Templates, Locations, Route Durations) of a project management web app. Twenty-two bugs, each with severity, steps, expected and actual results and annotated screenshots with red circles. Reads like a QA defect register.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a QA defect register for developers and the product owner
+   IDEA an audit report: finding first, tally, then one card per bug with its screenshot
+   PICTURE severity tally on a yellow slab + annotated screenshots per bug
+   COLOUR white, ink #101418, warm yellow #ffd84a for the key figure, red #e0262b for circles
+   TYPE Manrope 800 + Manrope
+   LAYOUT finding and tally side by side on a laptop, stacked on a phone; each card text beside its screenshot */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#4d5761,#a7b0ba);--line:light-dark(#dde2e7,#2a323b);--panel:light-dark(#f5f7f9,#171d24);--y:#ffd84a;--red:#e0262b;--amb:light-dark(#9a5b00,#ffb547);--blue:light-dark(#1d4ed8,#8fb3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800}
+p{margin:0 0 10px;max-width:72ch}
+.meta{color:var(--mute);font-size:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lead{font-size:18px}
+.slab{background:var(--y);color:#101418;padding:22px 24px;border-radius:4px}
+.big{font-size:clamp(56px,8vw,84px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.rows{margin-top:14px;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.bar{height:16px;background:rgba(16,20,24,.12);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:#101418}
+.bar i.h{background:var(--red)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.nav{border-block:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
+.nav .wrap{display:flex;flex-wrap:wrap;gap:6px 14px}
+.nav a{color:var(--ink);text-decoration:none;white-space:nowrap}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td a{color:var(--blue);font-weight:700;text-decoration:none;white-space:nowrap}
+.sev{display:inline-block;padding:1px 8px;border-radius:3px;font-size:13px;font-weight:700;white-space:nowrap}
+.Medium{background:var(--y);color:#101418}.Low{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.st{font-size:13px;font-weight:700;white-space:nowrap}
+.card{border-top:3px solid var(--ink);padding-top:18px;margin-top:40px}
+.card header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:8px}
+.id{font-weight:800;font-size:15px;color:var(--mute);white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,36px);align-items:start}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 14px;margin:0}
+dt{font-weight:700;color:var(--mute);font-size:14px;padding-top:2px}
+dd{margin:0}
+ol,ul{margin:0;padding-left:20px}
+li{margin-bottom:3px}
+code{overflow-wrap:anywhere;font-size:.92em}
+.shots{display:grid;gap:16px}
+figure{margin:0}
+.frame{position:relative;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#fff}
+.frame img{display:block;width:100%;height:auto}
+.frame svg{position:absolute;inset:0;width:100%;height:100%}
+.frame ellipse{fill:none;stroke:var(--red);stroke-width:5}
+figcaption{font-size:14px;margin-top:6px;color:var(--mute)}
+figcaption b{color:var(--red)}
+.note{background:var(--panel);border-left:4px solid var(--amb);padding:12px 16px;margin-top:12px;border-radius:2px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px;font-weight:700}dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap top">
+  <div>
+    <h1>Route Configurator does not follow the app's form conventions in any of its four tabs</h1>
+    <p class="lead">The rules logic works; the earlier automated pass found no functional defects. Manual testing found twenty-two problems across Rules, Route Templates, Locations and Route Durations. The most visible: validation errors appear as a banner instead of under the field, the name error stays on screen after the name is typed, the condition row is cut off and overlaps its delete icon, delete (rules and templates) uses the browser's own confirm box, and Ship From takes any free text.</p>
+    <p class="meta">MASTER DATA → Route Configurator, Super Admin, dev.liveaccess.ai, 09 Dec 2026. Found by manual testing; screenshots are the tester's own, with the faulty spot circled in red.</p>
+  </div>
+  <div class="slab">
+    <div class="big">22</div>
+    <div style="font-weight:700">open UI bugs, all Not fixed</div>
+    <div class="rows">
+      <div class="row"><span>Medium</span><div class="bar"><i class="h" style="width:36%"></i></div><b>8</b></div>
+      <div class="row"><span>Low</span><div class="bar"><i style="width:64%"></i></div><b>14</b></div>
+            <div class="row" style="margin-top:8px"><span>Data input</span><div class="bar"><i style="width:32%"></i></div><b>7</b></div>
+<div class="row"><span>Validation</span><div class="bar"><i style="width:23%"></i></div><b>5</b></div>
+<div class="row"><span>Labels</span><div class="bar"><i style="width:18%"></i></div><b>4</b></div>
+<div class="row"><span>Layout</span><div class="bar"><i style="width:14%"></i></div><b>3</b></div>
+<div class="row"><span>Dialogs</span><div class="bar"><i style="width:9%"></i></div><b>2</b></div>
+<div class="row"><span>Defaults</span><div class="bar"><i style="width:5%"></i></div><b>1</b></div>
+    </div>
+  </div>
+</div></section>
+
+<nav class="nav band" style="padding-block:12px"><div class="wrap">
+  <a href="#summary">Summary</a><a href="#rc-002">002 Inline validation</a><a href="#rc-003">003 Stale error</a><a href="#rc-005">005 Condition cut off</a><a href="#rc-009">009 Overlap</a><a href="#rc-010">010 Delete pop-up</a><a href="#rc-011">011 Duplicate names</a><a href="#rc-toast">Toast check</a><a href="#rc-006">006 Ship From</a><a href="#rc-004">004 "— None —"</a><a href="#rc-007">007 Casing</a><a href="#rc-008">008 # column</a><a href="#rc-012">012 Negative sort</a><a href="#rc-013">013 Delete label</a><a href="#rc-014">014 Defaults</a><a href="#rc-015">015 Country list</a><a href="#rc-016">016 Default swap</a><a href="#rc-017">017 0.4 weeks</a><a href="#rc-018">018 Same country</a><a href="#rc-019">019 Template validation</a><a href="#rc-020">020 Mode "—"</a><a href="#rc-021">021 Location validation</a><a href="#rc-022">022 Duration validation</a><a href="#rc-023">023 Duration delete</a>
+</div></nav>
+
+<section class="band" id="summary"><div class="wrap">
+  <h2>All bugs at a glance</h2>
+  <p class="meta">Ids continue from BC-RC-001 in <code>user-stories/bug-cards/route_configurator.md</code>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Id</th><th>Bug</th><th>Severity</th><th>Status</th><th>Area</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#rc-002">BC-RC-002</a></td><td>Rules: validation shown as a banner, not inline under the field</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>Validation</td></tr>
+      <tr><td><a href="#rc-003">BC-RC-003</a></td><td>"Rule name is required." stays on screen after the name is typed</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>Validation</td></tr>
+      <tr><td><a href="#rc-005">BC-RC-005</a></td><td>After "Add condition" the condition row overflows the dialog; operator and value are cut off</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>Layout</td></tr>
+      <tr><td><a href="#rc-009">BC-RC-009</a></td><td>With two conditions the delete icon overlaps the value box; form is twice the dialog width</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>Layout</td></tr>
+      <tr><td><a href="#rc-010">BC-RC-010</a></td><td>Delete rule / template uses the browser's own confirm box, not the app's dialog</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Dialogs</td></tr>
+      <tr><td><a href="#rc-011">BC-RC-011</a></td><td>The same rule name can be saved twice (exact or by case), with no warning</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Data input</td></tr>
+      <tr><td><a href="#rc-006">BC-RC-006</a></td><td>Ship From is free text; any value, any case, is accepted</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Data input</td></tr>
+      <tr><td><a href="#rc-004">BC-RC-004</a></td><td>Rules: dropdown placeholder "— None —" instead of "Select …"</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Labels</td></tr>
+      <tr><td><a href="#rc-007">BC-RC-007</a></td><td>Label casing mixed; entered values not shown in upper case like other modules</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Labels</td></tr>
+      <tr><td><a href="#rc-008">BC-RC-008</a></td><td>Rules table has a "#" serial-number column not used elsewhere</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Layout</td></tr>
+      <tr><td><a href="#rc-012">BC-RC-012</a></td><td>Route Template Sort order accepts a negative number (-23)</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Data input</td></tr>
+      <tr><td><a href="#rc-013">BC-RC-013</a></td><td>Templates info line says what System templates can't do, but not that custom templates can be deleted</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Labels</td></tr>
+      <tr><td><a href="#rc-014">BC-RC-014</a></td><td>New-record defaults differ: rule inactive; template Active with Sort order 50</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Defaults</td></tr>
+      <tr><td><a href="#rc-015">BC-RC-015</a></td><td>Country fields use the browser's suggestion list, still free text</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Data input</td></tr>
+      <tr><td><a href="#rc-016">BC-RC-016</a></td><td>Ticking Default on a location silently replaces the existing default</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed (tester; not re-run)</td><td>Data input</td></tr>
+      <tr><td><a href="#rc-017">BC-RC-017</a></td><td>Route Duration accepts 0.4 weeks</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed (question)</td><td>Data input</td></tr>
+      <tr><td><a href="#rc-018">BC-RC-018</a></td><td>Same origin and destination country accepted (CHINA → CHINA, Sea)</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed (question)</td><td>Data input</td></tr>
+      <tr><td><a href="#rc-019">BC-RC-019</a></td><td>Route Template: validation shown as a banner, not inline</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>Validation</td></tr>
+      <tr><td><a href="#rc-020">BC-RC-020</a></td><td>Route Template: leg Mode shows only an abstract "—" symbol</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Labels</td></tr>
+      <tr><td><a href="#rc-021">BC-RC-021</a></td><td>Location: validation shown as a banner, not inline</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>Validation</td></tr>
+      <tr><td><a href="#rc-022">BC-RC-022</a></td><td>Route Duration: validation shown as a banner, not inline</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>Validation</td></tr>
+      <tr><td><a href="#rc-023">BC-RC-023</a></td><td>Delete duration uses the browser's own confirm box</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Dialogs</td></tr>
+    </tbody>
+  </table></div>
+  <h2 style="margin-top:36px">Every point you reported → its card</h2><div class="scroll"><table class="stack"><thead><tr><th>Your point</th><th>Card</th></tr></thead><tbody><tr><td>Inconsistent inline validation (rules)</td><td><a href="#rc-002">BC-RC-002</a>, <a href="#rc-003">BC-RC-003</a></td></tr><tr><td>"--None--" label</td><td><a href="#rc-004">BC-RC-004</a></td></tr><tr><td>Add condition cut off</td><td><a href="#rc-005">BC-RC-005</a></td></tr><tr><td>Ship From should be a country dropdown</td><td><a href="#rc-006">BC-RC-006</a></td></tr><tr><td>Upper / lower case labels</td><td><a href="#rc-007">BC-RC-007</a></td></tr><tr><td>Remove the S No column</td><td><a href="#rc-008">BC-RC-008</a></td></tr><tr><td>Overlapping issue (bin icon over value)</td><td><a href="#rc-009">BC-RC-009</a></td></tr><tr><td>Inconsistent delete pop-up</td><td><a href="#rc-010">BC-RC-010</a></td></tr><tr><td>Same rule name allowed</td><td><a href="#rc-011">BC-RC-011</a></td></tr><tr><td>No toaster on adding a rule</td><td><a href="#rc-toast">Toast check (not reproduced)</a></td></tr><tr><td>Sort order accepts a negative value</td><td><a href="#rc-012">BC-RC-012</a></td></tr><tr><td>Template deleted but label says otherwise</td><td><a href="#rc-013">BC-RC-013</a></td></tr><tr><td>Template inline validation</td><td><a href="#rc-019">BC-RC-019</a></td></tr><tr><td>Abstract symbol in template Mode</td><td><a href="#rc-020">BC-RC-020</a></td></tr><tr><td>Template Active + order 50 by default, rule not</td><td><a href="#rc-014">BC-RC-014</a></td></tr><tr><td>Inconsistent validation (locations)</td><td><a href="#rc-021">BC-RC-021</a></td></tr><tr><td>Inconsistent dropdown selection (country)</td><td><a href="#rc-015">BC-RC-015</a></td></tr><tr><td>New default location removes the old one without warning</td><td><a href="#rc-016">BC-RC-016</a></td></tr><tr><td>Route duration inline validation</td><td><a href="#rc-022">BC-RC-022</a></td></tr><tr><td>Duration in decimal values (0.4)</td><td><a href="#rc-017">BC-RC-017</a></td></tr><tr><td>Same origin and destination, mode Sea</td><td><a href="#rc-018">BC-RC-018</a></td></tr><tr><td>Delete duration pop-up (from screenshot)</td><td><a href="#rc-023">BC-RC-023</a></td></tr></tbody></table></div>
+
+  <article class="card" id="rc-002">
+    <header><span class="id">BC-RC-002</span><h2>Validation shown as a banner above the buttons, not inline under the field</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Rules → New Rule. Same pattern in the other tabs: BC-RC-019 (templates), BC-RC-021 (locations), BC-RC-022 (durations).</dd>
+        <dt>Steps</dt><dd><ol><li>Click Save with the Name empty.</li><li>Type a name, tick Active, leave every outcome empty, click Save.</li></ol></dd>
+        <dt>Expected</dt><dd>As in the other modules: a red border on the field and the message right under it (Name; the Outcomes section).</dd>
+        <dt>Actual</dt><dd>Both messages appear in one pink banner above Cancel / Save: "Rule name is required." and "A rule needs at least one outcome: a route template, fabrication location, Ship From or typical lead time." The field itself is not marked.</dd>
+      </dl></div>
+      <div class="shots">
+        <figure><div class="frame"><img src="img/s1.png" alt="Rule name required shown as banner"><svg viewBox="0 0 1562 943" preserveAspectRatio="none"><ellipse cx="790" cy="707" rx="380" ry="24"/><ellipse cx="790" cy="260" rx="372" ry="26"/></svg></div><figcaption><b>Circled:</b> the error sits at the bottom, far from the empty Name field, which has no red border.</figcaption></figure>
+        <figure><div class="frame"><img src="img/s2.png" alt="Outcome required shown as banner"><svg viewBox="0 0 1122 683" preserveAspectRatio="none"><ellipse cx="576" cy="557" rx="372" ry="26"/><ellipse cx="296" cy="281" rx="96" ry="16"/></svg></div><figcaption><b>Circled:</b> the outcome error is in the bottom banner instead of under "OUTCOMES (AT LEAST ONE)".</figcaption></figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-003">
+    <header><span class="id">BC-RC-003</span><h2>"Rule name is required." stays on screen after the name is typed</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Steps</dt><dd><ol><li>New Rule → Save with an empty name (error appears).</li><li>Type a name, add a condition, change other fields.</li></ol></dd>
+        <dt>Expected</dt><dd>The message clears as soon as the Name has a value.</dd>
+        <dt>Actual</dt><dd>The Name holds "bbfdgfdgffgfdgfgffdgfg" and the banner still says "Rule name is required." It looks as if the typed name was rejected.</dd>
+      </dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/s4.png" alt="Name filled but error still shown"><svg viewBox="0 0 1864 847" preserveAspectRatio="none"><ellipse cx="760" cy="210" rx="180" ry="24"/><ellipse cx="960" cy="697" rx="380" ry="24"/></svg></div><figcaption><b>Circled:</b> a name is entered, yet "Rule name is required." is still shown.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-005">
+    <header><span class="id">BC-RC-005</span><h2>After "Add condition" the condition row overflows the dialog; operator and value are cut off</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Steps</dt><dd>New Rule → "+ Add condition".</dd>
+        <dt>Expected</dt><dd>One row inside the dialog, with labels: Field (e.g. System (P&amp;ID title)) · Operator (is / is not / contains) · Value · remove.</dd>
+        <dt>Actual</dt><dd>The field select takes the full width. The operator box and its list (is / is not / contains) hang outside the dialog's right edge, and the value input is not visible. A horizontal scrollbar appears inside the dialog. With no labels, it is not clear what the row is for or what to type.</dd>
+      </dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/s4.png" alt="Condition row cut off at the dialog edge"><svg viewBox="0 0 1864 847" preserveAspectRatio="none"><ellipse cx="1480" cy="372" rx="200" ry="76"/><ellipse cx="960" cy="660" rx="390" ry="16"/></svg></div><figcaption><b>Circled:</b> the operator list sticks out past the dialog; a horizontal scrollbar appears in the form.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-009">
+    <header><span class="id">BC-RC-009</span><h2>With two conditions the delete icon overlaps the value box; form is twice the dialog width</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>New Rule and Edit Rule dialogs, CONDITIONS section.</dd>
+        <dt>Steps</dt><dd><ol><li>New Rule (or Edit Rule) → "+ Add condition" twice.</li><li>Scroll the form sideways to reach the value box.</li></ol></dd>
+        <dt>Expected</dt><dd>Field, operator, value and delete icon fit inside the dialog, each in its own space.</dd>
+        <dt>Actual</dt><dd>The form content is 1554 px wide inside a 768 px dialog (measured). Scrolled to the right, the bin icon sits on top of the "Type a value" box. The labels, outcomes and name scroll out of view, leaving an almost empty dialog. Saving then shows only "Item class code: enter at least one value." in the bottom banner (see BC-RC-002), with no sign of which row it means.</dd>
+      </dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/u1.png" alt="Edit Rule with bin icon over value input"><svg viewBox="0 0 1534 890" preserveAspectRatio="none"><ellipse cx="1160" cy="314" rx="58" ry="24"/><ellipse cx="1160" cy="403" rx="58" ry="24"/></svg></div><figcaption><b>Circled:</b> tester's screenshot, Edit Rule: the bin icon sits on the "Type a value" box in both rows; the rest of the form has scrolled out of view.</figcaption></figure><figure><div class="frame"><img src="img/r9.png" alt="Bin icon overlapping value input after horizontal scroll"><svg viewBox="0 0 1280 800" preserveAspectRatio="none"><ellipse cx="978" cy="272" rx="60" ry="24"/><ellipse cx="978" cy="361" rx="60" ry="24"/></svg></div><figcaption><b>Circled:</b> the bin icon covers the "Type a value" input in both condition rows (reproduced 09 Dec 2026, New Rule, then cancelled).</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-010">
+    <header><span class="id">BC-RC-010</span><h2>Delete rule / template uses the browser's own confirm box, not the app's dialog</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Steps</dt><dd>Rules → bin icon on any rule.</dd>
+        <dt>Expected</dt><dd>The app's own confirmation dialog, like the other dialogs in this release (Archive PO Package, Review Milestone Changes, Confirm Project Milestones), with Delete and Cancel buttons.</dd>
+        <dt>Actual</dt><dd>A browser-native box: "dev.liveaccess.ai says — Delete the rule "Test1"? This can't be undone." with OK / Cancel. Confirmed by automation: dialog type <code>confirm</code>, no in-app modal. Cancel was pressed; nothing was deleted.</dd>
+      </dl>
+      <div class="note">The same pattern appears in Purchase Guidance: lead-time "Reset to master" (BC-PG-012). The browser box cannot be styled, shows the domain name, and some browsers let users suppress it.</div></div>
+      <div class="shots"><figure><div class="frame"><img src="img/u2.png" alt="Browser native confirm for delete rule"><svg viewBox="0 0 1703 945" preserveAspectRatio="none"><ellipse cx="912" cy="155" rx="236" ry="78"/></svg></div><figcaption><b>Circled:</b> tester's screenshot: the browser's own "dev.liveaccess.ai says" box with OK / Cancel, instead of the app's dialog.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-011">
+    <header><span class="id">BC-RC-011</span><h2>The same rule name can be saved twice, with no warning</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Steps</dt><dd><ol><li>New Rule → name "QA RC DUP 875616", Route template Via Workshop → Save.</li><li>Repeat with the exact same name.</li></ol></dd>
+        <dt>Expected</dt><dd>The second save is refused, or at least warns "A rule with this name already exists". Locations and Route Durations already refuse duplicates, even ones that differ only by letter case (RC-22, RC-40).</dd>
+        <dt>Actual</dt><dd>Both saves succeed with "Rule created" and no warning; two rows "QA RC DUP 875616" appear (automation check, 09 Dec 2026; both deleted afterwards). Case-only duplicates are accepted too: "Test1" and "test1" are both active, with different outcomes. Because the first matching active rule wins, same-named rules are easy to mix up.</dd>
+      </dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/dup.png" alt="Two rules with the same name"><svg viewBox="0 0 1280 800" preserveAspectRatio="none"><ellipse cx="428" cy="592" rx="64" ry="16"/><ellipse cx="428" cy="631" rx="64" ry="16"/></svg></div><figcaption><b>Circled:</b> two rules saved with the exact same name, no warning.</figcaption></figure><figure><div class="frame"><img src="img/u3.png" alt="Test1 and test1"><svg viewBox="0 0 1870 810" preserveAspectRatio="none"><ellipse cx="389" cy="471" rx="34" ry="16"/><ellipse cx="387" cy="534" rx="34" ry="16"/></svg></div><figcaption><b>Circled:</b> tester's screenshot: "Test1" and "test1" saved as separate rules.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-toast">
+    <header><span class="id">Checked</span><h2>No toast when adding a new rule: not reproduced</h2><span class="st">Needs steps</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Rules → New Rule.</li><li>Enter a name and one outcome, click Save.</li><li>Watch the top-right corner.</li></ol></dd>
+        <dt>Reported</dt><dd>No toast message while adding new rules.</dd>
+        <dt>Checked</dt><dd>On dev, 09 Dec 2026, with own rules created and deleted by automation: Save on New Rule shows "Rule created", Save on Edit Rule shows "Rule updated", and Delete shows "Rule deleted". The toggle shows "Rule activated" (seen in the tester's screenshot).</dd>
+        <dt>Open</dt><dd>Please share the exact steps if it happens again: which dialog, which fields, and whether the save failed (the bottom error banner) or the toast closed before it was seen.</dd>
+      </dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/toast.png" alt="Rule created toast"><svg viewBox="0 0 1280 800" preserveAspectRatio="none"><ellipse cx="1166" cy="42" rx="100" ry="26"/></svg></div><figcaption><b>Circled:</b> "Rule created" toast after saving a new rule.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-006">
+    <header><span class="id">BC-RC-006</span><h2>Ship From is free text; any value, any case, is accepted</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Steps</dt><dd>New Rule → Ship From → type <code>denmark</code> (or any text, e.g. a country that does not exist) → Save.</dd>
+        <dt>Expected</dt><dd>A country dropdown, the same list as Plant Owner sites, so the value always matches a known country and the Route-Duration Table.</dd>
+        <dt>Actual</dt><dd>The field is a plain input with placeholder "Optional". "denmark" was saved in lower case. Rule "Test1" now shows "Ship From: denmark", and the PG view reports "Route duration: denmark (country unknown)".</dd>
+      </dl>
+      <div class="note">Same root cause as BC-PG-005 (free-text country on Plant Owner sites): country fields need one shared picker.</div></div>
+      <div class="shots"><figure><div class="frame"><img src="img/s5.png" alt="Ship From free text input"><svg viewBox="0 0 1561 798" preserveAspectRatio="none"><ellipse cx="540" cy="497" rx="186" ry="26"/></svg></div><figcaption><b>Circled:</b> Ship From is a free-text box, not a country list.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-004">
+    <header><span class="id">BC-RC-004</span><h2>Dropdown placeholder "— None —" instead of "Select …"</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Rules → New Rule: open the Route template and Fabrication location dropdowns.</li><li>Route Templates → New Template: open the leg Mode dropdown.</li></ol></dd>
+        <dt>Where</dt><dd>New Rule → Outcomes → Route template, Fabrication location.</dd>
+        <dt>Expected</dt><dd>The placeholder used elsewhere in the app: "Select Route Template", "Select Fabrication Location".</dd>
+        <dt>Actual</dt><dd>Both show "— None —", which is also offered as the first option.</dd>
+      </dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/s3.png" alt="None placeholder in dropdowns"><svg viewBox="0 0 1192 758" preserveAspectRatio="none"><ellipse cx="300" cy="376" rx="135" ry="22"/><ellipse cx="226" cy="408" rx="58" ry="15"/><ellipse cx="598" cy="376" rx="70" ry="22"/></svg></div><figcaption><b>Circled:</b> "— None —" as placeholder and as an option in both outcome dropdowns.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-007">
+    <header><span class="id">BC-RC-007</span><h2>Label casing mixed; entered values not shown in upper case like other modules</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Open Route Configurator and compare headers, field labels and buttons across the four tabs and dialogs.</li><li>Save a rule with Ship From "denmark" and a location with a lower-case name; check how the values display.</li></ol></dd>
+        <dt>Expected</dt><dd>Field labels in the same upper-case style as the section labels and as the existing modules. Entered values (rule name, Ship From) shown in upper case, as in the existing functionality.</dd>
+        <dt>Actual</dt><dd>
+          <ul>
+            <li>Section labels are upper case: NAME, CONDITIONS (ALL MUST MATCH), OUTCOMES (AT LEAST ONE), NOTES.</li>
+            <li>Field labels in the same dialog are not, and they also differ from each other: "Route template", "Fabrication location", "Typical lead time (weeks)" (sentence case) next to "Ship From" (title case).</li>
+            <li>Values stay as typed: "Test 1", "denmark". The Rules table shows "Test1" and "Ship From: denmark".</li>
+          </ul></dd>
+      </dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/s6.png" alt="Mixed label casing and lower-case values"><svg viewBox="0 0 1119 651" preserveAspectRatio="none"><ellipse cx="195" cy="299" rx="52" ry="13"/><ellipse cx="578" cy="299" rx="64" ry="13"/><ellipse cx="182" cy="368" rx="40" ry="13"/><ellipse cx="594" cy="368" rx="80" ry="13"/><ellipse cx="194" cy="399" rx="50" ry="19"/><ellipse cx="183" cy="108" rx="40" ry="19"/></svg></div><figcaption><b>Circled:</b> mixed-case field labels, and values kept in lower / mixed case.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-008">
+    <header><span class="id">BC-RC-008</span><h2>Rules table has a "#" serial-number column not used elsewhere</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Route Configurator → Rules tab.</li><li>Look at the first table column.</li></ol></dd>
+        <dt>Expected</dt><dd>No S No / "#" column, as in the other list screens.</dd>
+        <dt>Actual</dt><dd>The first column "#" shows 1, 2, … with up / down arrows.</dd>
+      </dl>
+      <div class="note"><b>Question for the developer:</b> the up / down arrows in this column set the rule order, and the order decides which rule wins ("Rules are checked top to bottom; the first active rule whose conditions all match wins"). If the column is removed, the reorder control has to move somewhere, for example a drag handle or arrows in Actions.</div></div>
+      <div class="shots"><figure><div class="frame"><img src="img/s7.png" alt="Rules table with # column"><svg viewBox="0 0 1867 936" preserveAspectRatio="none"><ellipse cx="314" cy="540" rx="62" ry="62"/></svg></div><figcaption><b>Circled:</b> the "#" column with serial number and reorder arrows.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-012">
+    <header><span class="id">BC-RC-012</span><h2>Route Template Sort order accepts a negative number</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Steps</dt><dd>Route Configurator → Route Templates → New Template (or edit a custom one). Enter -23 in SORT ORDER, add leg Supplier → Project Site, Save.</dd>
+        <dt>Expected</dt><dd>Sort order accepts 0 or positive whole numbers only; a negative value shows an inline error under the field.</dd>
+        <dt>Actual</dt><dd>Saved with no message. Confirmed on our own template QA_RC_NEG: the API stores <code>sortOrder: -23</code>. Test template deleted afterwards.</dd>
+      </dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/negsort.png" alt="Edit Route Template with sort order -23"><svg viewBox="0 0 1792 831" preserveAspectRatio="none"><ellipse cx="1240" cy="320" rx="80" ry="50"/></svg></div><figcaption><b>Circled:</b> SORT ORDER holds -23 and Save is allowed.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-013">
+    <header><span class="id">BC-RC-013</span><h2>Templates info line doesn't say custom templates can be deleted</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Steps</dt><dd>Create a custom template ("test new temp"), then delete it from the Route Templates list.</dd>
+        <dt>Expected</dt><dd>The info line covers both types, for example: "Standard (System) templates can be edited or deactivated but not deleted, and their code is fixed. Custom templates can be edited, deactivated or deleted."</dd>
+        <dt>Actual</dt><dd>The template is deleted ("Route template deleted" toast), but the info line only talks about System templates, so nothing on screen says custom templates can be deleted. The delete prompt is also the browser's own confirm box ("Delete the route template "…"? This can't be undone."), the same problem as <a href="#rc-010">BC-RC-010</a>.</dd>
+      </dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/tpllabel.png" alt="Route Templates list after deleting a custom template"><svg viewBox="0 0 1865 780" preserveAspectRatio="none"><ellipse cx="500" cy="244" rx="320" ry="26"/><ellipse cx="1700" cy="85" rx="130" ry="40"/></svg></div><figcaption><b>Circled:</b> the info line mentions only System templates, while the toast confirms a custom template was deleted.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-014">
+    <header><span class="id">BC-RC-014</span><h2>New-record defaults differ between tabs (Active, Sort order)</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Rules → New Rule: note the Active tick and order field.</li><li>Route Templates → New Template: note Active and SORT ORDER.</li><li>Locations → New Location and Route Durations → New Duration: note Active.</li></ol></dd><dt>Expected</dt><dd>The same default in every tab: a new record starts either Active or inactive everywhere, and number fields start empty or follow one rule.</dd><dt>Actual</dt><dd>Verified by script: New Rule starts <b>inactive</b> with no order field; New Route Template starts <b>Active</b> with SORT ORDER pre-filled <b>50</b>; New Location and New Route Duration also start Active.</dd></dl><div class="note"><b>Question for the developer:</b> which default is intended? A new rule is inactive on purpose (so it can't take effect half-configured); if so, templates may need the same.</div></div>
+      <div class="shots"><figure><div class="frame"><img src="img/v6.png" alt="Template defaults"><svg viewBox="0 0 1255 732" preserveAspectRatio="none"><ellipse cx="790" cy="212" rx="112" ry="30"/><ellipse cx="70" cy="360" rx="52" ry="24"/></svg></div><figcaption><b>Circled:</b> New Route Template opens with Active ticked and Sort order 50; New Rule opens with Active unticked.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-015">
+    <header><span class="id">BC-RC-015</span><h2>Country fields use the browser's own suggestion list, not the app dropdown</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Locations → New Location → click COUNTRY.</li><li>Route Durations → New Duration → click ORIGIN COUNTRY.</li><li>Type a country not in the list (e.g. "QAZLAND") and Save.</li></ol></dd><dt>Where</dt><dd>New / Edit Location → COUNTRY; New Route Duration → ORIGIN / DESTINATION COUNTRY.</dd><dt>Expected</dt><dd>The same dropdown component as TYPE and the rest of the app, with a fixed country list.</dd><dt>Actual</dt><dd>A text box with a browser datalist (black native popup, 10 countries in upper case). Any text is still accepted: the script saved a duration with country "QAZLAND…" (deleted afterwards). Related to free-text Ship From, BC-RC-006.</dd></dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/v8.png" alt="Country datalist"><svg viewBox="0 0 1082 738" preserveAspectRatio="none"><ellipse cx="725" cy="458" rx="98" ry="198"/></svg></div><figcaption><b>Circled:</b> the dark browser popup under COUNTRY, unlike the app's other dropdowns.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-016">
+    <header><span class="id">BC-RC-016</span><h2>Ticking "Default" on a location silently removes the existing default</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd>Locations → New/Edit Location of type Workshop → tick "Default Workshop" → Save.</dd><dt>Expected</dt><dd>A warning such as "TPS Workshop is the current default Workshop. Replace it?" before the change.</dd><dt>Actual</dt><dd>Tester's run: saved at once; the previous default lost its Default badge with no message. The only hint is the static helper text "(one default per type)". Templates whose leg names only the type now route to the new location.</dd></dl><div class="note">Not re-run by script: every type already has a default (Denmark Consolidation, TPS Workshop, "TPS other Locations"), so a test save would change a record the script did not create. Status taken from the tester's screenshots.</div></div>
+      <div class="shots"><figure><div class="frame"><img src="img/v9.png" alt="Default workshop tick"><svg viewBox="0 0 1309 781" preserveAspectRatio="none"><ellipse cx="458" cy="469" rx="88" ry="24"/></svg></div><figcaption><b>Circled:</b> ticking Default Workshop on "test location" replaces the current default without asking.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-017">
+    <header><span class="id">BC-RC-017</span><h2>Route Duration accepts 0.4 weeks</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Route Durations → New Duration.</li><li>Origin CHINA, Destination CHINA, Mode Sea, DURATION (WEEKS) 0.4.</li><li>Save and read the DURATION (WK) column.</li></ol></dd><dt>Expected</dt><dd>A duration rule agreed with the business, e.g. whole weeks or steps of 0.5 (the field itself has step 0.5).</dd><dt>Actual</dt><dd>Verified by script: 0.4 saved and stored as 0.4. Zero and negative values are refused (RC-34/35).</dd></dl><div class="note"><b>Question for the product owner:</b> are part-week durations allowed? If yes, what precision?</div></div>
+      <div class="shots"><figure><div class="frame"><img src="img/v12.png" alt="0.4 weeks"><svg viewBox="0 0 1889 672" preserveAspectRatio="none"><ellipse cx="1000" cy="244" rx="62" ry="28"/></svg></div><figcaption><b>Circled:</b> DURATION (WK) shows 0.4.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-018">
+    <header><span class="id">BC-RC-018</span><h2>Origin and destination country can be the same (e.g. CHINA → CHINA by Sea)</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Route Durations → New Duration.</li><li>Enter the same country in ORIGIN and DESTINATION, mode Sea, duration 2.</li><li>Save.</li></ol></dd><dt>Expected</dt><dd>Either refused, or allowed on purpose for domestic legs, with Sea checked against it.</dd><dt>Actual</dt><dd>Verified by script: same origin and destination with mode Sea saved without a warning (own test row, deleted).</dd></dl><div class="note"><b>Question for the product owner:</b> are domestic routes valid? If yes, Sea may still be wrong for most of them.</div></div>
+      <div class="shots"><figure><div class="frame"><img src="img/v13.png" alt="Same country"><svg viewBox="0 0 1746 566" preserveAspectRatio="none"><ellipse cx="130" cy="245" rx="60" ry="22"/><ellipse cx="392" cy="245" rx="60" ry="22"/><ellipse cx="725" cy="245" rx="40" ry="22"/></svg></div><figcaption><b>Circled:</b> origin CHINA, destination CHINA, mode Sea.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-019">
+    <header><span class="id">BC-RC-019</span><h2>Route Template: validation shown as a banner, not inline</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Route Templates → New Template.</li><li>Leave CODE and NAME empty, click Save.</li></ol></dd><dt>Expected</dt><dd>Red border and message under CODE and under NAME, as in other modules.</dd><dt>Actual</dt><dd>"Code and name are required." in a pink banner above Cancel / Save; no field marked (verified by script, 09 Dec 2026).</dd></dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/v5.png" alt="Template banner"><svg viewBox="0 0 1292 776" preserveAspectRatio="none"><ellipse cx="635" cy="549" rx="440" ry="22"/><ellipse cx="520" cy="199" rx="330" ry="26"/></svg></div><figcaption><b>Circled:</b> banner at the bottom; empty CODE and NAME have no red border.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-020">
+    <header><span class="id">BC-RC-020</span><h2>Route Template: leg Mode dropdown shows only an abstract "—" symbol</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Route Templates → New Template.</li><li>Look at Leg 1 → Mode.</li></ol></dd><dt>Expected</dt><dd>A readable placeholder such as "Select mode", consistent with other dropdowns.</dd><dt>Actual</dt><dd>The empty value is "—" (options: — / Sea / Air / Road / Rail / Courier / Multimodal). Related to "— None —" in BC-RC-004.</dd></dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/v5.png" alt="Mode dash"><svg viewBox="0 0 1292 776" preserveAspectRatio="none"><ellipse cx="950" cy="440" rx="72" ry="26"/></svg></div><figcaption><b>Circled:</b> Mode shows only "—".</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-021">
+    <header><span class="id">BC-RC-021</span><h2>Location: validation shown as a banner, not inline</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Locations → New Location, leave NAME empty, Save.</li><li>Edit a default location, untick Active, Save.</li></ol></dd><dt>Expected</dt><dd>Message under NAME; for the default rule, a message next to the Default / Active checkboxes.</dd><dt>Actual</dt><dd>"Name is required." and "An inactive location can't be the default." both appear as a pink banner (verified by script).</dd></dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/v7.png" alt="Location banner"><svg viewBox="0 0 1919 902" preserveAspectRatio="none"><ellipse cx="960" cy="668" rx="250" ry="24"/><ellipse cx="960" cy="334" rx="250" ry="24"/></svg></div><figcaption><b>Circled:</b> "Name is required." in a banner, not under NAME.</figcaption></figure><figure><div class="frame"><img src="img/v10.png" alt="Inactive default banner"><svg viewBox="0 0 1177 767" preserveAspectRatio="none"><ellipse cx="597" cy="550" rx="245" ry="22"/></svg></div><figcaption><b>Circled:</b> "An inactive location can't be the default." also as a banner.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-022">
+    <header><span class="id">BC-RC-022</span><h2>Route Duration: validation shown as a banner, not inline</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Route Durations → New Duration.</li><li>Leave all fields empty, click Save.</li></ol></dd><dt>Expected</dt><dd>A message under each empty required field.</dd><dt>Actual</dt><dd>One combined banner: "Origin country, destination country and duration are required." No field marked (verified by script).</dd></dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/v11.png" alt="Duration banner"><svg viewBox="0 0 1234 846" preserveAspectRatio="none"><ellipse cx="669" cy="645" rx="245" ry="24"/></svg></div><figcaption><b>Circled:</b> one combined banner for three fields.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="rc-023">
+    <header><span class="id">BC-RC-023</span><h2>Delete duration uses the browser's own confirm box</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl><dt>Steps</dt><dd><ol><li>Route Durations → bin icon on a row.</li></ol></dd><dt>Expected</dt><dd>The app's own confirmation dialog, as in other modules.</dd><dt>Actual</dt><dd>Browser box "dev.liveaccess.ai says: Delete the duration CHINA → CHINA (Sea)? This can't be undone." (verified by script on an own row). Same problem as BC-RC-010 for rules and templates.</dd></dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/v14.png" alt="Native confirm duration"><svg viewBox="0 0 1878 728" preserveAspectRatio="none"><ellipse cx="960" cy="120" rx="235" ry="82"/></svg></div><figcaption><b>Circled:</b> the browser's own confirm box.</figcaption></figure></div>
+    </div>
+  </article>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  Earlier automated pass (BC-RC-001, 09 Dec 2026): 67/67 functional checks and 4/4 role checks passed. Those checks covered validation rules and saving, not visual or label consistency. They also accepted the native delete box without flagging it, and tested case-only duplicate names for Locations and Durations but not Rules; both gaps are now covered by BC-RC-010 and BC-RC-011. Spec: <code>tests/route_configurator_module/route-configurator.spec.ts</code>.
+</div></footer>
+
+<script>{const label=()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};label();}</script>
+</body>
+</html>

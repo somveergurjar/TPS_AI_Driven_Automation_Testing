@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Milestones issues</title>
+<meta name="claude:search" content="A QA issue register for the Project Milestones tab of a project equipment web app. Lists rules from the client requirement that only partly work or are not built, plus extra speed and usability findings, each with severity, steps, expected and actual results, the requirement quote and an annotated screenshot with a red circle. Reads like a defect report for developers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a QA defect register for developers and the product owner
+   IDEA an audit report: finding first, tally, then one card per issue with its requirement quote and screenshot
+   PICTURE doc-coverage tally on a yellow slab + annotated screenshots per issue
+   COLOUR white, ink #101418, warm yellow #ffd84a for the key figure, red #e0262b for circles
+   TYPE Manrope 800 + Manrope
+   LAYOUT finding and tally side by side on a laptop, stacked on a phone; each card text beside its screenshot */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#4d5761,#a7b0ba);--line:light-dark(#dde2e7,#2a323b);--panel:light-dark(#f5f7f9,#171d24);--y:#ffd84a;--red:#e0262b;--amb:light-dark(#9a5b00,#ffb547);--blue:light-dark(#1d4ed8,#8fb3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800}
+p{margin:0 0 10px;max-width:72ch}
+.meta{color:var(--mute);font-size:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lead{font-size:18px}
+.slab{background:var(--y);color:#101418;padding:22px 24px;border-radius:4px}
+.big{font-size:clamp(56px,8vw,84px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.rows{margin-top:14px;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.2em;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.bar{height:16px;background:rgba(16,20,24,.12);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:#101418}
+.bar i.h{background:var(--red)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.nav{border-block:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
+.nav .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;padding-block:10px}
+.nav a{color:var(--ink);text-decoration:none;white-space:nowrap}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td a{color:var(--blue);font-weight:700;text-decoration:none;white-space:nowrap}
+.sev{display:inline-block;padding:1px 8px;border-radius:3px;font-size:13px;font-weight:700;white-space:nowrap}
+.High{background:var(--red);color:#fff}.Medium{background:var(--y);color:#101418}.Low{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.st{font-size:13px;font-weight:700;white-space:nowrap}
+.card{border-top:3px solid var(--ink);padding-top:18px;margin-top:40px}
+.card header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:8px}
+.id{font-weight:800;font-size:15px;color:var(--mute);white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,36px);align-items:start}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 14px;margin:0}
+dt{font-weight:700;color:var(--mute);font-size:14px;padding-top:2px}
+dd{margin:0}
+ol,ul{margin:0;padding-left:20px}
+li{margin-bottom:3px}
+code{overflow-wrap:anywhere;font-size:.92em}
+.doc{margin-top:14px;border-left:4px solid var(--red);background:var(--panel);padding:12px 16px;border-radius:2px}
+.doc h3{margin:0 0 6px;font-size:15px;font-weight:800}
+.doc blockquote{margin:6px 0 8px;font-style:italic}
+.doc p{margin:0;font-size:15px}
+.shots{display:grid;gap:16px}
+figure{margin:0}
+.frame{position:relative;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#fff}
+.frame img{display:block;width:100%;height:auto}
+.frame svg{position:absolute;inset:0;width:100%;height:100%}
+.frame ellipse{fill:none;stroke:var(--red);stroke-width:5}
+figcaption{font-size:14px;margin-top:6px;color:var(--mute)}
+figcaption b{color:var(--red)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px;font-weight:700}dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.grp{margin-top:48px;font-size:28px;font-weight:800;border-bottom:1px solid var(--line);padding-bottom:6px}
+.perf{display:grid;gap:10px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.perf .row{grid-template-columns:11em minmax(0,1fr) 4.5em;color:var(--ink)}
+.perf .bar{background:light-dark(rgba(16,20,24,.08),rgba(255,255,255,.1))}
+.perf .bar i{background:var(--ink)}
+.lim{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.perf .row{grid-template-columns:minmax(0,1fr) 4.5em}.perf .row .bar{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap top">
+<div>
+<h1>Project Milestones: 4 rules partly work, 3 are not built</h1>
+<p class="lead">The Milestones tab was tested against the client doc (section 3, Project Milestones, plus answers Q3 to Q11). Of the 38 rules in the doc, 31 work. The 7 below do not fully work. Two extra findings (speed and small usability gaps) are added at the end.</p>
+<p class="meta">Staging, Chrome, 11 Dec 2026. Projects 2609-01, 2607-04 and 2612-01. Each screenshot has a red circle on the faulty spot.</p>
+</div>
+<div class="slab">
+<div class="big">31 / 38</div>
+<div style="font-weight:700">doc rules working</div>
+<div class="rows">
+<div class="row"><span>Working</span><span class="bar"><i style="width:82%"></i></span><b>31</b></div>
+<div class="row"><span>Partly working</span><span class="bar"><i class="h" style="width:10.5%"></i></span><b>4</b></div>
+<div class="row"><span>Not built</span><span class="bar"><i class="h" style="width:8%"></i></span><b>3</b></div>
+</div>
+</div>
+</div></section>
+
+<nav class="nav"><div class="wrap scroll">
+<a href="#bc-pg-040">BC-PG-040 Engineer edit</a><a href="#bc-pg-042">BC-PG-042 Formula</a><a href="#bc-pg-011">BC-PG-011 Site tick</a><a href="#q10">Q10 Review prompt</a><a href="#bc-pg-017">BC-PG-017 Affected count</a><a href="#notify">PE/PD notification</a><a href="#create">Milestones at creation</a><a href="#bc-pg-041">BC-PG-041 Speed</a><a href="#bc-pg-043">BC-PG-043 Usability</a>
+</div></nav>
+
+<section class="band"><div class="wrap">
+<h2>All findings</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Card</th><th>Problem</th><th>Doc status</th><th>Severity</th></tr></thead>
+<tbody>
+<tr><td><a href="#bc-pg-040">BC-PG-040</a></td><td>Engineer not assigned to the project can edit and save its milestones (API 200)</td><td>Partly working</td><td><span class="sev High">High</span></td></tr>
+<tr><td><a href="#bc-pg-042">BC-PG-042</a></td><td>"How it is calculated" text keeps old weeks after an input change</td><td>Partly working</td><td><span class="sev Low">Low</span></td></tr>
+<tr><td><a href="#bc-pg-011">BC-PG-011</a></td><td>Site confirmation tick lost; move to In Execution blocked although badge says Confirmed</td><td>Partly working</td><td><span class="sev High">High</span></td></tr>
+<tr><td><a href="#q10">Q10</a></td><td>In Execution project with unconfirmed milestones opens with no review prompt</td><td>Partly working</td><td><span class="sev Medium">Medium</span></td></tr>
+<tr><td><a href="#bc-pg-017">BC-PG-017</a></td><td>Milestone history does not keep the number of affected equipment</td><td>Not built</td><td><span class="sev Medium">Medium</span></td></tr>
+<tr><td><a href="#notify">New</a></td><td>No notification to Project Engineer / Project Director after a milestone change</td><td>Not built</td><td><span class="sev High">High</span></td></tr>
+<tr><td><a href="#create">New</a></td><td>Milestones cannot be entered while creating a project</td><td>Not built</td><td><span class="sev Medium">Medium</span></td></tr>
+<tr><td><a href="#bc-pg-041">BC-PG-041</a></td><td>Preview takes about 21 s each when 20 users run it at once</td><td>Extra</td><td><span class="sev Medium">Medium</span></td></tr>
+<tr><td><a href="#bc-pg-043">BC-PG-043</a></td><td>No unsaved-changes warning, Escape does not close, no save toast</td><td>Extra</td><td><span class="sev Low">Low</span></td></tr>
+</tbody></table></div>
+
+<h2 class="grp">Partly working</h2>
+
+<article class="card" id="bc-pg-040"><header><span class="id">BC-PG-040</span><h2>Engineer not assigned to a project can edit and save its milestones</h2><span class="sev High">High</span><span class="st">Open</span></header>
+<div class="cols"><div><dl>
+<dt>Where</dt><dd>Projects → 2607-04 (the Engineer is not assigned) → Milestones; <code>PUT /api/projects/24/milestones</code></dd>
+<dt>Steps</dt><dd><ol><li>Log in as the Engineer.</li><li>Open 2607-04 → Milestones.</li><li>Type values and Save, or send the PUT with the Engineer's token.</li></ol></dd>
+<dt>Expected</dt><dd>View only, like PO Packages on the same project: inputs disabled, no Save, Confirm or Override; API 403.</dd>
+<dt>Actual</dt><dd>UI: every input enabled, override pencils and Save / Confirm shown. API: PUT returns <b>200</b> and the record is stored. A bad body gets a 400 first, so the access check runs after validation.</dd>
+<dt>Working</dt><dd>Assigned Engineer can edit 2609-01. Client Admin, Workshop and Plant Owner get 403 and see no tab. No token or a forged token gets 401.</dd>
+<dt>Re-run</dt><dd><code>milestones-requirements.spec.ts -g "MSR B|MSR D"</code></dd>
+</dl>
+<div class="doc"><h3>Why it is a bug (per the doc)</h3><blockquote>"System-calculated values … remain editable by an authorised user."</blockquote><p>A non-assigned Engineer is not authorised on that project (guide 2.7), so they must not be able to change its dates.</p></div></div>
+<div class="shots"><figure><div class="frame"><img src="img/iss_040.png" alt="Milestones tab of 2607-04 seen by a non-assigned Engineer, fully editable" loading="lazy"><svg viewBox="0 0 1280 900" preserveAspectRatio="none"><ellipse cx="760" cy="272" rx="500" ry="30"/><ellipse cx="1209" cy="430" rx="30" ry="75"/><ellipse cx="1121" cy="748" rx="140" ry="28"/></svg></div><figcaption><b>Circled:</b> enabled inputs, override pencils and Save / Confirm on a project this Engineer is not assigned to.</figcaption></figure></div></div></article>
+
+<article class="card" id="bc-pg-042"><header><span class="id">BC-PG-042</span><h2>"How it is calculated" keeps the old weeks after an input change</h2><span class="sev Low">Low</span><span class="st">Open</span></header>
+<div class="cols"><div><dl>
+<dt>Where</dt><dd>2609-01 → Milestones → Workshop-to-Site duration</dd>
+<dt>Steps</dt><dd><ol><li>Change Workshop-to-Site from 6 to 7 weeks.</li><li>Do not save. Look at the Workshop Ship-Out row.</li></ol></dd>
+<dt>Expected</dt><dd>Date and formula change together: "Client DAP − 7 wk Workshop-to-Site duration".</dd>
+<dt>Actual</dt><dd>The date updates in about 0.2 s (12 May 27 = DAP 30 Jun 27 − 7 wk), but the formula still says "− 6 wk" 1.5 s later. It changes only after Save. The preview API already returns the "− 7 wk" text, so the UI shows the saved formula instead.</dd>
+<dt>Re-run</dt><dd><code>milestones-requirements.spec.ts -g "MSR C"</code></dd>
+</dl>
+<div class="doc"><h3>Why it is a bug (per the doc)</h3><blockquote>"Display the assumption or formula used" … "Recalculate when a dependent milestone changes."</blockquote><p>The date and the formula next to it disagree, so the user cannot trust either one.</p></div></div>
+<div class="shots"><figure><div class="frame"><img src="img/iss_042.png" alt="Workshop-to-Site set to 7, formula still says 6 weeks" loading="lazy"><svg viewBox="0 0 1280 900" preserveAspectRatio="none"><ellipse cx="637" cy="271" rx="130" ry="24"/><ellipse cx="598" cy="385" rx="50" ry="26"/><ellipse cx="942" cy="385" rx="150" ry="24"/></svg></div><figcaption><b>Circled:</b> input changed to 7 weeks, date recalculated, formula still "− 6 wk".</figcaption></figure></div></div></article>
+
+<article class="card" id="bc-pg-011"><header><span class="id">BC-PG-011</span><h2>Site confirmation tick is lost, so the move to In Execution is blocked</h2><span class="sev High">High</span><span class="st">Not fixed</span></header>
+<div class="cols"><div><dl>
+<dt>Where</dt><dd>2612-01 → Edit Project → Project Site Location / Stage</dd>
+<dt>Steps</dt><dd><ol><li>Confirm the site and save.</li><li>Set the stage to In Execution, then cancel the milestone review.</li><li>Open Edit Project again and save In Execution.</li></ol></dd>
+<dt>Expected</dt><dd>The site stays confirmed and the milestone review opens.</dd>
+<dt>Actual</dt><dd>The badge says "Confirmed by SG_USER_ADMIN G on 11 Dec 26", but the confirm box is unticked and save fails with "Confirm the Project Site Location before moving the project to In Execution." Re-ticking the box lets it go on.</dd>
+<dt>Working</dt><dd>Draft → Quotation → Won needs no review. A direct API move to In Execution without confirmed milestones is refused (400). The review dialog is mandatory and Confirm is disabled while DAP is empty.</dd>
+<dt>Re-run</dt><dd><code>milestones-requirements.spec.ts -g "MSR E"</code></dd>
+</dl>
+<div class="doc"><h3>Why it is a bug (per the doc)</h3><blockquote>"The project must not enter In Execution until the required milestones have been completed and the assumptions confirmed."</blockquote><p>The site is already confirmed, yet the user is asked to confirm it again before the milestone review can even start.</p></div></div>
+<div class="shots"><figure><div class="frame"><img src="img/msr_site_confirm_lost.png" alt="Edit Project with Confirmed badge and site confirmation error" loading="lazy"><svg viewBox="0 0 1280 720" preserveAspectRatio="none"><ellipse cx="665" cy="205" rx="150" ry="20"/><ellipse cx="760" cy="287" rx="470" ry="30"/></svg></div><figcaption><b>Circled:</b> "Confirmed" badge and, below it, the error asking to confirm the site again.</figcaption></figure></div></div></article>
+
+<article class="card" id="q10"><header><span class="id">Q10</span><h2>In Execution project with unconfirmed milestones opens with no review prompt</h2><span class="sev Medium">Medium</span><span class="st">Open</span></header>
+<div class="cols"><div><dl>
+<dt>Where</dt><dd>2609-01 (stage In Execution) → Milestones</dd>
+<dt>Steps</dt><dd><ol><li>Open a project that is already In Execution but whose milestones are not confirmed.</li><li>Open the Milestones tab.</li></ol></dd>
+<dt>Expected</dt><dd>The user is prompted to review and confirm the milestones.</dd>
+<dt>Actual</dt><dd>No dialog or banner. The tab only shows a small "Not confirmed" label. API: stage In Execution, <code>isConfirmed: false</code>. The prompt appears only when the stage is changed to In Execution, not for projects already in that stage.</dd>
+<dt>Re-run</dt><dd><code>milestones-requirements.spec.ts -g "MSR E"</code></dd>
+</dl>
+<div class="doc"><h3>Why it is a bug (per the doc)</h3><blockquote>Q10: "When a project is open/changed to In Execution, the user must review and complete the required milestones."</blockquote><p>The "open" case is missing: older projects already In Execution are never asked to complete their milestones.</p></div></div>
+<div class="shots"><figure><div class="frame"><img src="img/iss_q10_tab.png" alt="Milestones tab of an In Execution project showing Not confirmed with no prompt" loading="lazy"><svg viewBox="0 0 1280 900" preserveAspectRatio="none"><ellipse cx="1104" cy="193" rx="60" ry="22"/></svg></div><figcaption><b>Circled:</b> "Not confirmed" on an In Execution project; no review prompt is shown.</figcaption></figure></div></div></article>
+
+<h2 class="grp">Not built</h2>
+
+<article class="card" id="bc-pg-017"><header><span class="id">BC-PG-017</span><h2>Milestone history does not record the number of affected equipment</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+<div class="cols"><div><dl>
+<dt>Where</dt><dd>Milestones → History; <code>GET /api/projects/43/milestones/history</code></dd>
+<dt>Steps</dt><dd><ol><li>Change a milestone and save with a reason.</li><li>Open History.</li></ol></dd>
+<dt>Expected</dt><dd>Each entry shows how many equipment items the change affected.</dd>
+<dt>Actual</dt><dd>Columns are When, User, Milestone, Previous, New, Reason. The API has no count field. The review before save does show "Equipment affected", so the number is known but not stored.</dd>
+<dt>Re-run</dt><dd><code>milestones-requirements.spec.ts -g "MSR A"</code> (A19)</dd>
+</dl>
+<div class="doc"><h3>Why it is a bug (per the doc)</h3><blockquote>"The audit history should record: … Number of affected equipment items."</blockquote></div></div>
+<div class="shots"><figure><div class="frame"><img src="img/iss_017.png" alt="Milestone History dialog without an affected-equipment column" loading="lazy"><svg viewBox="0 0 1280 900" preserveAspectRatio="none"><ellipse cx="1080" cy="141" rx="170" ry="24"/></svg></div><figcaption><b>Circled:</b> header ends at Reason; there is no affected-equipment column.</figcaption></figure></div></div></article>
+
+<article class="card" id="notify"><header><span class="id">New</span><h2>No notification to the Project Engineer or Project Director after a milestone change</h2><span class="sev High">High</span><span class="st">Not built</span></header>
+<div class="cols"><div><dl>
+<dt>Where</dt><dd>2612-01 → Milestones → Confirm; then the bell as the assigned Project Engineer</dd>
+<dt>Steps</dt><dd><ol><li>Move a milestone earlier so equipment becomes overdue or high priority, and confirm.</li><li>Open the bell as the Project Engineer (and Project Director).</li></ol></dd>
+<dt>Expected</dt><dd>A notification that the change made items overdue or high priority.</dd>
+<dt>Actual</dt><dd>The bell only has "assigned as Project Engineer on 2612-01" and Controlled Drawings reminders. No milestone notification is sent. Confirm with the client whether this is planned for a later phase.</dd>
+</dl>
+<div class="doc"><h3>Why it is a bug (per the doc)</h3><blockquote>"After confirmation, LiveAccess should notify the assigned Project Engineer and Project Director where a milestone change causes an item to become overdue or high priority."</blockquote></div></div>
+<div class="shots"><figure><div class="frame"><img src="img/iss_bell.png" alt="Notification panel without a milestone notification" loading="lazy"><svg viewBox="0 0 1280 900" preserveAspectRatio="none"><ellipse cx="1072" cy="271" rx="200" ry="230"/></svg></div><figcaption><b>Circled:</b> the notification list after a confirmed change; no milestone entry.</figcaption></figure></div></div></article>
+
+<article class="card" id="create"><header><span class="id">New</span><h2>Milestones cannot be entered while creating a project</h2><span class="sev Medium">Medium</span><span class="st">Not built</span></header>
+<div class="cols"><div><dl>
+<dt>Where</dt><dd>Projects → Create Project wizard</dd>
+<dt>Steps</dt><dd><ol><li>Start Create Project.</li><li>Look for a Milestones step or Client DAP field.</li></ol></dd>
+<dt>Expected</dt><dd>A step to enter Client DAP and durations, next to the site location step.</dd>
+<dt>Actual</dt><dd>The wizard has no milestone step. Milestones can only be added after the project exists, from its Milestones tab.</dd>
+</dl>
+<div class="doc"><h3>Why it is a bug (per the doc)</h3><blockquote>"The milestones may be entered during project creation and maintained throughout the project."</blockquote><p>"May" makes it optional for the user, but the option should exist (Q11). Confirm with the client.</p></div></div>
+<div class="shots"><figure><div class="frame"><img src="img/wizard_step1.png" alt="Create Project wizard first step with no milestone step" loading="lazy"><svg viewBox="0 0 1280 720" preserveAspectRatio="none"><ellipse cx="440" cy="125" rx="200" ry="40"/><ellipse cx="924" cy="440" rx="165" ry="16"/></svg></div><figcaption><b>Circled:</b> steps are Project Details, Externals, User Access only; the hint under Stage pushes milestones to later.</figcaption></figure></div></div></article>
+
+<h2 class="grp">Extra findings</h2>
+
+<article class="card" id="bc-pg-041"><header><span class="id">BC-PG-041</span><h2>Milestone preview takes about 21 s each when 20 users run it at once</h2><span class="sev Medium">Medium</span><span class="st">Open</span></header>
+<div class="cols"><div><dl>
+<dt>Where</dt><dd><code>POST /api/projects/43/milestones/preview</code> (runs on every input change and before Save)</dd>
+<dt>Expected</dt><dd>Up to 3 s per call with 20 users at once.</dd>
+<dt>Actual</dt><dd>One call: about 0.3 s. 20 at once: median 21.2 s, slowest 23.4 s. All 200, no errors. Each call recalculates all 506 equipment rows.</dd>
+<dt>Working</dt><dd>GET milestones 115 ms, history 123 ms, Save 110 ms.</dd>
+<dt>Re-run</dt><dd><code>milestones-requirements.spec.ts -g "MSR B|MSR C"</code></dd>
+</dl></div>
+<div class="shots"><figure><div class="perf">
+<div class="row"><span>1 call</span><span class="bar"><i style="width:1.2%"></i></span><b>0.3 s</b></div>
+<div class="row"><span>10 at once (total)</span><span class="bar"><i style="width:10.7%"></i></span><b>2.5 s</b></div>
+<div class="row"><span>Target per call</span><span class="bar"><i style="width:12.8%;background:var(--amb)"></i></span><b>3 s</b></div>
+<div class="row"><span>20 at once, median</span><span class="bar"><i class="h" style="width:90.6%"></i></span><b>21.2 s</b></div>
+<div class="row"><span>20 at once, slowest</span><span class="bar"><i class="h" style="width:100%"></i></span><b>23.4 s</b></div>
+<div class="lim">Measured on staging, 11 Dec 2026. Red bars are over the 3 s target.</div>
+</div><figcaption><b>Shown:</b> response time grows about 70 times under 20 parallel previews.</figcaption></figure></div></div></article>
+
+<article class="card" id="bc-pg-043"><header><span class="id">BC-PG-043</span><h2>Small usability gaps in the Milestones tab</h2><span class="sev Low">Low</span><span class="st">Open</span></header>
+<div class="cols"><div><dl>
+<dt>Where</dt><dd>2612-01 → Milestones</dd>
+<dt>Actual</dt><dd><ul><li>Change FAT from 3 to 4, open another tab and come back: the edit is gone, with no unsaved-changes warning.</li><li>Escape does not close the override editor or the History dialog; only X does.</li><li>Save stores the values but shows no success toast, unlike other modules.</li></ul></dd>
+<dt>Working</dt><dd>Every other control works as the doc says (32 of 32): both Not Applicable boxes, the 3 pencils, Apply / Cancel, reset icons, Save enable/disable, review dialog, History, back arrow.</dd>
+<dt>Re-run</dt><dd><code>milestones-requirements.spec.ts -g "MSR F"</code></dd>
+</dl></div>
+<div class="shots">
+<figure><div class="frame"><img src="img/iss_043.png" alt="FAT back to 3 after typing 4 and switching tab" loading="lazy"><svg viewBox="0 0 1280 900" preserveAspectRatio="none"><ellipse cx="883" cy="271" rx="130" ry="24"/><ellipse cx="837" cy="120" rx="75" ry="24"/></svg></div><figcaption><b>Circled:</b> FAT shows 3 again after typing 4 and returning to the Milestones tab.</figcaption></figure>
+<figure><div class="frame"><img src="img/iss_017.png" alt="History dialog close button" loading="lazy"><svg viewBox="0 0 1280 900" preserveAspectRatio="none"><ellipse cx="1211" cy="100" rx="22" ry="22"/></svg></div><figcaption><b>Circled:</b> X is the only way to close History; Escape does nothing.</figcaption></figure>
+</div></div></article>
+</div></section>
+
+<footer class="band"><div class="wrap">Source: milestones-requirements.spec.ts (blocks A to F) and milestones.spec.ts, staging, 11 Dec 2026. Bug cards in user-stories/bug-cards/purchase_guidance.md.</div></footer>
+</body>
+</html>

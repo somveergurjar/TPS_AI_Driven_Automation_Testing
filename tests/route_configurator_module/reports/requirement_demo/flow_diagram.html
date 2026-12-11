@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route Configurator flow</title>
+<meta name="claude:search" content="A one-page flow diagram explaining a Route Configurator module: what the Super Admin sets up, which existing modules feed item facts in, how the automatic route engine picks a winner by precedence and priority, and where the result shows up in equipment and purchase guidance. Includes a worked example and a what-changes table. Clean white admin style with blue accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, friendly explainer for client and team; TPS product look.
+   IDEA: a route map — the rule itself travels left to right like a shipment.
+   PICTURE: four-stage flow (Setup → Inputs → Engine → Results) with labelled hand-offs.
+   COLOUR and TYPE: TPS white, slate ink, primary blue #2563eb, TPS orange #f97316 for the engine; Inter.
+   LAYOUT: title, the big flow, then precedence ladder + worked example side by side, then change table. */
+:root{color-scheme:light dark;--bg:light-dark(#f8fafc,#0b1120);--card:light-dark(#fff,#111827);--ink:light-dark(#0f172a,#e5e7eb);--mut:light-dark(#64748b,#94a3b8);--line:light-dark(#e2e8f0,#1f2937);--soft:light-dark(#f1f5f9,#0f172a);--pri:#2563eb;--pri2:light-dark(#eff6ff,#172554);--priT:light-dark(#1d4ed8,#93c5fd);--org:#f97316;--org2:light-dark(#fff7ed,#2a1607);--orgT:light-dark(#c2410c,#fdba74);--grn2:light-dark(#f0fdf4,#052e16);--grnT:light-dark(#15803d,#86efac);--vio2:light-dark(#f5f3ff,#1e1b4b);--vioT:light-dark(#6d28d9,#c4b5fd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.logo{font-weight:800;font-size:20px}.logo span{color:var(--org)}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.08;margin:6px 0 8px;text-wrap:balance;letter-spacing:-.01em}
+.lead{max-width:70ch;color:var(--mut);margin:0 0 24px;font-size:16.5px}
+h2{font-size:20px;margin:0 0 4px}.h2s{color:var(--mut);font-size:14px;margin:0 0 14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,24px);margin-bottom:20px}
+
+/* main flow */
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 54px minmax(0,1.15fr) 54px minmax(0,1fr);align-items:stretch}
+.col{border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.c1{background:var(--pri2)}.c2{background:var(--vio2)}.c3{background:var(--org2);outline:2px solid var(--org);outline-offset:-2px}.c4{background:var(--grn2)}
+.tag{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;flex:none}
+.c1 .num{background:var(--pri)}.c2 .num{background:#7c3aed}.c3 .num{background:var(--org)}.c4 .num{background:#16a34a}
+.c1 .tag{color:var(--priT)}.c2 .tag{color:var(--vioT)}.c3 .tag{color:var(--orgT)}.c4 .tag{color:var(--grnT)}
+.who{font-size:13px;color:var(--mut);margin-top:-6px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:14px;line-height:1.4}
+.box b{display:block;font-size:14px}.box small{color:var(--mut);font-size:13px}
+.step{display:flex;gap:9px;align-items:flex-start}.step i{font-style:normal;font-weight:700;color:var(--orgT);flex:none}
+.down{text-align:center;color:var(--mut);font-size:13px;line-height:1}
+.link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut);font-size:12px;text-align:center;padding:0 2px}
+.link svg{width:44px;height:18px}
+@media(max-width:980px){.flow{grid-template-columns:minmax(0,1fr)}.link{flex-direction:row;padding:6px 0}.link svg{transform:rotate(90deg);width:30px}}
+
+/* ladder + example */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.ladder{display:flex;flex-direction:column;gap:6px;position:relative;padding-left:34px}
+.ladder::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:4px;border-radius:2px;background:linear-gradient(var(--pri),light-dark(#cbd5e1,#334155))}
+.rung{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:var(--card);font-size:14px}
+.rung .k{width:24px;height:24px;border-radius:50%;background:var(--pri2);color:var(--priT);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.rung .src{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
+.rung.u{border-style:dashed}
+.lbl{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--mut);margin:0 0 6px 34px}
+.rule-note{font-size:14px;margin-top:12px;background:var(--soft);border-radius:9px;padding:10px 12px}
+
+.item{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
+.match{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}
+.match td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.win{color:var(--grnT);font-weight:700;white-space:nowrap}.lose{color:var(--mut);white-space:nowrap}
+.route{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.stop{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;font-weight:700;font-size:13.5px}
+.skip{border:1px dashed var(--line);color:var(--mut);text-decoration:line-through;border-radius:8px;padding:7px 12px;font-size:13.5px}
+.arr{color:var(--pri);font-weight:700}
+.calc{display:grid;grid-template-columns:1fr auto;gap:2px 14px;font-size:14.5px;background:var(--soft);border-radius:10px;padding:12px 14px}
+.calc span:nth-child(even){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calc .t{border-top:1px solid var(--line);padding-top:6px;margin-top:4px;font-weight:700}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
+.small{font-size:13px;color:var(--mut);margin-top:8px}
+
+table.ch{width:100%;border-collapse:collapse;font-size:14.5px}
+.ch th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line)}
+.ch td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.rung .src{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">TPS <span>•—•</span></div></header>
+<h1>Route Configurator: set the rules once, every item gets its route and buy date</h1>
+<p class="lead">The Super Admin writes TPS's routing habits as rules. Item facts come in from Equipment and Projects. The system picks the winning rule for each item, and Purchase Guidance turns the result into what to buy and when.</p>
+
+<section class="panel" aria-labelledby="f1">
+<h2 id="f1">The flow, start to end</h2>
+<p class="h2s">Read left to right. Purple and orange happen automatically for every item, in every project.</p>
+<div class="flow">
+  <div class="col c1">
+    <div class="tag"><span class="num">1</span>Setup</div><div class="who">Super Admin · Master Data → Route Configurator · done once</div>
+    <div class="box"><b>Route Templates</b><small>Standard journeys, e.g. Supplier → Workshop → Site</small></div>
+    <div class="down">↓</div>
+    <div class="box"><b>Rules</b><small>IF conditions match THEN set outcomes. Each rule has a level and a priority.</small></div>
+    <div class="down">↓</div>
+    <div class="box"><b>Level + priority on each rule</b><small>Who wins when two sources set the same thing</small></div>
+  </div>
+  <div class="link"><svg viewBox="0 0 44 18" aria-hidden="true"><path d="M2 9h36" stroke="currentColor" stroke-width="2"/><path d="M34 3l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>active rules</div>
+  <div class="col c2">
+    <div class="tag"><span class="num">2</span>Item facts come in</div><div class="who">From modules that already exist</div>
+    <div class="box"><b>Equipment master</b><small>Manufacturer, supplier, item class, item family</small></div>
+    <div class="box"><b>Project → Systems / P&amp;ID</b><small>System type, e.g. Hot Water System</small></div>
+    <div class="box"><b>Project → Skid/Module</b><small>Skid assignment + skid fabrication override</small></div>
+    <div class="box"><b>Project details</b><small>Project location, FAT, project default</small></div>
+    <div class="box"><b>Equipment item</b><small>Manual route override (always wins)</small></div>
+  </div>
+  <div class="link"><svg viewBox="0 0 44 18" aria-hidden="true"><path d="M2 9h36" stroke="currentColor" stroke-width="2"/><path d="M34 3l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>item added or changed</div>
+  <div class="col c3">
+    <div class="tag"><span class="num">3</span>Route engine decides</div><div class="who">Automatic · runs per item</div>
+    <div class="box step"><i>a</i><span>Find every active rule whose conditions <b style="display:inline">all</b> match the item</span></div>
+    <div class="box step"><i>b</i><span>Decide the fabrication location first, because some rules depend on it</span></div>
+    <div class="box step"><i>c</i><span>Decide each outcome separately: higher precedence level wins; on the same level, priority 1 beats 2</span></div>
+    <div class="box step"><i>d</i><span>Nothing matched? Leave it empty for the user to enter</span></div>
+    <div class="box step"><i>e</i><span>Save the result on the item with its route source</span></div>
+  </div>
+  <div class="link"><svg viewBox="0 0 44 18" aria-hidden="true"><path d="M2 9h36" stroke="currentColor" stroke-width="2"/><path d="M34 3l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>route + timings</div>
+  <div class="col c4">
+    <div class="tag"><span class="num">4</span>Result is used</div><div class="who">Inside each project</div>
+    <div class="box"><b>Overall Equipment</b><small>Fabrication location, Ship From → Ship To, route source</small></div>
+    <div class="down">↓</div>
+    <div class="box"><b>Purchase Guidance</b><small>Required date, Latest PO date, lead time, Buy Now / Next / Later / Overdue</small></div>
+    <div class="down">↓</div>
+    <div class="box"><b>PO Packages + Milestones</b><small>What to order together, workshop and site delivery dates</small></div>
+    <div class="down">↓</div>
+    <div class="box"><b>Procurement team buys</b><small>"What should I purchase next?"</small></div>
+  </div>
+</div>
+</section>
+
+<div class="two">
+<section class="panel" aria-labelledby="f2">
+  <h2 id="f2">Who wins a clash</h2>
+  <p class="h2s">Each outcome looks down this list and takes the first source that has a value.</p>
+  <div class="lbl"><span>Strongest</span></div>
+  <div class="ladder">
+    <div class="rung u"><span class="k">1</span>Equipment manual override<span class="src">user, on the item</span></div>
+    <div class="rung"><span class="k">2</span>Item-family exception<span class="src">rule</span></div>
+    <div class="rung u"><span class="k">3</span>Skid/Module fabrication override<span class="src">user, on the skid</span></div>
+    <div class="rung"><span class="k">4</span>System / skid-type default<span class="src">rule</span></div>
+    <div class="rung"><span class="k">5</span>Supplier / manufacturer rule<span class="src">rule</span></div>
+    <div class="rung u"><span class="k">6</span>Project default<span class="src">project</span></div>
+    <div class="rung"><span class="k">7</span>System default<span class="src">fallback rule</span></div>
+  </div>
+  <div class="lbl" style="margin-top:6px"><span>Weakest</span></div>
+  <p class="rule-note"><b>Two rules on the same level set the same thing?</b> The lower priority number wins (1 beats 2). The Super Admin sets the priority on each rule in the Rules tab. Dashed boxes are set outside the Route Configurator.</p>
+</section>
+
+<section class="panel" aria-labelledby="f3">
+  <h2 id="f3">One item, start to end</h2>
+  <p class="h2s">Item added to a project in Norway:</p>
+  <div class="item"><span class="chip">Item family: Control Top</span><span class="chip">Manufacturer: Alfa Laval</span><span class="chip">Supplier region: Europe</span><span class="chip">System: Hot Water System</span></div>
+  <table class="match stack"><thead><tr><th>Matching rule</th><th>Sets</th><th>Result</th></tr></thead><tbody>
+    <tr><td>Hot Water System → TPS Workshop <small style="color:var(--mut)">(level 4)</small></td><td>Fabrication</td><td class="win">Wins</td></tr>
+    <tr><td>Control Top + Alfa Laval → Denmark → Site, bypass Workshop <small style="color:var(--mut)">(level 2)</small></td><td>Route, Ship From, Ship To</td><td class="win">Wins</td></tr>
+    <tr><td>Europe + consolidation → via Denmark <small style="color:var(--mut)">(level 5)</small></td><td>Route</td><td class="lose">Loses to level 2</td></tr>
+    <tr><td>Built in Workshop → ends at Workshop <small style="color:var(--mut)">(level 7)</small></td><td>Ship To</td><td class="lose">Loses to level 2</td></tr>
+  </tbody></table>
+  <div class="route" aria-label="Resolved route: Denmark Consolidation to Project Site, TPS Workshop skipped"><span class="stop">Denmark Consolidation</span><span class="arr">⟶</span><span class="skip">TPS Workshop</span><span class="arr">⟶</span><span class="stop">Project Site</span></div>
+  <div class="calc">
+    <span>Required at Project Site</span><span>30 Jun 2027</span>
+    <span>− Transit duration</span><span>4 wk</span>
+    <span>− Typical lead time</span><span>12 wk</span>
+    <span>− Procurement allowance</span><span>2 wk</span>
+    <span class="t">Latest PO date</span><span class="t">24 Feb 2027</span>
+  </div>
+  <p class="small">Purchase Guidance compares this date with today and sets the priority, e.g. <span class="badge">Buy Next</span>. Sample dates and weeks; the date formula is how the current Purchase Guidance screen reads.</p>
+</section>
+</div>
+
+<section class="panel" aria-labelledby="f4">
+  <h2 id="f4">What happens when something changes</h2>
+  <table class="ch stack"><thead><tr><th>Change</th><th>What the system does</th><th>Where you see it</th></tr></thead><tbody>
+    <tr><td>Rule added, edited or switched on/off</td><td>Re-calculates every item that matches the rule</td><td>Route, dates and Buy Now / Next can shift</td></tr>
+    <tr><td>Rule priority changed</td><td>Only items where two rules clashed get a new winner</td><td>Route source on those items</td></tr>
+    <tr><td>Item facts changed (new manufacturer, other skid)</td><td>Re-calculates that item only</td><td>That item's row</td></tr>
+    <tr><td>User sets a manual route on an item</td><td>Level 1 beats every rule; later rule changes do not touch it</td><td>Route source: "Equipment route (user override)"</td></tr>
+    <tr><td>No rule matches an item</td><td>Outcome stays empty</td><td>User enters the route by hand</td></tr>
+  </tbody></table>
+</section>
+</div>
+</body>
+</html>
