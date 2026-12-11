@@ -61,3 +61,6 @@ user-stories/evidence/*
 
 # Raw output of the document matrix scripts (regenerate with node matrix.js / edge.js)
 /tests/document_module/matrix_scripts/*-result.json
+
+# report screenshots stay local
+tests/*/reports/**/img/
