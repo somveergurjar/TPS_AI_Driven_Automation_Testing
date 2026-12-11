@@ -1,0 +1,1 @@
+- `zz-rc-plus-lead.spec.ts` (10 Dec 2026): New Rule lead time "+2" vs "-8" (BC-RC-033). Own inactive rule, deleted by exact name.

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchase Guidance issues</title>
+<meta name="claude:search" content="A QA issue register for the Purchase Guidance and Delivery Planning feature of a project equipment web app. Thirteen open issues plus a tester's verified manual findings, each with severity, status, steps, expected and actual results, the requirement text that makes it a defect, and an annotated screenshot with a red circle. Reads like a defect report for developers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a QA defect register for developers and the product owner
+   IDEA an audit report: finding first, tally, then one card per issue with its requirement quote and screenshot
+   PICTURE severity tally on a yellow slab + annotated screenshots per issue
+   COLOUR white, ink #101418, warm yellow #ffd84a for the key figure, red #e0262b for circles
+   TYPE Manrope 800 + Manrope
+   LAYOUT finding and tally side by side on a laptop, stacked on a phone; each card text beside its screenshot */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#4d5761,#a7b0ba);--line:light-dark(#dde2e7,#2a323b);--panel:light-dark(#f5f7f9,#171d24);--y:#ffd84a;--red:#e0262b;--amb:light-dark(#9a5b00,#ffb547);--blue:light-dark(#1d4ed8,#8fb3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800}
+p{margin:0 0 10px;max-width:72ch}
+.meta{color:var(--mute);font-size:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lead{font-size:18px}
+.slab{background:var(--y);color:#101418;padding:22px 24px;border-radius:4px}
+.big{font-size:clamp(56px,8vw,84px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.rows{margin-top:14px;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.2em;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.bar{height:16px;background:rgba(16,20,24,.12);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:#101418}
+.bar i.h{background:var(--red)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.nav{border-block:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
+.nav .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;padding-block:10px}
+.nav a{color:var(--ink);text-decoration:none;white-space:nowrap}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td a{color:var(--blue);font-weight:700;text-decoration:none;white-space:nowrap}
+.sev{display:inline-block;padding:1px 8px;border-radius:3px;font-size:13px;font-weight:700;white-space:nowrap}
+.High{background:var(--red);color:#fff}.Medium{background:var(--y);color:#101418}.Low{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.st{font-size:13px;font-weight:700;white-space:nowrap}
+.card{border-top:3px solid var(--ink);padding-top:18px;margin-top:40px}
+.card header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:8px}
+.id{font-weight:800;font-size:15px;color:var(--mute);white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,36px);align-items:start}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 14px;margin:0}
+dt{font-weight:700;color:var(--mute);font-size:14px;padding-top:2px}
+dd{margin:0}
+ol,ul{margin:0;padding-left:20px}
+li{margin-bottom:3px}
+code{overflow-wrap:anywhere;font-size:.92em}
+.doc{margin-top:14px;border-left:4px solid var(--red);background:var(--panel);padding:12px 16px;border-radius:2px}
+.doc h3{margin:0 0 6px;font-size:15px;font-weight:800}
+.doc blockquote{margin:6px 0 8px;font-style:italic}
+.doc p{margin:0;font-size:15px}
+.shots{display:grid;gap:16px}
+figure{margin:0}
+.frame{position:relative;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#fff}
+.frame img{display:block;width:100%;height:auto}
+.frame svg{position:absolute;inset:0;width:100%;height:100%}
+.frame ellipse{fill:none;stroke:var(--red);stroke-width:5}
+figcaption{font-size:14px;margin-top:6px;color:var(--mute)}
+figcaption b{color:var(--red)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px;font-weight:700}dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap top">
+  <div>
+    <h1>Purchase Guidance: 15 open issues against the client requirement document</h1>
+    <p class="lead">The 10 Dec 2026 retest of Milestones, PO Packages, the Purchase Guidance View and the Route Configurator link found seven issues. A tester's manual pass added 17 more items; 6 are new open issues. The most serious: moving to another project keeps showing the previous project's rows; a manual "Via Workshop" route sets Ship To to Project Site, against the client's Q14 answer; and the column filters cannot find an item that has not been loaded yet.</p>
+    <p class="meta">Project 2609-01, staging, Super Admin, Chrome. Test data: own rows QPG2-ABV005..007 and an own skid, all restored after each run. Every card quotes the requirement document ("New – Purchase Guidance &amp; Delivery Planning", with the client's 16/18/30 Nov answers) to show why the behaviour is wrong.</p>
+  </div>
+  <div class="slab">
+    <div class="big">15</div>
+    <div style="font-weight:700">open: BC-PG-014 to 026, 033, BC-RC-033</div>
+    <div class="rows">
+      <div class="row"><span>High</span><span class="bar"><i class="h" style="width:20%"></i></span><b>3</b></div>
+      <div class="row"><span>Medium</span><span class="bar"><i style="width:46.7%"></i></span><b>7</b></div>
+      <div class="row"><span>Low</span><span class="bar"><i style="width:33.3%"></i></span><b>5</b></div>
+      <div class="row"><span>Fixed later</span><span class="bar"><i style="width:53.8%"></i></span><b>7</b></div>
+      <div class="row"><span>Not reproduced</span><span class="bar"><i style="width:15.4%"></i></span><b>2</b></div>
+    </div>
+  </div>
+</div></section>
+
+<nav class="nav"><div class="wrap scroll">
+  <a href="#pg-014">014 Toolbar</a><a href="#pg-015">015 Filters</a><a href="#pg-016">016 Ship To</a><a href="#pg-017">017 History count</a><a href="#pg-018">018 Skid reset</a><a href="#pg-019">019 Load time</a><a href="#pg-020">020 Wording</a><a href="#pg-021">021 Project switch</a><a href="#pg-022">022 Counts</a><a href="#pg-023">023 Empty project</a><a href="#pg-024">024 Unallocated</a><a href="#pg-025">025 Consolidation</a><a href="#pg-026">026 CSV</a><a href="#rc-033">RC-033 +2</a><a href="#pg-033">033 Long lead</a><a href="#pg-027">Fixed</a>
+</div></nav>
+
+<section class="band"><div class="wrap">
+  <h2>All issues</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Card</th><th>Issue</th><th>Area</th><th>Severity</th><th>Status</th><th>Requirement</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#pg-014">BC-PG-014</a></td><td>Toolbar is clipped at 1280 px</td><td>PG View</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>S8, S9</td></tr>
+      <tr><td><a href="#pg-015">BC-PG-015</a></td><td>Filters only search loaded rows</td><td>PG View</td><td><span class="sev High">High</span></td><td class="st">Not fixed</td><td>S8, S9</td></tr>
+      <tr><td><a href="#pg-016">BC-PG-016</a></td><td>Via Workshop route gives Ship To = Project Site</td><td>PG View / Route</td><td><span class="sev High">High</span></td><td class="st">Not fixed</td><td>Q14, Q15</td></tr>
+      <tr><td><a href="#pg-017">BC-PG-017</a></td><td>Milestone history has no affected-equipment count</td><td>Milestones</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>S3 Audit</td></tr>
+      <tr><td><a href="#pg-018">BC-PG-018</a></td><td>Skid reset does not move an item with a manual route</td><td>Skid / Route</td><td><span class="sev Medium">Medium</span></td><td class="st">Open question</td><td>S6, Q15</td></tr>
+      <tr><td><a href="#pg-019">BC-PG-019</a></td><td>PG View takes 9–16 s to show rows</td><td>PG View</td><td><span class="sev Medium">Medium</span></td><td class="st">Open question</td><td>S8 (no time limit in doc)</td></tr>
+      <tr><td><a href="#pg-020">BC-PG-020</a></td><td>Override badges, "1 days ago", 0-week duration</td><td>PG View / Milestones</td><td><span class="sev Low">Low</span></td><td class="st">Open question</td><td>S3</td></tr>
+      <tr><td><a href="#pg-021">BC-PG-021</a></td><td>Other project's rows shown after switching</td><td>PG View</td><td><span class="sev High">High</span></td><td class="st">Not fixed</td><td>S1, S7</td></tr>
+      <tr><td><a href="#pg-022">BC-PG-022</a></td><td>506 vs 505 records between views</td><td>PG / Equipment View</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>S1</td></tr>
+      <tr><td><a href="#pg-023">BC-PG-023</a></td><td>Empty project: "No active equipment", Equipment View has 3</td><td>PG View</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>S1</td></tr>
+      <tr><td><a href="#pg-024">BC-PG-024</a></td><td>Unallocated filter keeps "506 records"</td><td>PG View</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>S11</td></tr>
+      <tr><td><a href="#pg-025">BC-PG-025</a></td><td>Consolidation checkbox takes 7–10 s</td><td>PG panel</td><td><span class="sev Medium">Medium</span></td><td class="st">Not fixed</td><td>Q13</td></tr>
+      <tr><td><a href="#pg-026">BC-PG-026</a></td><td>CSV without UTF-8 BOM ("Â·")</td><td>Export CSV</td><td><span class="sev Low">Low</span></td><td class="st">Partially fixed</td><td>S1</td></tr>
+      <tr><td><a href="#rc-033">BC-RC-033</a></td><td>Lead time "+2" accepted silently, "-8" blocked</td><td>Route Configurator</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>S3</td></tr>
+      <tr><td><a href="#pg-033">BC-PG-033</a></td><td>"–" and "Long lead" together in LATEST PO DATE</td><td>PG View</td><td><span class="sev Low">Low</span></td><td class="st">Not fixed</td><td>Q19</td></tr>
+    </tbody>
+  </table></div>
+
+  <article class="card" id="pg-014">
+    <header><span class="id">BC-PG-014</span><h2>Purchase Guidance View toolbar is squeezed and clipped at 1280 px</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>2609-01 → Overall Equipment → Purchase Guidance View, browser 1280 × 720 (a normal laptop).</dd>
+        <dt>Steps</dt><dd><ol><li>Set the browser window to 1280 px wide.</li><li>Open project 2609-01 → Overall Equipment.</li><li>Click "Purchase Guidance View".</li></ol></dd>
+        <dt>Expected</dt><dd>Title, "What should I purchase next?", the view switch and the toolbar buttons all readable, on one row or wrapped cleanly.</dd>
+        <dt>Actual</dt><dd>The "Equipment List" title and subtitle are pushed into a column about 70 px wide, one word per line. The switch reads "quipment View". "Export CSV" wraps onto two lines. "Columns" is cut off at the right edge ("Colu").</dd>
+        <dt>Re-run</dt><dd><code>purchase-guidance-view.spec.ts</code>, screenshot <code>pgv_end.png</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S8: "Add a button above the Overall Equipment List: What should I purchase next?" · S9: "Display a compact, clickable progress bar above the list."</blockquote>
+        <p>The doc puts these controls above the list for everyday use. It sets no screen width, but at a standard 1280 px laptop width the user cannot read the view switch or reach "Columns", so the controls the doc asks for are not usable.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/i014.png" alt="Toolbar squeezed at 1280 px"><svg viewBox="0 0 1280 720" preserveAspectRatio="none"><ellipse cx="306" cy="292" rx="52" ry="128"/><ellipse cx="612" cy="289" rx="50" ry="22"/><ellipse cx="1001" cy="289" rx="60" ry="30"/><ellipse cx="1252" cy="289" rx="34" ry="24"/></svg></div><figcaption><b>Circled:</b> title one word per line, "quipment View" clipped, "Export CSV" wrapped, "Columns" cut off.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="pg-015">
+    <header><span class="id">BC-PG-015</span><h2>Column filters only search the rows already loaded, so an existing item is "not found"</h2><span class="sev High">High</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Purchase Guidance View, 506 items on 2609-01. The list loads 100 rows at a time as you scroll.</dd>
+        <dt>Steps</dt><dd><ol><li>Open Overall Equipment → Purchase Guidance View.</li><li>Before scrolling, type an existing tag that is low in the list (QPG2-ABV006, about row 450) in the TAG NO filter.</li><li>Also try: click the "Overdue" legend segment as soon as the view opens.</li></ol></dd>
+        <dt>Expected</dt><dd>The filter searches the whole list and shows QPG2-ABV006. The Overdue segment shows the overdue item.</dd>
+        <dt>Actual</dt><dd>"0 matching in the first 300 of 506 records (scroll to load more)" and "No items found matching your filters." With no rows there is nothing to scroll, so the item can only be reached by clearing the filter and scrolling first. The Overdue segment shows "0 matching in the first 100 of 506" for a few seconds before the background load finishes.</dd>
+        <dt>Re-run</dt><dd><code>pg-requirements-gaps.spec.ts -g "A-E"</code> (GAP-B11a)</dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S9: "Clicking a segment should filter the equipment list." · S8: "Allow filtering by supplier, skid/module, Ship To and Purchase Status." · Client, 30 Nov: "I like that we can click on the priority/ status and it is filtered."</blockquote>
+        <p>The doc means filtering "the equipment list", not the first 100–300 rows of it. A filter that says "No items found" for an item that exists gives the user a wrong answer.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/i015.png" alt="Filter finds nothing in loaded rows"><svg viewBox="0 0 1280 720" preserveAspectRatio="none"><ellipse cx="306" cy="104" rx="64" ry="52"/><ellipse cx="1216" cy="342" rx="54" ry="20"/><ellipse cx="760" cy="566" rx="150" ry="24"/></svg></div><figcaption><b>Circled:</b> tag QPG2-ABV006 exists, but the filter searched only "the first 300 of 506" and reports no items.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="pg-016">
+    <header><span class="id">BC-PG-016</span><h2>A manual "Via Workshop" route sets Ship To = Project Site instead of TPS Workshop</h2><span class="sev High">High</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Purchase Guidance View → Edit Purchase Data → PLANNED ROUTE "+ Add route" (own row QPG2-ABV005).</dd>
+        <dt>Steps</dt><dd><ol><li>Open Purchase Guidance View → Edit Purchase Data.</li><li>On QPG2-ABV005 click "+ Add route" in PLANNED ROUTE.</li><li>Click "Start from: Via Workshop" and enter 2 and 3 weeks.</li><li>Save route, then Review &amp; Save.</li><li>Check SHIP TO and ROUTE SOURCE, then open the route dialog again and click "Clear route".</li></ol></dd>
+        <dt>Expected</dt><dd>Ship To = TPS Workshop and Required = Workshop, as the skid override path already does (GAP-E11). "Clear route" removes the route.</dd>
+        <dt>Actual</dt><dd>Route saved as "Supplier → TPS Workshop → Project Site · Total 5 wk", ROUTE SOURCE "EQUIPMENT ROUTE (USER OVERRIDE)", but SHIP TO = "Project Site". The dialog says Ship To is set "from the route's start and end", and shows "Current Ship To: –" on reopen. "Clear route" did not remove the route (PGV-92).</dd>
+        <dt>Re-run</dt><dd><code>purchase-guidance-view.spec.ts</code> (PGV-85..92)</dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>Q14 answer: "Ship To is determined by the Route Configurator: Direct-to-Site → Project Site; Via Workshop → TPS Workshop." · Q15: "1. Equipment manual override: A route specifically selected for one equipment item always wins."</blockquote>
+        <p>The engineer picked a workshop route for this item, and Q15 says that route wins. Under Q14 a workshop route means Ship To = TPS Workshop. Taking the route's last leg (Project Site) also moves the required date and priority to the site instead of the workshop.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/i016.png" alt="Planned route dialog"><svg viewBox="0 0 1280 720" preserveAspectRatio="none"><ellipse cx="880" cy="214" rx="250" ry="16"/><ellipse cx="312" cy="263" rx="62" ry="16"/><ellipse cx="960" cy="516" rx="200" ry="17"/></svg></div><figcaption><b>Circled:</b> a workshop route, but the dialog takes Ship To from the last stop (Project Site) and shows "Current Ship To: –".</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="pg-017">
+    <header><span class="id">BC-PG-017</span><h2>Milestone history does not record how many equipment items were affected</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>2609-01 → Milestones → History, and <code>GET /api/projects/43/milestones/history</code>.</dd>
+        <dt>Steps</dt><dd><ol><li>Milestones → change Client DAP Date (e.g. +7 days) → Save. The impact review shows "Equipment affected: 506" → confirm.</li><li>Click "History".</li></ol></dd>
+        <dt>Expected</dt><dd>Each change shows the number of affected equipment items (here 506), as the impact review and the Skid/Module history (<code>affectedCount</code>) already do.</dd>
+        <dt>Actual</dt><dd>The dialog has WHEN, USER, MILESTONE, PREVIOUS, NEW, REASON only. The API entries have fieldKey, old/new value, old/new source, reason, changedBy, changedAtUtc. There is no affected count (GAP-D24).</dd>
+        <dt>Re-run</dt><dd><code>pg-requirements-gaps.spec.ts -g "A-E"</code> (GAP-D24)</dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S3 Audit and Notifications: "The audit history should record: Milestone created or changed · Previous and new values · Whether the value was calculated or overridden · User and date/time · Override reason · <b>Number of affected equipment items</b>."</blockquote>
+        <p>Five of the six required items are recorded. The last one is missing, even though the app already works out the number before saving.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/i017.png" alt="Milestone History dialog"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="1190" cy="140" rx="135" ry="20"/></svg></div><figcaption><b>Circled:</b> the columns end at REASON. There is no "affected equipment" figure for any change.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="pg-018">
+    <header><span class="id">BC-PG-018</span><h2>Skid/Module "reset to default" does not move an item that has a manual route</h2><span class="sev Medium">Medium</span><span class="st">Open question</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd><code>PUT /api/projects/43/skid-routes</code> with <code>resetManualShipToIds</code>; own skid QG4xxx with own rows QPG2-ABV006 (X) and QPG2-ABV007 (Y).</dd>
+        <dt>Steps</dt><dd><ol><li>Put X and Y on an own Skid/Module. Give Y a manual route Supplier → TPS Workshop → Project Site.</li><li>Override the skid Fabrication Location to Workshop with a reason. The preview correctly lists Y as a kept manual override.</li><li>Save again with Y's id in <code>resetManualShipToIds</code> (the engineer chooses to reset Y).</li><li>Open Purchase Guidance View and check ROUTE SOURCE.</li></ol></dd>
+        <dt>Expected</dt><dd>Y moves to the skid default: ROUTE SOURCE "SKID/MODULE OVERRIDE: TPS WORKSHOP", like X.</dd>
+        <dt>Actual</dt><dd>The call returns 200, but Y stays "EQUIPMENT ROUTE (USER OVERRIDE)" (API <code>route.source = Equipment</code>). X correctly shows the skid override (GAP-E15).</dd>
+        <dt>Re-run</dt><dd><code>pg-requirements-gaps.spec.ts -g "A-E"</code> (GAP-E01..E15)</dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S6: "Show any equipment with an existing manual Ship To override and preserve that value <b>unless the Engineer explicitly chooses to reset it</b> to the new Skid/Module default."</blockquote>
+        <p>The reset was chosen explicitly and accepted (200), but nothing changed. Open question for the developer: if the reset is meant only for a manual Ship To value and not a manual route, the UI must say so. Otherwise this is a defect.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/i018.png" alt="PG view after skid reset"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="910" cy="663" rx="135" ry="19"/><ellipse cx="1378" cy="663" rx="50" ry="17"/></svg></div><figcaption><b>Circled:</b> QPG2-ABV007 was reset to the skid default but still shows "EQUIPMENT ROUTE (USER OVERRIDE)". The row above (ABV006) shows what a reset item should look like.</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="pg-019">
+    <header><span class="id">BC-PG-019</span><h2>Purchase Guidance View shows "Loading..." for 9–16 seconds</h2><span class="sev Medium">Medium</span><span class="st">Open question</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>2609-01 → Overall Equipment → click "Purchase Guidance View" (506 items).</dd>
+        <dt>Steps</dt><dd><ol><li>Open Overall Equipment.</li><li>Click "Purchase Guidance View" and time until the first row appears.</li></ol></dd>
+        <dt>Expected</dt><dd>First rows within 5 s. This is our limit; the doc sets none.</dd>
+        <dt>Actual</dt><dd>Three runs: 16.2 s, 10.1 s and 9.1 s. In the last run the browser got the <code>purchase-guidance</code> response 7.5 s after the click. The same call made directly takes about 0.5 s (median 481 ms), so most of the delay is in the page's own loading. Other screens are fast: "What should I purchase next?" 0.7 s, Milestones 0.9 s.</dd>
+        <dt>Re-run</dt><dd><code>pg-requirements-gaps.spec.ts -g performance</code> (PERF-20)</dd>
+      </dl>
+      <div class="doc"><h3>Why it matters (per the doc)</h3>
+        <blockquote>S8: the "What should I purchase next?" button should "Open the Purchase Guidance View … Sort remaining items by calculated urgency."</blockquote>
+        <p>The doc makes this view the daily starting point for buying decisions but gives no time limit. That is why this card is an open question: please confirm an acceptable load time.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/i019.png" alt="Loading state at 4 seconds"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="840" cy="283" rx="95" ry="30"/></svg></div><figcaption><b>Circled:</b> 4 s after the click there are still no rows, only "Loading...".</figcaption></figure></div>
+    </div>
+  </article>
+
+  <article class="card" id="pg-020">
+    <header><span class="id">BC-PG-020</span><h2>Low: "Override" badge on unchanged values, "1 days ago", 0-week duration accepted</h2><span class="sev Low">Low</span><span class="st">Open question</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Edit Purchase Data → Review &amp; Save dialog; "What should I purchase next?" reason card; Milestones.</dd>
+        <dt>Steps</dt><dd><ol><li>Edit Purchase Data → change a few cells → Review &amp; Save.</li><li>Click "What should I purchase next?" and select the overdue item.</li><li>Milestones → set Workshop-to-Site to 0 weeks and lead time to 2.5 weeks → Save.</li></ol></dd>
+        <dt>Expected</dt><dd>"Override" only on values that really are user overrides; "1 day ago"; a warning for a 0-week duration.</dd>
+        <dt>Actual</dt><dd>Every CURRENT value has an "Override" badge, including untouched defaults (NOT ASSESSED, NO, empty), while OVERRIDE REASON says "NOT REQUIRED". The reason card reads "(1 days ago)". A 0-week Workshop-to-Site and a 2.5-week lead time are saved with no warning (GAP-D12, GAP-A08).</dd>
+        <dt>Re-run</dt><dd><code>pg-requirements-gaps.spec.ts -g "A-E"</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S3 User Overrides: "An overridden value must: Be marked as User Override." · S3 Validation: "Durations must be positive and use the configured working-day calendar."</blockquote>
+        <p>The badge should mark only real overrides; on every value it means nothing. A 0-week duration is not positive. "1 days ago" is plain wording and has no doc rule.</p></div>
+      </div>
+      <div class="shots">
+        <figure><div class="frame"><img src="img/i020a.png" alt="Override badges on every current value"><svg viewBox="0 0 1280 720" preserveAspectRatio="none"><ellipse cx="552" cy="378" rx="88" ry="130"/></svg></div><figcaption><b>Circled:</b> "Override" on every CURRENT value, including untouched defaults.</figcaption></figure>
+        <figure><div class="frame"><img src="img/i020b.png" alt="Reason card says 1 days ago"><svg viewBox="0 0 1280 720" preserveAspectRatio="none"><ellipse cx="652" cy="563" rx="50" ry="14"/></svg></div><figcaption><b>Circled:</b> "(1 days ago)" should read "(1 day ago)".</figcaption></figure>
+      </div>
+    </div>
+  </article>
+</div></section>
+
+<section class="band" id="manual"><div class="wrap">
+  <h2>Manual findings, verified by script</h2>
+  <p>A tester reported 17 items by hand on 10 Dec 2026. Each was re-checked by script on the build live later that day. 6 are still open (below), plus two more reported afterwards (BC-RC-033, BC-PG-033), 2 repeat existing cards, and 9 are fixed or could not be reproduced on that build (further down).</p>
+
+  <article class="card" id="pg-021">
+    <header><span class="id">BC-PG-021</span><h2>Moving to another project's Purchase Guidance View keeps showing the previous project's rows</h2><span class="sev High">High</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>2609-01 → Overall Equipment → Purchase Guidance View, then the back arrow → Projects → 2603-05 → Overall Equipment.</dd>
+        <dt>Steps</dt><dd><ol><li>Open 2609-01 → Overall Equipment → Purchase Guidance View and wait for the rows.</li><li>Click the back arrow, search 2603-05 and open it.</li><li>Go to Overall Equipment (the Purchase Guidance View stays selected).</li></ol></dd>
+        <dt>Expected</dt><dd>Only 2603-05 data. 2603-05 has no purchase-guidance items, so the empty message is shown.</dd>
+        <dt>Actual</dt><dd>The header says 2603-05, but the list shows 100 rows of 2609-01 (P&ID "2609-01-P03…", tags QA1-TEST01, 010-ABV10 …) with blank priority/required columns, and the subtitle says "100 records". It did not clear within 6 s or after loading finished.</dd>
+        <dt>Verified</dt><dd>Reproduced by script, 10 Dec 2026, today's later build (MV-15): old rows on screen in all 16 checks from 0 to 6 s. Opening 2603-05 fresh shows "0 records" instead.</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify.spec.ts -g "project switch"</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S1: "The existing Overall Equipment List should remain the single source of truth." · S7: urgency is calculated from "Project milestones".</blockquote>
+        <p>The view must show this project's equipment. Rows from another project look like real 2603-05 equipment, so an engineer could plan or export the wrong items.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/a021.png" alt="2603-05 showing 2609-01 rows"><svg viewBox="0 0 1920 1000" preserveAspectRatio="none"><ellipse cx="330" cy="82" rx="62" ry="20"/><ellipse cx="1265" cy="520" rx="72" ry="230"/><ellipse cx="562" cy="201" rx="42" ry="13"/></svg></div><figcaption><b>Circled:</b> project 2603-05, but every P&ID in the list is 2609-01, and the count says 100 records.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="pg-022">
+    <header><span class="id">BC-PG-022</span><h2>Record count differs: Purchase Guidance View 506, Equipment View 505</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>2609-01 → Overall Equipment, subtitle of each view.</dd>
+        <dt>Steps</dt><dd><ol><li>Open Purchase Guidance View and wait until loading ends; note "N records".</li><li>Switch to Equipment View; note "N records".</li></ol></dd>
+        <dt>Expected</dt><dd>The same equipment count in both views, or a clear note why they differ.</dd>
+        <dt>Actual</dt><dd>Purchase Guidance View "506 records" (API 506 items) vs Equipment View "505 records". Your screenshots earlier the same day: 505 vs 504. The subtitles say why they may differ: PG uses "the latest revision of every System, including Draft revisions", while Equipment View uses "latest active P&ID revisions". Three Systems have a Draft latest revision (P02-R01, P03-R01, P14-R02).</dd>
+        <dt>Verified</dt><dd>Reproduced by script (MV-06), today's later build.</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S1: "The existing Overall Equipment List should remain the single source of truth … Add a selectable view: Equipment View | Purchase Guidance View."</blockquote>
+        <p>The doc treats these as two views of one list. A different count with no explanation looks like a missing or extra item. Please confirm whether Draft revisions should count, and if so show that difference to the user.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t022a.png" alt="PG view 505 records"><svg viewBox="0 0 1916 968" preserveAspectRatio="none"><ellipse cx="800" cy="271" rx="58" ry="18"/></svg></div><figcaption><b>Circled:</b> Purchase Guidance View: 505 records (your screenshot).</figcaption></figure><figure><div class="frame"><img src="img/t022b.png" alt="Equipment View 504 records"><svg viewBox="0 0 1812 874" preserveAspectRatio="none"><ellipse cx="633" cy="157" rx="52" ry="18"/></svg></div><figcaption><b>Circled:</b> Equipment View at the same time: 504 records.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="pg-023">
+    <header><span class="id">BC-PG-023</span><h2>Empty project: PG view says "No active equipment found" while Equipment View lists 3 items</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>2603-05 → Overall Equipment → Purchase Guidance View.</dd>
+        <dt>Steps</dt><dd><ol><li>Open 2603-05 → Overall Equipment. Equipment View shows 3 records.</li><li>Click Purchase Guidance View.</li></ol></dd>
+        <dt>Expected</dt><dd>The same 3 items with their guidance. If none apply, a message that matches the subtitle (which includes Drafts).</dd>
+        <dt>Actual</dt><dd>Subtitle "Latest revision of each System, incl. Drafts • 0 records", message "No active equipment found for this project." The Equipment View of the same project says "Consolidated equipment list from latest active P&ID revisions • 3 records". So "no active equipment" is wrong on both counts.</dd>
+        <dt>Verified</dt><dd>Reproduced by script with a fresh open (MV2-14), today's later build.</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify2.spec.ts -g fresh</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S1: "Add a selectable view: Equipment View | Purchase Guidance View" over the one Overall Equipment List.</blockquote>
+        <p>Switching view should not make 3 items disappear. The message also names the wrong reason ("active"), while the PG view is the one that includes Drafts.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t023.png" alt="No active equipment found"><svg viewBox="0 0 1803 898" preserveAspectRatio="none"><ellipse cx="963" cy="380" rx="180" ry="26"/><ellipse cx="440" cy="204" rx="38" ry="13"/></svg></div><figcaption><b>Circled:</b> "0 records" and "No active equipment found", while Equipment View has 3 records.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="pg-024">
+    <header><span class="id">BC-PG-024</span><h2>"Unallocated purchased" filter: the record count in the subtitle does not change</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>2609-01 → Purchase Guidance View → legend "Unallocated purchased 9".</dd>
+        <dt>Steps</dt><dd><ol><li>Open Purchase Guidance View.</li><li>Click "Unallocated purchased" in the legend.</li></ol></dd>
+        <dt>Expected</dt><dd>The subtitle shows the filtered count ("9 matching"), as the other legend filters do.</dd>
+        <dt>Actual</dt><dd>The table switches to the 9 unallocated items, but the subtitle still says "506 records" and the progress line is unchanged. The legend count (9) matches the API (9). Note: all 9 items are QPG2-ABV001 copies made by our automation runs ("Equipment replaced").</dd>
+        <dt>Verified</dt><dd>Reproduced by script (MV-17): subtitle "506 records" before and after the click.</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S11: "Add an Unallocated Purchased Items filter within the Purchase Guidance View so that purchased items without a current Tag cannot be overlooked."</blockquote>
+        <p>This is a filter like the others, so its count should show how many items match. "506 records" next to a 9-row list reads as a wrong count.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t024.png" alt="Unallocated filter count"><svg viewBox="0 0 1862 872" preserveAspectRatio="none"><ellipse cx="512" cy="187" rx="48" ry="16"/><ellipse cx="1128" cy="262" rx="98" ry="18"/></svg></div><figcaption><b>Circled:</b> filter "Unallocated purchased 9" is on, but the subtitle still says 506 records.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="pg-025">
+    <header><span class="id">BC-PG-025</span><h2>"Consolidation required" checkbox takes 7–10 seconds to change</h2><span class="sev Medium">Medium</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Purchase Guidance View → click a priority dot → Purchase guidance panel → Consolidation required.</dd>
+        <dt>Steps</dt><dd><ol><li>Open the panel for own row QPG2-ABV008.</li><li>Click the Consolidation required checkbox once.</li><li>Watch the tick and the YES/NO label.</li></ol></dd>
+        <dt>Expected</dt><dd>The tick changes at once and saves in about a second, like the other inline edits.</dd>
+        <dt>Actual</dt><dd>The tick changed only after 9.6 s. The save call <code>PUT /purchase-guidance/consolidation/21</code> returned 200 after 6.9 s. Meanwhile there is no spinner, so it looks as if the click did nothing, and users click again (which flips it back). The value was set back after the test.</dd>
+        <dt>Verified</dt><dd>Reproduced by script (MV-09) on an own row, today's later build.</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>Q13 answer: "Yes can we have a checkbox for that? And when route configurator is active we can have it automatic."</blockquote>
+        <p>The client asked for a simple checkbox. One that takes 7–10 s with no feedback invites a second click that undoes the first.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t025.png" alt="Consolidation required checkbox"><svg viewBox="0 0 1146 870" preserveAspectRatio="none"><ellipse cx="650" cy="612" rx="80" ry="32"/></svg></div><figcaption><b>Circled:</b> the checkbox did not respond for several seconds after the click.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="pg-026">
+    <header><span class="id">BC-PG-026</span><h2>Export CSV has no UTF-8 marker, so Excel shows "Site Â· 30 Jun 27"</h2><span class="sev Low">Low</span><span class="st">Partially fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>2609-01 → Purchase Guidance View → Export CSV, opened in Excel.</dd>
+        <dt>Steps</dt><dd><ol><li>Click Export CSV.</li><li>Open the file in Excel by double-click.</li></ol></dd>
+        <dt>Expected</dt><dd>The REQUIRED column reads "SITE · 30 JUN 27", the same as on screen.</dd>
+        <dt>Actual</dt><dd>The file is UTF-8 without a BOM, so Excel reads the "·" as "Â·". Today's later build exports headers and values in UPPER CASE as on screen ("MISSING INFORMATION", "PROJECT DEFAULT (DIRECT TO SITE)"), so the casing part of your report is fixed. The encoding is not.</dd>
+        <dt>Verified</dt><dd>Script download (MV-11): BOM false; row 1 "MISSING INFORMATION","SITE · 30 JUN 27",…</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S1: the Purchase Guidance View should "reuse existing columns", so the export should carry the same values as the screen.</blockquote>
+        <p>An export that shows different text from the screen ("Â·") makes users doubt the data. Adding the UTF-8 BOM (EF BB BF) fixes it in Excel.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t026.png" alt="CSV Site Â·"><svg viewBox="0 0 1396 877" preserveAspectRatio="none"><ellipse cx="228" cy="247" rx="62" ry="130"/></svg></div><figcaption><b>Circled:</b> "Site Â· 30 Jun 27" instead of "SITE · 30 JUN 27" (your screenshot: also mixed case, now fixed).</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="rc-033">
+    <header><span class="id">BC-RC-033</span><h2>Route Configurator: Typical lead time "+2" is accepted with no message, "-8" is blocked</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Route Configurator → New Rule → Typical lead time (weeks).</dd>
+        <dt>Steps</dt><dd><ol><li>Click "+ New Rule", enter a name and pick a Route Template.</li><li>Type <code>-8</code> in Typical lead time and click Save.</li><li>Change it to <code>+2</code> and click Save.</li></ol></dd>
+        <dt>Expected</dt><dd>Same rule for both signs: only plain positive numbers (1–104). "+2" gets the field message, or the "+" cannot be typed.</dd>
+        <dt>Actual</dt><dd>"-8" → "Typical lead time must be more than 0 weeks." and nothing is saved. "+2" → no message, the rule saves (API 200) and stores lead time 2. The field quietly drops the "+", so the user never sees the value was changed.</dd>
+        <dt>Verified</dt><dd>Reproduced by script, 10 Dec 2026 later build: POST body <code>"typicalLeadTimeWeeks":2</code>, saved value 2. The own test rule was deleted.</dd>
+        <dt>Re-run</dt><dd><code>zz-rc-plus-lead.spec.ts</code> (route_configurator_module)</dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S3 Validation: "Durations must be positive." · Q18: lead time is an audited value inherited from Master Equipment.</blockquote>
+        <p>A lead time is a plain number of weeks. A sign character should be refused as "-8" is, not silently rewritten; validation must treat both signs the same.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/trc33.png" alt="+2 accepted"><svg viewBox="0 0 1323 690" preserveAspectRatio="none"><ellipse cx="238" cy="410" rx="42" ry="26"/></svg></div><figcaption><b>Circled:</b> "+2" in Typical lead time, no message, and Save goes through.</figcaption></figure>
+      <figure><div class="frame"><img src="img/arc33.png" alt="-8 refused"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><ellipse cx="358" cy="612" rx="140" ry="32"/></svg></div><figcaption><b>Circled:</b> for comparison, "-8" gets a field message and is not saved.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="pg-033">
+    <header><span class="id">BC-PG-033</span><h2>LATEST PO DATE shows "–" and a "Long lead" badge together</h2><span class="sev Low">Low</span><span class="st">Not fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>2609-01 → Overall Equipment → Purchase Guidance View, column LATEST PO DATE (rows QPG2-ABV901, QPG2-ABV902).</dd>
+        <dt>Steps</dt><dd><ol><li>Open Purchase Guidance View.</li><li>Scroll to an item with a master lead time of 8 weeks or more but no known route duration.</li><li>Look at LATEST PO DATE.</li></ol></dd>
+        <dt>Expected</dt><dd>No date means no calculation: the cell says why (e.g. "Missing route duration"), or shows only "–". The "Long lead" badge sits with the lead time (LEAD TIME column), where the 12 WK / 8 WK value is.</dd>
+        <dt>Actual</dt><dd>The cell shows "–" and a purple "Long lead" badge side by side, which reads as a date that is both empty and urgent. API: <code>isLongLead: true</code>, <code>latestPoDate: null</code>, priority MissingInformation, missing "Route duration: DENMARK → Project Site (country unknown), Sea" (ABV901, 12 wk) and "QA SUPPLIER STOCKHOLM (SWEDEN) → Project Site" (ABV902, 8 wk).</dd>
+        <dt>Verified</dt><dd>Read-only API check, 10 Dec 2026 later build: 2 long-lead items, both without a latest PO date.</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-longlead-dash.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>Q19: long lead = typical lead time of 8 weeks or more (a property of the lead time). · 30 Nov: "Outlined dot: Missing Information. Show what is missing when the user hovers over or taps the dot."</blockquote>
+        <p>Long lead describes the lead time, not the purchase date. When the date cannot be calculated, the doc wants the missing information shown, not a "–" with an urgency badge in the date column.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t033.png" alt="dash and long lead"><svg viewBox="0 0 1827 747" preserveAspectRatio="none"><ellipse cx="535" cy="643" rx="78" ry="58"/></svg></div><figcaption><b>Circled:</b> "–" and "Long lead" together in LATEST PO DATE, while the date is unknown.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="dups">
+    <header><span class="id">Duplicates</span><h2>Two of the manual findings repeat existing cards</h2></header>
+    <div class="cols">
+      <div><dl>
+        <dt>BC-PG-014</dt><dd>"Filter selection disturbs the Export CSV button": once a legend filter is on, "Clear: Overdue" appears and Export CSV wraps onto two lines, even on a wide screen. Same layout issue as the toolbar at 1280 px. Added as a history line.</dd>
+        <dt>BC-PG-019</dt><dd>"Data loads take time to total records": "200 matching in the first 200 of 506 records … Loading the rest of the list (200 of 506)", while the legend already shows totals. Same slow-load issue (and BC-PG-015 for filters). Added as a history line.</dd>
+      </dl></div>
+      <div class="shots"><figure><div class="frame"><img src="img/t014.png" alt="Export CSV wrapped"><svg viewBox="0 0 1885 913" preserveAspectRatio="none"><ellipse cx="1527" cy="214" rx="62" ry="28"/></svg></div><figcaption><b>Circled:</b> Export CSV wraps onto two lines when a filter is selected.</figcaption></figure><figure><div class="frame"><img src="img/t019.png" alt="loading rest of list"><svg viewBox="0 0 1707 737" preserveAspectRatio="none"><ellipse cx="620" cy="150" rx="195" ry="22"/></svg></div><figcaption><b>Circled:</b> the list is still loading 200 of 506 records.</figcaption></figure></div>
+    </div>
+  </article>
+  <h2 style="margin-top:48px">Fixed or not reproduced on the later 10 Dec 2026 build</h2>
+  <p>Kept here so the tester can confirm. The first picture of each card is the tester's, the second shows today's build.</p>
+
+  <article class="card" id="pg-027">
+    <header><span class="id">BC-PG-027</span><h2>Route Duration shown twice ("UNKNOWN / UNKNOWN") in the Purchase guidance panel</h2><span class="sev Low">Low</span><span class="st">Fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Purchase guidance panel → Route table → DURATION.</dd>
+        <dt>Steps</dt><dd><ol><li>Click the priority dot of QA1-TEST01.</li></ol></dd>
+        <dt>Expected</dt><dd>One value.</dd>
+        <dt>Actual</dt><dd>Your screenshot: "UNKNOWN" in red with a second grey "UNKNOWN" below. Today's later build shows one "UNKNOWN".</dd>
+        <dt>Verified</dt><dd>Fixed, 10 Dec 2026 later build (MV-01).</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S1/S8: "Selecting an item should display the reason."</blockquote>
+        <p>The reason should be readable without repeated labels.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t027.png" alt="UNKNOWN twice"><svg viewBox="0 0 1683 965" preserveAspectRatio="none"><ellipse cx="1583" cy="562" rx="58" ry="26"/></svg></div><figcaption><b>Circled:</b> before: duration "UNKNOWN" twice.</figcaption></figure><figure><div class="frame"><img src="img/a027.png" alt="UNKNOWN once"><svg viewBox="0 0 1920 1000" preserveAspectRatio="none"><ellipse cx="1182" cy="635" rx="52" ry="15"/></svg></div><figcaption><b>Circled:</b> now: one "UNKNOWN".</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="pg-028">
+    <header><span class="id">BC-PG-028</span><h2>Blue frame around the whole progress bar when a legend segment is selected</h2><span class="sev Low">Low</span><span class="st">Fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Purchase Guidance View → click "Missing Information" in the legend.</dd>
+        <dt>Steps</dt><dd><ol><li>Click a legend segment.</li></ol></dd>
+        <dt>Expected</dt><dd>The selected segment is highlighted, as in the client demo.</dd>
+        <dt>Actual</dt><dd>Your screenshot: a blue frame drawn around the full-width bar. Today's later build: no frame; only the legend chip is highlighted.</dd>
+        <dt>Verified</dt><dd>Fixed, 10 Dec 2026 later build (MV-02, style scan and screenshot).</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S9: "Display a compact, clickable progress bar above the list."</blockquote>
+        <p>The frame was not part of the design (see the client demo).</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t028.png" alt="blue frame"><svg viewBox="0 0 1900 929" preserveAspectRatio="none"><ellipse cx="1082" cy="292" rx="812" ry="14"/></svg></div><figcaption><b>Circled:</b> before: blue frame around the bar.</figcaption></figure><figure><div class="frame"><img src="img/x028.png" alt="client demo"><svg viewBox="0 0 1894 772" preserveAspectRatio="none"><ellipse cx="1045" cy="245" rx="810" ry="14"/></svg></div><figcaption><b>Circled:</b> client demo (expected): coloured segments, no frame.</figcaption></figure><figure><div class="frame"><img src="img/a028.png" alt="no frame"><svg viewBox="0 0 1920 1000" preserveAspectRatio="none"><ellipse cx="1080" cy="270" rx="812" ry="12"/></svg></div><figcaption><b>Circled:</b> now: no frame.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="pg-029">
+    <header><span class="id">BC-PG-029</span><h2>Purchase guidance side panel looked messy</h2><span class="sev Low">Low</span><span class="st">Fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Purchase Guidance View → click a priority dot.</dd>
+        <dt>Steps</dt><dd><ol><li>Open the panel of any row.</li></ol></dd>
+        <dt>Expected</dt><dd>A tidy panel with each fact once.</dd>
+        <dt>Actual</dt><dd>Your screenshot: a side panel over the list, with the missing-information sentence twice (subtitle and box). Today's later build: a centred dialog, the sentence once, "Consolidation required" on one row.</dd>
+        <dt>Verified</dt><dd>Changed in the 10 Dec 2026 later build (MV-08). Please re-check the new layout.</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S8: "Selecting an item should display the reason."</blockquote>
+        <p>The same reason shown twice made the panel hard to scan.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t029.png" alt="side panel"><svg viewBox="0 0 1825 939" preserveAspectRatio="none"><ellipse cx="1555" cy="470" rx="265" ry="455"/></svg></div><figcaption><b>Circled:</b> before: side panel with repeated text.</figcaption></figure><figure><div class="frame"><img src="img/a027.png" alt="centred dialog"><svg viewBox="0 0 1920 1000" preserveAspectRatio="none"><ellipse cx="960" cy="500" rx="360" ry="355"/></svg></div><figcaption><b>Circled:</b> now: centred dialog, each fact once.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="pg-030">
+    <header><span class="id">BC-PG-030</span><h2>Lead-time override: validation message shown under the buttons</h2><span class="sev Low">Low</span><span class="st">Fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Purchase guidance panel → Override lead time → Save override.</dd>
+        <dt>Steps</dt><dd><ol><li>Leave weeks and reason empty, or enter 200 weeks.</li><li>Click Save override.</li></ol></dd>
+        <dt>Expected</dt><dd>A message under each field.</dd>
+        <dt>Actual</dt><dd>Your screenshot: "The lead time must be more than 0 and at most 104 weeks." under Cancel / Save override. Today's later build: "Lead time is required." and "Reason is required." under the fields; 200 weeks → "Must be more than 0 and at most 104 weeks." under the weeks field.</dd>
+        <dt>Verified</dt><dd>Fixed, 10 Dec 2026 later build (MV-10, MV2-10).</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify2.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>Q18: "Permit an audited project override without changing Master Equipment."</blockquote>
+        <p>Same inline style as the rest of the app.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t030.png" alt="message below buttons"><svg viewBox="0 0 974 1019" preserveAspectRatio="none"><ellipse cx="617" cy="952" rx="190" ry="16"/></svg></div><figcaption><b>Circled:</b> before: message under the buttons.</figcaption></figure><figure><div class="frame"><img src="img/a030.png" alt="inline messages"><svg viewBox="0 0 1920 1000" preserveAspectRatio="none"><ellipse cx="694" cy="779" rx="72" ry="12"/><ellipse cx="687" cy="861" rx="68" ry="12"/></svg></div><figcaption><b>Circled:</b> now: a message under each field.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="pg-031">
+    <header><span class="id">BC-PG-031</span><h2>Horizontal scrollbar appears only after scrolling</h2><span class="sev Low">Low</span><span class="st">Not reproduced</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Purchase Guidance View, 1080p screen.</dd>
+        <dt>Steps</dt><dd><ol><li>Open the view; look for the horizontal scrollbar.</li></ol></dd>
+        <dt>Expected</dt><dd>Scrollbar visible at once when columns overflow.</dd>
+        <dt>Actual</dt><dd>Your screenshot: the bar sits below the visible area (red line). With a 1920×870 window on today's later build, the bar is at y 855 of 870 and visible, and only the list scrolls.</dd>
+        <dt>Verified</dt><dd>Not reproduced (MV2-12). Please send your browser zoom and window size if you still see it.</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify2.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S1: reuse the existing list.</blockquote>
+        <p>Existing lists show the bar without extra scrolling.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t031.png" alt="scrollbar hidden"><svg viewBox="0 0 1919 985" preserveAspectRatio="none"><ellipse cx="1052" cy="938" rx="760" ry="14"/></svg></div><figcaption><b>Circled:</b> before: bar not visible at the bottom.</figcaption></figure><figure><div class="frame"><img src="img/a031.png" alt="scrollbar visible"><svg viewBox="0 0 1920 870" preserveAspectRatio="none"><ellipse cx="1080" cy="858" rx="800" ry="12"/></svg></div><figcaption><b>Circled:</b> now at 1920×870: bar visible.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="pg-032">
+    <header><span class="id">BC-PG-032</span><h2>Header, toolbar and progress area scroll with the list</h2><span class="sev Low">Low</span><span class="st">Not reproduced</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Purchase Guidance View.</dd>
+        <dt>Steps</dt><dd><ol><li>Scroll the list down.</li></ol></dd>
+        <dt>Expected</dt><dd>The top area stays in place and only the list scrolls, as in Master Data.</dd>
+        <dt>Actual</dt><dd>Your screenshot: the page had its own second scrollbar. At 1920×870 on today's later build, Export CSV stays at y 174 while the list scrolls; Master Data → Equipment behaves the same.</dd>
+        <dt>Verified</dt><dd>Not reproduced (MV2-13, MV-13b).</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify2.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S1: reuse the existing list.</blockquote>
+        <p>Match Master Data behaviour.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/t032.png" alt="scrolling header"><svg viewBox="0 0 1919 870" preserveAspectRatio="none"><ellipse cx="1052" cy="232" rx="820" ry="150"/></svg></div><figcaption><b>Circled:</b> before: top area scrolled with the list.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="eq-001">
+    <header><span class="id">BC-EQ-001</span><h2>Master Equipment: Planning section missing on New Equipment, shown on Edit</h2><span class="sev Medium">Medium</span><span class="st">Fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Master Data → Equipment → New Equipment → Commercial tab.</dd>
+        <dt>Steps</dt><dd><ol><li>Open New Equipment → Commercial.</li><li>Compare with an existing equipment → Commercial.</li></ol></dd>
+        <dt>Expected</dt><dd>Planning (Typical Lead Time, Ship From, Dispatch country) on both.</dd>
+        <dt>Actual</dt><dd>Your screenshots: New showed only 9. Commercial; Edit showed Planning. Today's later build: New Equipment → Commercial has PLANNING with Typical Lead Time, Ship From and Dispatch Country.</dd>
+        <dt>Verified</dt><dd>Fixed, 10 Dec 2026 later build (MV-05).</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>S7: "Typical lead time (to be added in Master Equipment as a new field)" · Q14: "We need to Add a "ship from" in master list".</blockquote>
+        <p>Without it a new equipment record could not get its lead time until saved and reopened.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/teq1a.png" alt="New without Planning"><svg viewBox="0 0 1919 953" preserveAspectRatio="none"><ellipse cx="875" cy="760" rx="580" ry="122"/></svg></div><figcaption><b>Circled:</b> before: New Equipment, no Planning.</figcaption></figure><figure><div class="frame"><img src="img/teq1b.png" alt="Edit with Planning"><svg viewBox="0 0 1919 931" preserveAspectRatio="none"><ellipse cx="1065" cy="725" rx="850" ry="120"/></svg></div><figcaption><b>Circled:</b> before: Edit shows Planning.</figcaption></figure><figure><div class="frame"><img src="img/aeq1.png" alt="New with Planning"><svg viewBox="0 0 1920 1000" preserveAspectRatio="none"><ellipse cx="1080" cy="715" rx="812" ry="112"/></svg></div><figcaption><b>Circled:</b> now: New Equipment has Planning.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="rc-031">
+    <header><span class="id">BC-RC-031</span><h2>Route Configurator: huge lead time gave "Failed to save the rule."</h2><span class="sev Medium">Medium</span><span class="st">Fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Route Configurator → New Rule → Typical lead time (weeks).</dd>
+        <dt>Steps</dt><dd><ol><li>Enter 99999999999999999999 weeks.</li><li>Save.</li></ol></dd>
+        <dt>Expected</dt><dd>A field message with the limit.</dd>
+        <dt>Actual</dt><dd>Your screenshot: generic banner "Failed to save the rule.", API 400 "$.typicalLeadTimeWeeks: The input was not valid." Today's later build: "Typical lead time can be at most 104 weeks." under the field; nothing sent.</dd>
+        <dt>Verified</dt><dd>Fixed, 10 Dec 2026 later build (MV-03).</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>Q18: lead time on Master Equipment with project override (limit 104 weeks in the app).</blockquote>
+        <p>The user needs to know which field is wrong.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/trc31.png" alt="Failed to save"><svg viewBox="0 0 1804 958" preserveAspectRatio="none"><ellipse cx="960" cy="413" rx="490" ry="18"/><ellipse cx="1190" cy="257" rx="250" ry="22"/></svg></div><figcaption><b>Circled:</b> before: generic error for the lead time.</figcaption></figure><figure><div class="frame"><img src="img/arc31.png" alt="max 104"><svg viewBox="0 0 1920 1000" preserveAspectRatio="none"><ellipse cx="593" cy="679" rx="140" ry="14"/></svg></div><figcaption><b>Circled:</b> now: limit message under the field.</figcaption></figure></div>
+    </div>
+  </article>
+  <article class="card" id="rc-032">
+    <header><span class="id">BC-RC-032</span><h2>Route Configurator: "+ Add condition" was a link, not a button like the existing ones</h2><span class="sev Low">Low</span><span class="st">Fixed</span></header>
+    <div class="cols">
+      <div><dl>
+        <dt>Where</dt><dd>Route Configurator → New Rule.</dd>
+        <dt>Steps</dt><dd><ol><li>Open New Rule.</li></ol></dd>
+        <dt>Expected</dt><dd>Same button style as "+ New Rule".</dd>
+        <dt>Actual</dt><dd>Your screenshot: plain link "+ Add condition". Today's later build: solid "+ Add Condition" button matching "+ New Rule".</dd>
+        <dt>Verified</dt><dd>Fixed, 10 Dec 2026 later build (MV-04 screenshot).</dd>
+        <dt>Re-run</dt><dd><code>zz-pg3-manual-verify.spec.ts</code></dd>
+      </dl>
+      <div class="doc"><h3>Why it is a bug (per the doc)</h3>
+        <blockquote>No doc rule; consistency with existing screens.</blockquote>
+        <p>Same action style across the module.</p></div>
+      </div>
+      <div class="shots"><figure><div class="frame"><img src="img/trc32.png" alt="link style"><svg viewBox="0 0 1798 899" preserveAspectRatio="none"><ellipse cx="1404" cy="305" rx="72" ry="22"/></svg></div><figcaption><b>Circled:</b> before: link-style "+ Add condition".</figcaption></figure><figure><div class="frame"><img src="img/arc32.png" alt="button style"><svg viewBox="0 0 1920 1000" preserveAspectRatio="none"><ellipse cx="1383" cy="332" rx="82" ry="22"/></svg></div><figcaption><b>Circled:</b> now: button like "+ New Rule".</figcaption></figure></div>
+    </div>
+  </article>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  Found in the 10 Dec 2026 automated retest. Specs: <code>tests/purchase_guidance_module/pg-requirements-gaps.spec.ts</code>, <code>purchase-guidance-view.spec.ts</code>. Screenshots for 017–019: <code>zz-pg3-issue-shots.spec.ts</code>. Manual findings verified with <code>zz-pg3-manual-verify.spec.ts</code> and <code>zz-pg3-manual-verify2.spec.ts</code>. Cards: <code>user-stories/bug-cards/purchase_guidance.md</code>.
+</div></footer>
+
+<script>{const label=()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};label();}</script>
+</body>
+</html>

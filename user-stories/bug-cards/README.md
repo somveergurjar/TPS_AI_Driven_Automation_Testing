@@ -11,6 +11,8 @@ One card per task or bug the user gives for testing, kept in the file of the mod
 | Expert Categories (Master Data) | [expert_categories.md](expert_categories.md) |
 | Spare Quotations / Spare Parts | [spare_quotation.md](spare_quotation.md) |
 | Ticket Management (tickets, comments, ticket settings) | [ticket_management.md](ticket_management.md) |
+| Purchase Guidance (PG view, PO Packages, Milestones, Sites) | [purchase_guidance.md](purchase_guidance.md) |
+| Route Configurator (Master Data) | [route_configurator.md](route_configurator.md) |
 | Any other module | create `<module>.md` here on first use and add it to this table |
 
 ## Card format

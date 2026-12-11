@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Purchase Guidance popup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0f172a}
+a{color:#2563eb}a:hover{color:#1d4ed8}
+button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 860px; height: 1260px; box-sizing: border-box; background: rgba(15,23,42,0.45); padding: 40px 50px; display: flex; justify-content: center; align-items: flex-start">
+<div role="dialog" aria-labelledby="pgTitle" style="width: 760px; background: #ffffff; border-radius: 12px; box-shadow: 0 20px 50px rgba(15,23,42,0.25); display: flex; flex-direction: column; overflow: hidden">
+
+<div style="display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 16px; border-bottom: 1px solid #e2e8f0">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<h1 id="pgTitle" style="margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3">Purchase Guidance</h1>
+<div style="font-size: 12.5px; color: #64748b; letter-spacing: 0.02em">AR1-ABV23 · ABBREVIATION</div>
+</div>
+<span style="display: inline-flex; align-items: center; gap: 6px; background: #dcfce7; color: #166534; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; border-radius: 999px; padding: 4px 10px; margin-top: 2px">
+<svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="#22c55e"></circle></svg>PURCHASED</span>
+<button aria-label="Close" style="width: 36px; height: 36px; border: 0; background: none; border-radius: 8px; color: #64748b; cursor: pointer; display: grid; place-items: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+
+<div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; align-items: center; gap: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 14px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>
+<div style="flex: 1">
+<div style="font-size: 14px; font-weight: 600; color: #14532d">Purchased</div>
+<div style="font-size: 12.5px; color: #166534">PO P2501-01 · 12 JAN 2012</div>
+</div>
+</div>
+
+<div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #9a3412">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>
+Missing Information ({{missCount}})</div>
+<div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); row-gap: 8px; column-gap: 12px; font-size: 12.5px; color: #7c2d12">
+<sc-if value="{{ltMissing}}" hint-placeholder-val="{{ true }}">
+<div style="font-weight: 600; text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.04em; padding-top: 1px">Typical Lead Time</div>
+<div>Not set on the Master Equipment and no project override.</div>
+</sc-if>
+<div style="font-weight: 600; text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.04em; padding-top: 1px">Route Duration</div>
+<div>No duration for DENMARK → PROJECT SITE by SEA (destination country unknown).</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #334155">Key Dates</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+<div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #64748b">REQUIRED AT SITE</div>
+<div style="font-size: 15px; font-weight: 600">30 JUN 2027</div>
+</div>
+<div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #64748b">LATEST DISPATCH</div>
+<div style="font-size: 14px; font-weight: 500; color: #64748b">Not calculated</div>
+<div style="font-size: 11.5px; color: #9a3412">Needs route duration</div>
+</div>
+<div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #64748b">LATEST PO DATE</div>
+<div style="font-size: 14px; font-weight: 500; color: #64748b">Not calculated</div>
+<div style="font-size: 11.5px; color: #9a3412">{{poNeed}}</div>
+</div>
+<div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #64748b">LEAD TIME</div>
+<sc-if value="{{ltMissing}}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 14px; font-weight: 500; color: #64748b">Not set</div>
+</sc-if>
+<sc-if value="{{ltSaved}}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 15px; font-weight: 600">{{savedWeeks}} WEEKS</div>
+<div style="font-size: 11.5px; color: #1d4ed8">Project override</div>
+</sc-if>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #334155">Purchase</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px">
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #64748b">PURCHASE STATUS</div><div style="font-size: 13px; font-weight: 500">PURCHASED</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #64748b">PO NO.</div><div style="font-size: 13px; font-weight: 500">P2501-01</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #64748b">PO DATE</div><div style="font-size: 13px; font-weight: 500">12 JAN 2012</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #64748b">SHIP FROM</div><div style="font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; flex-wrap: wrap">DENMARK <span style="font-size: 10.5px; font-weight: 600; background: #eff6ff; color: #1d4ed8; border-radius: 4px; padding: 1px 6px">PROJECT ROW</span></div></div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #334155">Route</h2>
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; background: #eff6ff; color: #1d4ed8; border-radius: 6px; padding: 2px 8px">PROJECT DEFAULT · DIRECT TO SITE</span>
+<span style="margin-left: auto; font-size: 12.5px; color: #64748b">Ship To: <b style="color: #0f172a; font-weight: 600">PROJECT SITE</b></span>
+</div>
+<div style="border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden">
+<table style="width: 100%; border-collapse: collapse; font-size: 12.5px">
+<thead><tr style="background: #f8fafc">
+<th style="text-align: left; font-size: 11px; letter-spacing: 0.04em; color: #475569; padding: 9px 12px; border-bottom: 1px solid #e2e8f0; width: 40px">#</th>
+<th style="text-align: left; font-size: 11px; letter-spacing: 0.04em; color: #475569; padding: 9px 12px; border-bottom: 1px solid #e2e8f0">FROM</th>
+<th style="text-align: left; font-size: 11px; letter-spacing: 0.04em; color: #475569; padding: 9px 12px; border-bottom: 1px solid #e2e8f0">TO</th>
+<th style="text-align: left; font-size: 11px; letter-spacing: 0.04em; color: #475569; padding: 9px 12px; border-bottom: 1px solid #e2e8f0">MODE</th>
+<th style="text-align: left; font-size: 11px; letter-spacing: 0.04em; color: #475569; padding: 9px 12px; border-bottom: 1px solid #e2e8f0">DURATION</th>
+</tr></thead>
+<tbody><tr>
+<td style="padding: 10px 12px">1</td>
+<td style="padding: 10px 12px">DENMARK</td>
+<td style="padding: 10px 12px">PROJECT SITE</td>
+<td style="padding: 10px 12px">SEA</td>
+<td style="padding: 10px 12px"><span style="font-size: 11px; font-weight: 600; background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; border-radius: 6px; padding: 2px 8px">NOT SET</span></td>
+</tr></tbody>
+</table>
+</div>
+</div>
+
+<div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 13px; font-weight: 600">Consolidation Required</div>
+<div style="font-size: 12px; color: #64748b">{{consLabel}}</div>
+</div>
+<button role="switch" aria-checked="{{consOn}}" aria-label="Consolidation required" onClick="{{toggle}}" style="{{trackStyle}}"><span style="{{knobStyle}}"></span></button>
+</div>
+
+<div style="{{ltCardStyle}}">
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="flex: 1; font-size: 13px; font-weight: 600">Project Lead Time</div>
+<button style="display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: #64748b; font-size: 12.5px; cursor: pointer; min-height: 32px; padding: 0 6px; border-radius: 6px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg>History</button>
+</div>
+<div style="display: flex; gap: 24px; flex-wrap: wrap; font-size: 12.5px; color: #64748b">
+<span>Master Typical Lead Time: <span style="color: #9a3412; font-weight: 500">Not set</span></span>
+<sc-if value="{{ltSaved}}" hint-placeholder-val="{{ false }}"><span>Project Override: <b style="color: #0f172a; font-weight: 600">{{savedWeeks}} WEEKS</b> · {{savedReason}}</span></sc-if>
+</div>
+
+<sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #e2e8f0; padding-top: 12px">
+<div style="display: flex; align-items: center; gap: 8px; background: #eff6ff; color: #1d4ed8; border-radius: 6px; padding: 8px 10px; font-size: 12px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 11v6M12 7.5v.01"></path></svg>
+Applies to every row of this master equipment in the project.</div>
+<div style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="ltWeeks" style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #475569">LEAD TIME (WEEKS) *</label>
+<div style="display: flex; align-items: center; border: 1px solid {{weeksBorder}}; border-radius: 8px; background: #ffffff; min-height: 40px; overflow: hidden">
+<input id="ltWeeks" type="number" min="1" step="1" value="{{weeks}}" onChange="{{setWeeks}}" placeholder="e.g. 14" style="flex: 1; width: 100%; border: 0; outline: none; padding: 8px 10px; font-size: 14px; background: transparent">
+<span style="padding: 0 10px; font-size: 12.5px; color: #64748b; border-left: 1px solid #e2e8f0; align-self: stretch; display: flex; align-items: center; background: #f8fafc">weeks</span>
+</div>
+<sc-if value="{{weeksErr}}" hint-placeholder-val="{{ false }}"><div style="font-size: 11.5px; color: #b91c1c">Enter a whole number of weeks (1 or more).</div></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="ltReason" style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #475569">REASON *</label>
+<textarea id="ltReason" rows="3" value="{{reason}}" onChange="{{setReason}}" placeholder="E.g. supplier quoted 14 weeks for this project" style="border: 1px solid {{reasonBorder}}; border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit; resize: vertical; min-height: 64px"></textarea>
+<sc-if value="{{reasonErr}}" hint-placeholder-val="{{ false }}"><div style="font-size: 11.5px; color: #b91c1c">A reason is required.</div></sc-if>
+</div>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button onClick="{{cancel}}" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff; font-size: 13.5px; font-weight: 500; cursor: pointer">Cancel</button>
+<button onClick="{{save}}" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: #2563eb; color: #ffffff; font-size: 13.5px; font-weight: 500; cursor: pointer">Save Override</button>
+</div>
+</div>
+</sc-if>
+</div>
+
+</div>
+
+<div style="display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid #e2e8f0; background: #f8fafc">
+<button style="min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff; font-size: 14px; font-weight: 500; cursor: pointer">Close</button>
+<sc-if value="{{closed}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{openOv}}" style="min-height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #2563eb; color: #ffffff; font-size: 14px; font-weight: 500; cursor: pointer">{{ovLabel}}</button>
+</sc-if>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":false},"$preview":{"width":860,"height":1260}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cons: false, open: !!props.open, weeks: '', reason: '', tried: false, savedWeeks: '', savedReason: '' };
+  }
+  renderVals() {
+    const s = this.state, on = s.cons;
+    const wOk = /^[1-9][0-9]*$/.test(String(s.weeks).trim());
+    const rOk = String(s.reason).trim().length > 0;
+    const saved = !!s.savedWeeks;
+    const card = 'border: 1px solid ' + (s.open ? '#93c5fd' : '#e2e8f0') + '; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px';
+    return {
+      consOn: on ? 'true' : 'false',
+      consLabel: on ? 'Yes' : 'No',
+      toggle: () => this.setState({ cons: !on }),
+      trackStyle: 'width: 44px; height: 26px; border-radius: 13px; border: 0; padding: 0; cursor: pointer; position: relative; flex: none; background: ' + (on ? '#22c55e' : '#cbd5e1'),
+      knobStyle: 'position: absolute; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.2); left: ' + (on ? '21px' : '3px'),
+      open: s.open, closed: !s.open, ltCardStyle: card,
+      ovLabel: saved ? 'Edit Lead Time Override' : 'Override Lead Time',
+      openOv: () => this.setState({ open: true, tried: false, weeks: s.savedWeeks, reason: '' }),
+      cancel: () => this.setState({ open: false, tried: false, weeks: '', reason: '' }),
+      save: () => (wOk && rOk) ? this.setState({ open: false, tried: false, savedWeeks: String(s.weeks).trim(), savedReason: String(s.reason).trim().toUpperCase(), weeks: '', reason: '' }) : this.setState({ tried: true }),
+      weeks: s.weeks, reason: s.reason,
+      setWeeks: (e) => this.setState({ weeks: e.target.value }),
+      setReason: (e) => this.setState({ reason: e.target.value }),
+      weeksErr: s.tried && !wOk, reasonErr: s.tried && !rOk,
+      weeksBorder: s.tried && !wOk ? '#dc2626' : '#cbd5e1',
+      reasonBorder: s.tried && !rOk ? '#dc2626' : '#cbd5e1',
+      ltMissing: !saved, ltSaved: saved, savedWeeks: s.savedWeeks, savedReason: s.savedReason,
+      missCount: saved ? 1 : 2,
+      poNeed: saved ? 'Needs route duration' : 'Needs lead time'
+    };
+  }
+}
+</script>
+</body>
+</html>
